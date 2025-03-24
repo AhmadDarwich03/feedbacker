@@ -42,4 +42,12 @@ namespace backend.Models
     {
         public string? Email { get; set; }
     }
+
+    public class AnswerModel
+    {
+        public int Questionid { get; set; }
+        public int SurveyId { get; set; }
+        public string? AnswerType { get; set; }
+        public string? Answer { get; set; }
+    }
 }
