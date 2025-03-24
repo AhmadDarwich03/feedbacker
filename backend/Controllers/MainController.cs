@@ -238,28 +238,30 @@ namespace backend.Controllers
         [HttpPost("survey/answer-question")]
         public IActionResult AnswerQuestion([FromBody] AnswerModel answer)
         {
-            var db = dbManager.connect();
-            string query;
-            switch (answer.AnswerType)
+            using (var db = dbManager.connect())
             {
-                case "truefalse":
-                    query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');";
-                    dbManager.insert(db, query);
-                    break;
-                case "scale":
-                    query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');";
-                    dbManager.insert(db, query);
-                    break;
-                case "freetext":
-                    query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');";
-                    dbManager.insert(db, query);
-                    break;
-                case "trafficlight":
-                    query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');";
-                    dbManager.insert(db, query);
-                    break;
-                default:
-                    return StatusCode(StatusCodes.Status400BadRequest, new { message = "Invalid answer type." });
+                string query;
+                switch (answer.AnswerType)
+                {
+                    case "truefalse":
+                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');";
+                        dbManager.insert(db, query);
+                        break;
+                    case "scale":
+                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');";
+                        dbManager.insert(db, query);
+                        break;
+                    case "freetext":
+                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');";
+                        dbManager.insert(db, query);
+                        break;
+                    case "trafficlight":
+                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');";
+                        dbManager.insert(db, query);
+                        break;
+                    default:
+                        return StatusCode(StatusCodes.Status400BadRequest, new { message = "Invalid answer type." });
+                }
             }
 
             return Ok(new { message = "Answer added successfully." });
