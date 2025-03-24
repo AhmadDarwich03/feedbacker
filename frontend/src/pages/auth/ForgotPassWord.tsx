@@ -1,0 +1,56 @@
+import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
+import { LuArrowLeft } from "react-icons/lu";
+import { useState } from "react";
+
+const ForgotPassWord = () => {
+    const navigate = useNavigate();
+    const [email, setEmail] = useState("");
+
+    const handleButtonClick = () => {
+        if (!email) {
+            toast.error("Fyll i din e-postadress!");
+            return;
+        }
+        toast.success("Instruktioner har skickats till din e-postadress!");
+        navigate("/login");
+    };
+
+    return (
+        <div className="flex justify-center items-start min-h-screen bg-gray-100">
+            <LuArrowLeft
+                className="text-gray-600 text-2xl cursor-pointer hover:text-gray-700 absolute top-4 left-4"
+                onClick={() => navigate("/login")}
+            />
+            <div className="w-200 bg-white p-4 mt-8 rounded-lg justify-center items-center flex flex-col shadow-md">
+                <img
+                    src="/TV_logo_Horisontal_rod_RGB.png"
+                    alt="logo"
+                    className="w-80 mx-auto mb-8"
+                />
+                <hr className="w-full mt-2 border border-gray-300 mb-8" />
+
+                <h1 className="text-2xl my-2">Glömt ditt lösenord?</h1>
+                <p>Ingen fara! skriv in din e-postadress så skickar vi instruktioner.</p>
+                <form className="flex flex-col w-2/3 mt-4">
+                    <label className="text-gray-700 font-medium mb-1">E-post</label>
+                    <input
+                        type="email"
+                        placeholder="E-post"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        className="border border-gray-300 rounded-lg p-2 mb-4"
+                    />
+                </form>
+                <button
+                    className="w-30 py-2 mt-4 text-white bg-red-600 rounded-lg hover:bg-red-700 transition duration-300"
+                    onClick={handleButtonClick}>
+                    Skicka
+                </button>
+            </div>
+        </div>
+    );
+};
+
+export default ForgotPassWord;
