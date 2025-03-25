@@ -353,7 +353,6 @@ namespace backend.Controllers
                     var result = dbManager.select(db, query);
                     if (result.Count == 0)
                     {
-                        _logger.LogInformation($"No questions found for survey ID {surveyId}.");
                         return Ok(new List<object>());
                     }
                     return Ok(result);
@@ -386,10 +385,10 @@ namespace backend.Controllers
                 {
                     var query = @$"SELECT * FROM get_user_surveys({userId});";
                     var result = dbManager.select(db, query);
-
                     if (result.Count == 0)
-                        return StatusCode(StatusCodes.Status400BadRequest, new { message = "Failed to retrieve surveys; no surveys found." });
-
+                    {
+                        return Ok(new List<object>());
+                    }
                     return Ok(result);
                 }
             }
