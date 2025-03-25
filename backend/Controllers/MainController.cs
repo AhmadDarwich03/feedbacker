@@ -168,6 +168,26 @@ namespace backend.Controllers
             }
         }
 
+        [HttpPost("reset-password")]
+        public IActionResult ResetPassword([FromBody] UpdateRequest passwordRequest)
+        {
+            if (string.IsNullOrEmpty(passwordRequest.NewPassword))
+            {
+                return BadRequest(new { message = "New password is required." });
+            }
+
+            using (var db = dbManager.connect())
+            {
+                var query = @$"UPDATE accounts SET password = crypt('{passwordRequest.NewPassword}', gen_salt('bf')) WHERE email = '{passwordRequest.Email}'";
+                int rowsAffected = dbManager.update(db, query);
+                if (rowsAffected == 0)
+                {
+                    return BadRequest(new { message = "User not found." });
+                }
+            }
+
+            return Ok(new { message = "Password updated successfully." });
+        }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginModel loginCredentials)
