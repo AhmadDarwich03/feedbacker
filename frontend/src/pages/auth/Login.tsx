@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState,useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "../../store/authSlice";
 import { useLoginMutation } from "../../store/api/userApiSlice";
 import { toast } from "react-toastify";
+import Cookies from "js-cookie"; // import till cookies
 import "react-toastify/dist/ReactToastify.css";
+import ReCAPTCHA from "react-google-recaptcha";
 
 const LoginPage = () => {
     const [email, setEmail] = useState("");
@@ -12,37 +14,51 @@ const LoginPage = () => {
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const [loginUser, { isLoading }] = useLoginMutation();
+    const recaptcha = useRef<ReCAPTCHA>(null);
+
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!email.trim() || !password.trim()) {
-            toast.error("Alla fält måste fyllas i!", { position: "top-right" });
+            toast.error("Alla fält måste fyllas i!");
+            recaptcha.current?.reset();
+            return;
+        }
+        // /* Check the recaptcha before submitting */
+        const recaptchaToken = recaptcha.current?.getValue();
+        if(!recaptchaToken){
+            toast.error('Vänligen skicka in Captcha');
             return;
         }
         try {
-            const userData = { email, password };
+            const userData = { email, password, recaptchaToken };
             const response = await loginUser(userData).unwrap();
+            dispatch(setCredentials({ user: response, remember: true }));
+            //Cookie istället för sessionStorage
+            Cookies.set('userId', response.userId, { expires: 7, secure: true, sameSite: 'strict' }); //skydd mot CSRF
+            Cookies.set('userRole', response.role, { expires: 7, secure: true });
+            Cookies.set('token', response.token, { expires: 7, secure: true, sameSite: 'strict' });
+            //Om backend skickar en auth token
+            if (response.token) {
+                Cookies.set('authToken', response.token, { expires: 7, secure: true, sameSite: 'strict' });
+            }
+            // omdirigera baserat på användarens roll
+            if (response.role === 'admin') {
+                navigate("/admin/dashboard"); //Byt rendering ifall behövs
+            } else {
+                navigate("/account"); //Byt rendering ifall behövs
+            }
 
-            dispatch(setCredentials({ user: response }));
-
-            sessionStorage.setItem("userId", response.userId);
-            sessionStorage.setItem("userRole", response.role);
 
             toast.success("Välkommen!", { position: "top-right" });
-
-            navigate("/account", { replace: true });
-        } catch (error: any) {
-            const errorMessage = error.data?.Message || "Något gick fel!";
-            switch (error.originalStatus) {
-                case 401:
-                    toast.error("Fel e-post eller lösenord!", { position: "top-right" });
-                    break;
-                default:
-                    toast.error(errorMessage, { position: "top-right" });
-            }
         }
-    };
-
+        catch (error: any) {
+            console.log(error)
+            const errorMessage = error.data?.message || "Något gick fel!";
+            recaptcha.current?.reset();
+            toast.error(errorMessage);
+        }
+    }
     return (
         <div
             className="flex justify-center items-center h-screen bg-gray-900 bg-[url('./highway.jpg')] bg-cover bg-center"
@@ -68,6 +84,7 @@ const LoginPage = () => {
                         required
                         className="border border-gray-300 rounded-lg p-2 mb-4 w-full focus:ring-2 focus:ring-red-400"
                     />
+                    <ReCAPTCHA sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY} ref={recaptcha} className="my-3"/>
                     <button
                         type="submit"
                         className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition"
@@ -75,6 +92,13 @@ const LoginPage = () => {
                     >
                         {isLoading ? "Loggar in..." : "Logga in"}
                     </button>
+                    <p className="text-gray-700 text-sm mt-4">
+                        Har du inget konto? {" "}
+                        <a
+                            href="/register" className="text-red-500 hover:underline">
+                            Registrera dig här
+                        </a>
+                    </p>
                 </form>
             </div>
         </div>
@@ -82,4 +106,3 @@ const LoginPage = () => {
 };
 
 export default LoginPage;
-

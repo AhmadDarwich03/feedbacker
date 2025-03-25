@@ -13,15 +13,24 @@ import UserRoutes from "./pages/user/UserRoutes.tsx";
 import Account from "./pages/user/Account.tsx";
 import ErrorPage from "./pages/Error404.tsx";
 import MembersPage from "./pages/admin/MembersPage.tsx";
+import SurveyCreation from "./pages/user/SurveyCreation.tsx";
+import VerifyAccount from "./pages/auth/VerifyAccount.tsx";
+import Verified from "./pages/auth/verifiedAccount.tsx";
 
+import UserDashboard from "./pages/user/dashboard.tsx";
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<App />}>
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Registration />} />
       <Route path="members" element={<MembersPage />} /> 
+      <Route path="survey-creation" element={<SurveyCreation />} />
+      <Route path="verify" element={<VerifyAccount />} />
+      <Route path="verified/:token" element={<Verified />} />
+      <Route path="survey-creation/:surveyId" element={<SurveyCreation />} />
       <Route element={<UserRoutes />}>
         <Route path="account" element={<Account />} />
+        <Route path="/" element={<UserDashboard />} />
       </Route>
       <Route path="error404" element={<ErrorPage />} />
     </Route>,
