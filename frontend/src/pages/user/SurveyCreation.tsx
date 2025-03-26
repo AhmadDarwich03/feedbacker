@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAddQuestionMutation, useGetSurveyQuestionsQuery, useEditSurveyMutation, useGetSurveyInformationQuery } from "../../store/api/userApiSlice";
 import { DndContext, closestCenter, DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { arrayMove } from "@dnd-kit/sortable";
+import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
 import { toast } from "react-toastify";
 import QuestionCard from "./components/QuestionCard";
 import SurveyHeader from "./components/SurveyCreationHeader";
@@ -126,7 +125,7 @@ function SurveyQuestionForm() {
   return (
     <div className="flex h-full mr-2 ml-2 gap-4 rounded-lg">
       < QuestionContainer setLocalQuestions={setLocalQuestions} />
-      <div className="w-4/5 p-4 border rounded-lg shadow-md h-full bg-slate-100 overflow-auto">
+      <div className="w-4/5 p-4 border rounded-lg shadow-md h-full bg-slate-50 overflow-auto">
         <SurveyHeader />
         <input
           type="text"
