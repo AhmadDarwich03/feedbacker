@@ -8,6 +8,7 @@ using backend.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System.Linq.Expressions;
 
 namespace backend.Controllers
 {
@@ -171,35 +172,42 @@ namespace backend.Controllers
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword([FromBody] UpdateRequest forgotPasswordRequest)
         {
-            if (string.IsNullOrEmpty(forgotPasswordRequest.Email))
-            {
-                return BadRequest(new { message = "Email is required." });
+            try {
+                if (string.IsNullOrEmpty(forgotPasswordRequest.Email))
+                {
+                    return BadRequest(new { message = "Email is required." });
+                }
+
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT * FROM accounts WHERE email = '{forgotPasswordRequest.Email}'";
+                    var user = dbManager.select(db, query);
+
+                    if (user == null || user.Count == 0)
+                    {
+                        return BadRequest(new { message = "User not found." });
+                    }
+
+                    string resetUrl = $"http://localhost:5173/reset-password";
+                    string emailBody = $@"
+                        <p>Klicka på länken nedan för att återställa ditt lösenord:</p>
+                        <a href=""{resetUrl}"">Återställ lösenord</a>
+                    ";
+
+                    var emailSent = await _emailService.SendEmail(forgotPasswordRequest.Email, "Återställ lösenord för Feedbacker", emailBody);
+                    if (!emailSent)
+                    {
+                        _logger.LogError("Failed to send reset password email.");
+                        return StatusCode(500, new { message = "Failed to send reset password email." });
+                    }
+
+                    return Ok(new { message = "Reset password email sent." });
+                }
             }
-
-            using (var db = dbManager.connect())
+            catch (NullReferenceException ex)
             {
-                var query = @$"SELECT * FROM accounts WHERE email = '{forgotPasswordRequest.Email}'";
-                var user = dbManager.select(db, query);
-
-                if (user == null || user.Count == 0)
-                {
-                    return BadRequest(new { message = "User not found." });
-                }
-
-                string resetUrl = $"http://localhost:5173/reset-password";
-                string emailBody = $@"
-                    <p>Klicka på länken nedan för att återställa ditt lösenord:</p>
-                    <a href=""{resetUrl}"">Återställ lösenord</a>
-                ";
-
-                var emailSent = await _emailService.SendEmail(forgotPasswordRequest.Email, "Återställ lösenord för Feedbacker", emailBody);
-                if (!emailSent)
-                {
-                    _logger.LogError("Failed to send reset password email.");
-                    return StatusCode(500, new { message = "Failed to send reset password email." });
-                }
-
-                return Ok(new { message = "Reset password email sent." });
+                _logger.LogError(ex, "An error occurred while sending reset password email.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to send reset password email; email missing" });
             }
         }
 
