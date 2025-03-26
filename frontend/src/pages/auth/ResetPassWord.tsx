@@ -1,13 +1,22 @@
+import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useResetPassWordMutation } from "../../store/api/mainApiSlice";
 
 const ResetPassWord = () => {
     const navigate = useNavigate();
+    const { token } = useParams();
+
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [resetPassword, {isLoading}] = useResetPassWordMutation();
 
-    const handleButtonClick = () => {
+      if (!token) {
+        navigate("/login");
+        return
+    }
+
+    const handleButtonClick = async () => {
         if (password.length < 6) {
             toast.error("Lösenordet måste vara minst 6 tecken långt!");
             return;
@@ -16,8 +25,13 @@ const ResetPassWord = () => {
             toast.error("Lösenorden matchar inte!");
             return;
         }
-        toast.success("Ditt lösenord är återställt!");
-        navigate("/login");
+        try {
+            await resetPassword({ NewPassword: password, token }).unwrap();
+            toast.success("Lösenordet är återställt!");
+            navigate("/login");
+        } catch (error) {
+            toast.error("Misslyckades med att återställa lösenordet!");
+        }
     };
 
     return (
@@ -52,7 +66,7 @@ const ResetPassWord = () => {
                 <button
                     className="w-30 py-2 mt-4 text-white bg-red-600 rounded-lg hover:bg-red-700 transition duration-300"
                     onClick={handleButtonClick}>
-                    Återställ
+                    {isLoading ? "Återställer..." : "Återställ"}
                 </button>
             </div>
         </div>

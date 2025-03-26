@@ -2,18 +2,32 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { LuArrowLeft } from "react-icons/lu";
 import { useState } from "react";
+import { useForgotPassWordMutation } from "../../store/api/mainApiSlice";
 
 const ForgotPassWord = () => {
     const navigate = useNavigate();
     const [email, setEmail] = useState("");
+    const [forgotPassword, { isLoading }] = useForgotPassWordMutation();
 
-    const handleButtonClick = () => {
+    const handleButtonClick = async () => {
         if (!email) {
             toast.error("Fyll i din e-postadress!");
             return;
         }
-        toast.success("Instruktioner har skickats till din e-postadress!");
-        navigate("/login");
+        try {
+            await forgotPassword({ email }).unwrap();
+            toast.success("Instruktioner har skickats till din e-postadress!");
+            navigate("/login");
+        } catch (error: any) {
+            toast.error(error?.data?.message || "Något gick fel. Försök igen.");
+        }
+    };
+
+    const handleKeyPress = async (e: React.KeyboardEvent) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            await handleButtonClick();
+        }
     };
 
     return (
@@ -32,7 +46,7 @@ const ForgotPassWord = () => {
 
                 <h1 className="text-2xl my-2">Glömt ditt lösenord?</h1>
                 <p>Ingen fara! skriv in din e-postadress så skickar vi instruktioner.</p>
-                <form className="flex flex-col w-2/3 mt-4">
+                <form className="flex flex-col w-2/3 mt-4" onKeyDown={handleKeyPress}>
                     <label className="text-gray-700 font-medium mb-1">E-post</label>
                     <input
                         type="email"
@@ -44,9 +58,12 @@ const ForgotPassWord = () => {
                     />
                 </form>
                 <button
-                    className="w-30 py-2 mt-4 text-white bg-red-600 rounded-lg hover:bg-red-700 transition duration-300"
-                    onClick={handleButtonClick}>
-                    Skicka
+                    className={`w-30 py-2 mt-4 text-white bg-red-500 rounded-lg hover:bg-red-600 ${
+                        isLoading ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
+                    onClick={handleButtonClick}
+                    disabled={isLoading}>
+                    {isLoading ? "Skickar..." : "Skicka"}
                 </button>
             </div>
         </div>

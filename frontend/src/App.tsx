@@ -8,7 +8,7 @@ function App() {
   const hideSidebar = location.pathname === "/login" ||
                       location.pathname === "/register" ||
                       location.pathname === "/error404" ||
-                      location.pathname === "/reset-password" ||
+                      location.pathname.startsWith("/reset-password") ||
                       location.pathname === "/forgot-password";
 
   return (
