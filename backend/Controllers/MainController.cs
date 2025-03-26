@@ -188,11 +188,16 @@ namespace backend.Controllers
                         return BadRequest(new { message = "User not found." });
                     }
 
-                    string resetUrl = $"http://localhost:5173/reset-password";
+                    string token = Guid.NewGuid().ToString();
+
+                    string resetUrl = $"http://localhost:5173/reset-password/{token}";
                     string emailBody = $@"
                         <p>Klicka på länken nedan för att återställa ditt lösenord:</p>
                         <a href=""{resetUrl}"">Återställ lösenord</a>
                     ";
+
+                    query = @$"UPDATE accounts SET reset_token = '{token}' WHERE email = '{forgotPasswordRequest.Email}'";
+                    dbManager.update(db, query);
 
                     var emailSent = await _emailService.SendEmail(forgotPasswordRequest.Email, "Återställ lösenord för Feedbacker", emailBody);
                     if (!emailSent)
@@ -212,7 +217,7 @@ namespace backend.Controllers
         }
 
         [HttpPost("reset-password")]
-        public IActionResult ResetPassword([FromBody] UpdateRequest passwordRequest)
+        public IActionResult ResetPassword([FromBody] UpdateRequest passwordRequest, string token)
         {
             if (string.IsNullOrEmpty(passwordRequest.NewPassword))
             {
@@ -221,12 +226,15 @@ namespace backend.Controllers
 
             using (var db = dbManager.connect())
             {
-                var query = @$"UPDATE accounts SET password = crypt('{passwordRequest.NewPassword}', gen_salt('bf')) WHERE email = '{passwordRequest.Email}'";
+                var query = @$"UPDATE accounts SET password = crypt('{passwordRequest.NewPassword}', gen_salt('bf')) WHERE reset_token = '{token}'";
                 int rowsAffected = dbManager.update(db, query);
                 if (rowsAffected == 0)
                 {
                     return BadRequest(new { message = "User not found." });
                 }
+
+                query = @$"UPDATE accounts SET reset_token = NULL where reset_token = '{token}'";
+                dbManager.update(db, query);
             }
 
             return Ok(new { message = "Password updated successfully." });

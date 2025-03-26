@@ -26,7 +26,7 @@ const router = createBrowserRouter(
       <Route path="register" element={<Registration />} />
       <Route path="survey-creation" element={<SurveyCreation />} />
       <Route path="forgot-password" element={<ForgotPassword />} />
-      <Route path="reset-password" element={<ResetPassWord />} />
+      <Route path="reset-password/:token" element={<ResetPassWord />} />
       <Route path="verify" element={<VerifyAccount />} />
       <Route path="verified/:token" element={<Verified />} />
       <Route path="survey-creation/:surveyId" element={<SurveyCreation />} />
