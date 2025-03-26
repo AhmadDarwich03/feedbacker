@@ -4,6 +4,8 @@ import { useRegisterUserMutation } from "../../store/api/userApiSlice";
 import { toast } from "react-toastify";
 import ReCAPTCHA from "react-google-recaptcha";
 import "react-toastify/dist/ReactToastify.css";
+import Spinner from "../../components/Spinner";
+
 
 const Registration = () => {
   const [firstName, setFirstName] = useState("");
@@ -40,11 +42,12 @@ const Registration = () => {
       return;
     }
 
+    const lowerCaseEmail = email.toLowerCase();
+
     try {
-      const userData = {firstName, lastName, email, password, recaptchaToken, role: "operator" };
+      const userData = {firstName, lastName, email: lowerCaseEmail, password, recaptchaToken, role: "operator" };
       await registerUser(userData).unwrap();
-      toast.success(`Välkommen!`);
-      navigate("/login");
+      navigate("/verify");
     } catch (error: any) {
       const errorMessage = error.data?.message || "Något gick fel!";
       recaptcha.current?.reset();
@@ -95,8 +98,9 @@ const Registration = () => {
             className="w-full px-4 py-2 mt-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-zinc-900 focus:outline-none"
           />
           <ReCAPTCHA sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY} ref={recaptcha} className="my-3"/>
-          <button className="w-24 py-2 mt-4 text-white bg-red-600 rounded-lg hover:bg-red-700 transition duration-300" onClick={handleRegistration} disabled={isLoading}>
-            Registrera
+          <button className="p-2 mt-4 text-white bg-red-600 rounded-lg hover:bg-red-700 transition duration-300 inline" onClick={handleRegistration} disabled={isLoading}>
+          Registrera
+          {isLoading ? <Spinner className="ms-2" /> :""  }
           </button>
           <p className="text-gray-700 text-sm mt-4 text-center">
             Har du redan ett konto? {" "}

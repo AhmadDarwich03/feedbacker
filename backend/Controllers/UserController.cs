@@ -218,7 +218,7 @@ namespace backend.Controllers
         }
 
         [HttpDelete("survey/delete-survey")]
-        public IActionResult DeleteSurveyById([FromBody] SurveyModel surveyModel)
+        public IActionResult DeleteSurveyById([FromQuery] SurveyModel surveyModel)
         {
             try
             {
@@ -367,14 +367,20 @@ namespace backend.Controllers
         }
 
         [HttpGet("survey/get-surveys")]
-
-        public IActionResult GetSurveys([FromQuery] int userId, string token)
+        public IActionResult GetSurveys([FromQuery] int userId)
         {
             try
             {
-                // checka token
+
+                if (!Request.Headers.TryGetValue("authorization", out var token))
+                {
+                    return Unauthorized("Token is missing.");
+                }
+                Console.WriteLine(token);
                 if (!CheckToken(userId, token))
-                    return Unauthorized("Invalid token");
+                {
+                    return Unauthorized("Invalid token.");
+                }
 
                 using (var db = dbManager.connect())
                 {
@@ -382,7 +388,7 @@ namespace backend.Controllers
                     var result = dbManager.select(db, query);
 
                     if (result.Count == 0)
-                        return StatusCode(StatusCodes.Status400BadRequest, new { message = "Failed to retrieve surveys; no surveys found." });
+                        return Ok(new List<object>());
 
                     return Ok(result);
                 }

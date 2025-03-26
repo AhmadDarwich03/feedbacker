@@ -5,6 +5,7 @@ DROP FUNCTION IF EXISTS get_hashed_token;
 
 DROP FUNCTION IF EXISTS add_token;
 DROP FUNCTION IF EXISTS check_login_credentials;
+DROP FUNCTION IF EXISTS check_token;
 
 DROP FUNCTION IF EXISTS get_user_surveys;
 DROP FUNCTION IF EXISTS get_user_survey;
@@ -102,11 +103,12 @@ AS $$
     FROM surveys
     WHERE creator = userId AND id = survey_id;
 $$;
+
 CREATE FUNCTION check_token(userId INT, token_to_check VARCHAR(64))
 RETURNS BOOLEAN
 LANGUAGE SQL
 AS $$
-    SELECT crypt(token, token_to_check) = token_to_check
+    SELECT token_to_check = crypt(token, token_to_check)
     FROM accounts
     WHERE id = userID;
 $$;

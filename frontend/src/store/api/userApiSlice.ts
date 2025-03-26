@@ -21,6 +21,13 @@ export const mainApi = apiSlice.injectEndpoints({
             invalidatesTags: ["User"],
 
         }),
+        confirmUser: builder.mutation<any, { token: string }>({
+            query: ({ token }) => ({
+                url: `/api/main/confirm?token=${token}`,
+                method: "POST",
+                headers: { "Content-Type": "application/json" }
+            }),
+        }),
         getAccountInfo: builder.query<any, number>({
             query: (id) => ({
                 url: `/api/user/${id}`,
@@ -64,14 +71,14 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
           }),
           // SURVEY
-          addSurvey: builder.mutation<any, { SurveyCreator: number; SurveyName: string; SurveyDescription: string }>({
+        addSurvey: builder.mutation<any, { SurveyCreator: number; SurveyName: string; SurveyDescription: string }>({
             query: (surveyData) => ({
                 url: "/api/user/survey/create-survey",
                 method: "POST",
                 body: surveyData,
                 headers: { "Content-Type": "application/json" } 
             }),
-            invalidatesTags: ["User"],
+        invalidatesTags: ["User"],
         }),
         addQuestion: builder.mutation<any, { SurveyId: number; QuestionText: string; AnswerType: string }>({
             query: (surveyData) => ({
@@ -110,6 +117,7 @@ export const mainApi = apiSlice.injectEndpoints({
             query: ({ userId }) => ({
                 url: `/api/user/survey/get-surveys?userId=${userId}`,
                 method: "GET",
+                headers: { Authorization: token },
             }),
             providesTags: ["Question"],
         }),
@@ -129,13 +137,21 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ["Question"],
         }),
+        deleteSurvey: builder.mutation<any, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/delete-survey?SurveyId=${SurveyId}`,
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" }
+        }),
+        invalidatesTags: ["Question"],
+        }),
     }),
  });
-
 
 export const {
     useGetUsersQuery,
     useRegisterUserMutation,
+    useConfirmUserMutation,
     useGetAccountInfoQuery,
     useUpdatePasswordMutation,
     useUpdateFirstNameMutation,
@@ -146,6 +162,7 @@ export const {
     useDeleteQuestionMutation,
     useGetSurveyQuestionsQuery,
     useGetSurveysQuery,
+    useDeleteSurveyMutation,
     useGetSurveyInformationQuery,
     useEditSurveyMutation,
     useEditQuestionMutation,
