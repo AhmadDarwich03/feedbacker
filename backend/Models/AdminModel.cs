@@ -13,6 +13,7 @@ namespace backend.Models
                 public string? NewFirstName { get; set; }
                 public string? NewLastName { get; set; }
                 public string? NewRole { get; set; }
+                public string? Email { get; set; }
                 public string? NewEmail { get; set; }
         }
         public class AdminRegistrationModel

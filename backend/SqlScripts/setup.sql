@@ -59,6 +59,7 @@ CREATE TABLE accounts (
     role ROLES DEFAULT 'operator',
     verified BOOLEAN DEFAULT FALSE,
     verification_token VARCHAR(255),
+    reset_token VARCHAR(255),
     token VARCHAR(64)
 );
 

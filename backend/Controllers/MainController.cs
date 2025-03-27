@@ -8,6 +8,7 @@ using backend.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System.Linq.Expressions;
 
 namespace backend.Controllers
 {
@@ -168,6 +169,76 @@ namespace backend.Controllers
             }
         }
 
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> ForgotPassword([FromBody] UpdateRequest forgotPasswordRequest)
+        {
+            try {
+                if (string.IsNullOrEmpty(forgotPasswordRequest.Email))
+                {
+                    return BadRequest(new { message = "Email is required." });
+                }
+
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT * FROM accounts WHERE email = '{forgotPasswordRequest.Email}'";
+                    var user = dbManager.select(db, query);
+
+                    if (user == null || user.Count == 0)
+                    {
+                        return BadRequest(new { message = "User not found." });
+                    }
+
+                    string token = Guid.NewGuid().ToString();
+
+                    string resetUrl = $"http://localhost:5173/reset-password/{token}";
+                    string emailBody = $@"
+                        <p>Klicka på länken nedan för att återställa ditt lösenord:</p>
+                        <a href=""{resetUrl}"">Återställ lösenord</a>
+                    ";
+
+                    query = @$"UPDATE accounts SET reset_token = '{token}' WHERE email = '{forgotPasswordRequest.Email}'";
+                    dbManager.update(db, query);
+
+                    var emailSent = await _emailService.SendEmail(forgotPasswordRequest.Email, "Återställ lösenord för Feedbacker", emailBody);
+                    if (!emailSent)
+                    {
+                        _logger.LogError("Failed to send reset password email.");
+                        return StatusCode(500, new { message = "Failed to send reset password email." });
+                    }
+
+                    return Ok(new { message = "Reset password email sent." });
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError(ex, "An error occurred while sending reset password email.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to send reset password email; email missing" });
+            }
+        }
+
+        [HttpPost("reset-password")]
+        public IActionResult ResetPassword([FromBody] UpdateRequest passwordRequest, string token)
+        {
+            if (string.IsNullOrEmpty(passwordRequest.NewPassword))
+            {
+                return BadRequest(new { message = "New password is required." });
+            }
+
+            using (var db = dbManager.connect())
+            {
+                var query = @$"UPDATE accounts SET password = crypt('{passwordRequest.NewPassword}', gen_salt('bf')) WHERE reset_token = '{token}'";
+                int rowsAffected = dbManager.update(db, query);
+                if (rowsAffected == 0)
+                {
+                    return BadRequest(new { message = "User not found." });
+                }
+
+                query = @$"UPDATE accounts SET reset_token = NULL where reset_token = '{token}'";
+                dbManager.update(db, query);
+            }
+
+            return Ok(new { message = "Password updated successfully." });
+        }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginModel loginCredentials)

@@ -15,6 +15,8 @@ import ErrorPage from "./pages/Error404.tsx";
 import SurveyCreation from "./pages/user/SurveyCreation.tsx";
 import VerifyAccount from "./pages/auth/VerifyAccount.tsx";
 import Verified from "./pages/auth/verifiedAccount.tsx";
+import ForgotPassword from "./pages/auth/ForgotPassWord.tsx";
+import ResetPassWord from "./pages/auth/ResetPassWord.tsx";
 
 import UserDashboard from "./pages/user/dashboard.tsx";
 const router = createBrowserRouter(
@@ -23,6 +25,8 @@ const router = createBrowserRouter(
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Registration />} />
       <Route path="survey-creation" element={<SurveyCreation />} />
+      <Route path="forgot-password" element={<ForgotPassword />} />
+      <Route path="reset-password/:token" element={<ResetPassWord />} />
       <Route path="verify" element={<VerifyAccount />} />
       <Route path="verified/:token" element={<Verified />} />
       <Route path="survey-creation/:surveyId" element={<SurveyCreation />} />
