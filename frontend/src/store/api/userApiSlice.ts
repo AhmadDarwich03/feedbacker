@@ -145,9 +145,17 @@ export const mainApi = apiSlice.injectEndpoints({
         }),
         invalidatesTags: ["Question"],
         }),
+        updateQuestionPosition: builder.mutation<any, {SurveyId: number; QuestionId: number; Position: number }>({
+            query: (surveyData) => ({
+                url: "/api/user/survey/update-question-position",
+                method: "PUT",
+                body: surveyData,
+                headers: { "Content-Type": "application/json" }
+        }),
+        invalidatesTags: ["Question"],
     }),
- });
-
+ }),
+});
 export const {
     useGetUsersQuery,
     useRegisterUserMutation,
@@ -166,4 +174,5 @@ export const {
     useGetSurveyInformationQuery,
     useEditSurveyMutation,
     useEditQuestionMutation,
+    useUpdateQuestionPositionMutation,
 } = mainApi;
