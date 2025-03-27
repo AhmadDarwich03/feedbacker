@@ -75,7 +75,8 @@ CREATE TABLE questions (
     id SERIAL PRIMARY KEY,
     survey_id INT REFERENCES surveys(id),
     question TEXT NOT NULL,
-    answer_type ANSWER_TYPES NOT NULL        /* FreeText, TrueFalse, Scale, TrafficLight */
+    answer_type ANSWER_TYPES NOT NULL,        /* FreeText, TrueFalse, Scale, TrafficLight */
+    position INT DEFAULT 0
 );
 
 CREATE TABLE answers
