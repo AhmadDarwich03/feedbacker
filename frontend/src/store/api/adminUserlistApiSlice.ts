@@ -7,7 +7,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
     // Hämta alla användare
     getAllUsers: builder.query<any, void>({
       query: () => "/api/admin/all-users",
-      providesTags: ["AdminUsers"],
+      providesTags: ["Admin"],
     }),
 
     // Uppdatera roll
@@ -17,7 +17,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
         method: "PUT",
         body: data,
       }),
-      invalidatesTags: ["AdminUsers"],
+      invalidatesTags: ["Admin"],
     }),
 
     // Uppdatera förnamn
@@ -27,7 +27,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
         method: "PUT",
         body: data,
       }),
-      invalidatesTags: ["AdminUsers"],
+      invalidatesTags: ["Admin"],
     }),
 
     // Uppdatera efternamn
@@ -37,7 +37,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
         method: "PUT",
         body: data,
       }),
-      invalidatesTags: ["AdminUsers"],
+      invalidatesTags: ["Admin"],
     }),
 
     // Uppdatera e-post
@@ -47,7 +47,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
         method: "PUT",
         body: data,
       }),
-      invalidatesTags: ["AdminUsers"],
+      invalidatesTags: ["Admin"],
     }),
 
     // Uppdatera lösenord
@@ -57,7 +57,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
         method: "PUT",
         body: data,
       }),
-      invalidatesTags: ["AdminUsers"],
+      invalidatesTags: ["Admin"],
     }),
 
     // Radera användare
@@ -66,7 +66,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
         url: `/api/admin/delete/${userId}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["AdminUsers"],
+      invalidatesTags: ["Admin"],
     }),
 
     // Registrera användare
@@ -82,7 +82,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
         method: "PUT", // eller POST om du ändrat det
         body: data,
       }),
-      invalidatesTags: ["AdminUsers"],
+      invalidatesTags: ["Admin"],
     }),
   }),
 });

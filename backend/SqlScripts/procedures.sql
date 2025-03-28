@@ -112,3 +112,11 @@ AS $$
     FROM accounts
     WHERE id = userID;
 $$;
+
+CREATE FUNCTION get_all_users()
+RETURNS TABLE (id INT, firstname VARCHAR(255), lastname VARCHAR(255), email VARCHAR(255), role ROLES, verified BOOLEAN)
+LANGUAGE SQL
+AS $$
+    SELECT id, firstname, lastname, email, role, verified
+    FROM accounts;
+$$;
