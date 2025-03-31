@@ -59,6 +59,7 @@ CREATE TABLE accounts (
     role ROLES DEFAULT 'operator',
     verified BOOLEAN DEFAULT FALSE,
     verification_token VARCHAR(255),
+    reset_token VARCHAR(255),
     token VARCHAR(64)
 );
 
@@ -74,7 +75,8 @@ CREATE TABLE questions (
     id SERIAL PRIMARY KEY,
     survey_id INT REFERENCES surveys(id),
     question TEXT NOT NULL,
-    answer_type ANSWER_TYPES NOT NULL        /* FreeText, TrueFalse, Scale, TrafficLight */
+    answer_type ANSWER_TYPES NOT NULL,        /* FreeText, TrueFalse, Scale, TrafficLight */
+    position INT DEFAULT 0
 );
 
 CREATE TABLE answers

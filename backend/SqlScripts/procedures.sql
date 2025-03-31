@@ -127,3 +127,16 @@ AS $$
     FROM accounts
     WHERE id = userID;
 $$;
+
+CREATE FUNCTION update_question_position(
+    survey_id_param INT,
+    question_id_param INT,
+    new_position INT
+)
+RETURNS VOID
+LANGUAGE SQL
+AS $$
+    UPDATE questions
+    SET position = new_position
+    WHERE survey_id = survey_id_param AND id = question_id_param;
+$$;

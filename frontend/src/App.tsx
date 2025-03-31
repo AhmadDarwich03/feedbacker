@@ -5,7 +5,12 @@ import Sidebar from "./navbar";
 
 function App() {
   const location = useLocation();
-  const hideSidebar = location.pathname === "/login" || location.pathname === "/register" || location.pathname === "/error404" || location.pathname === "/answer-survey";
+  const hideSidebar = location.pathname === "/login" ||
+                      location.pathname === "/register" ||
+                      location.pathname === "/error404" ||
+                      location.pathname.startsWith("/reset-password") ||
+                      location.pathname.startsWith("/answer-survey") ||
+                      location.pathname === "/forgot-password";
 
   return (
     <>
