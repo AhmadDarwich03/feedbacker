@@ -47,6 +47,7 @@ const LoginPage = () => {
                 navigate("/admin/dashboard"); //Byt rendering ifall behövs
             } else {
                 navigate("/account"); //Byt rendering ifall behövs
+                window.location.reload();
             }
 
 
