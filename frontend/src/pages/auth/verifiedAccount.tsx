@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useParams } from "react-router";
 import { useConfirmUserMutation } from "../../store/api/userApiSlice";
-import { LiaCheckCircleSolid } from "react-icons/lia";
+import { IoCheckmarkCircleOutline } from "react-icons/io5";
 const verified = () => {
   const { token } = useParams<{ token: string }>();
   const [confirmUser] = useConfirmUserMutation();
@@ -21,7 +21,7 @@ const verified = () => {
           className="w-80 mx-auto mb-8"
         />
         <hr className="w-full mt-2 border border-gray-300 mb-8"/>
-            <LiaCheckCircleSolid className="text-8xl text-green-500 mb-8" />
+            <IoCheckmarkCircleOutline className="text-8xl text-green-500 mb-8" />
             <p>Ditt konto är nu verifierat!</p>
             <button 
                 className="w-30 py-2 mt-4 text-white bg-red-600 rounded-lg hover:bg-red-700 transition duration-300" 

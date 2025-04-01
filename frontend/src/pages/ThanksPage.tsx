@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useParams } from "react-router";
-import { FaHeart } from "react-icons/fa";
+import { IoHeart } from "react-icons/io5";
 const ThanksPage = () => {
 
   return (
@@ -12,7 +12,7 @@ const ThanksPage = () => {
           className="w-80 mx-auto mb-8"
         />
         <hr className="w-full mt-2 border border-gray-300 mb-8"/>
-            <FaHeart  className="text-8xl text-red-500 mb-8" />
+            <IoHeart  className="text-8xl text-red-500 mb-8" />
             <p>Tack för ditt svar sötis!</p>
             
         </div>
