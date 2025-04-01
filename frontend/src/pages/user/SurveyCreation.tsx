@@ -122,7 +122,7 @@ function SurveyQuestionForm() {
         })
       );
     } catch (error) {
-      toast.error("Ett fel har inträffats.");
+      toast.error("Ett fel har inträffat.");
     }
   };
 

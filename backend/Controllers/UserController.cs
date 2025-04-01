@@ -353,7 +353,6 @@ namespace backend.Controllers
                     var result = dbManager.select(db, query);
                     if (result.Count == 0)
                     {
-                        _logger.LogInformation($"No questions found for survey ID {surveyId}.");
                         return Ok(new List<object>());
                     }
                     return Ok(result);
@@ -372,7 +371,7 @@ namespace backend.Controllers
             try
             {
 
-                if (!Request.Headers.TryGetValue("authorization", out var token))
+                if (!Request.Headers.TryGetValue("Authorization", out var token))
                 {
                     return Unauthorized("Token is missing.");
                 }
@@ -386,10 +385,10 @@ namespace backend.Controllers
                 {
                     var query = @$"SELECT * FROM get_user_surveys({userId});";
                     var result = dbManager.select(db, query);
-
                     if (result.Count == 0)
+                    {
                         return Ok(new List<object>());
-
+                    }
                     return Ok(result);
                 }
             }
@@ -399,7 +398,6 @@ namespace backend.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve surveys." });
             }
         }
-
         [HttpPut("survey/update-question-position")]
         public IActionResult UpdateQuestionPosition([FromBody] QuestionModel updateQuestionPositionModel)
         {
@@ -422,7 +420,6 @@ namespace backend.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to update question position." });
             }
         }
-
 
         public bool CheckToken(int userId, string token)
         {
