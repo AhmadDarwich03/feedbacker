@@ -172,7 +172,8 @@ namespace backend.Controllers
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword([FromBody] UpdateRequest forgotPasswordRequest)
         {
-            try {
+            try
+            {
                 if (string.IsNullOrEmpty(forgotPasswordRequest.Email))
                 {
                     return BadRequest(new { message = "Email is required." });
@@ -336,6 +337,50 @@ namespace backend.Controllers
             }
 
             return Ok(new { message = "Answer added successfully." });
+        }
+        [HttpGet("survey/get-survey")]
+        public IActionResult GetSurveyInformation([FromQuery] int surveyId)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT id, title, description, created_at FROM surveys WHERE id = {surveyId}";
+                    var result = dbManager.select(db, query);
+                    if (result.Count == 0)
+                    {
+                        return NotFound(new { message = "Survey not found." });
+                    }
+                    return Ok(result[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred when retrieving survey information.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey information." });
+            }
+        }
+        [HttpGet("survey/get-survey-questions")]
+        public IActionResult GetSurveyQuestions([FromQuery] int surveyId)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT * FROM questions WHERE survey_id = '{surveyId}';";
+                    var result = dbManager.select(db, query);
+                    if (result.Count == 0)
+                    {
+                        return Ok(new List<object>());
+                    }
+                    return Ok(result);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred when retrieving questions.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve questions." });
+            }
         }
 
         public string createToken()

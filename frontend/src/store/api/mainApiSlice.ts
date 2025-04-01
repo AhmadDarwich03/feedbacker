@@ -16,10 +16,17 @@ export const mainApi = apiSlice.injectEndpoints({
             body: { NewPassword },
             }),
         }),
+        GetSurvey: builder.query<any, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/main/survey/get-survey/?SurveyId=${SurveyId}`,
+                method: "GET",
+            }),
+        }),
     }),
 });
 
 export const {
     useForgotPassWordMutation,
     useResetPassWordMutation,
+    useGetSurveyQuery,
 } = mainApi;

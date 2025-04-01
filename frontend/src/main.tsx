@@ -36,7 +36,7 @@ const router = createBrowserRouter(
         <Route path="/" element={<UserDashboard />} />
       </Route>
       <Route path="error404" element={<ErrorPage />} />
-      <Route path="answer-survey" element={<AnswerSurvey />} />
+      <Route path="survey/:surveyId/:surveyName" element={<AnswerSurvey />} />
     </Route>,
   ),
 );
