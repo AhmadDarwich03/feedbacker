@@ -89,7 +89,7 @@ namespace backend.Controllers
                             <a href=""{verificationUrl}"">Verifiera mitt konto</a>
                         ";
 
-                        var emailSent = await _emailService.SendEmail(registration.Email, "Verifiera ditt konto för Feedbacker", emailBody);
+                        var emailSent = await _emailService.SendEmail(registration.Email.ToLower(), "Verifiera ditt konto för Feedbacker", emailBody);
                         if (!emailSent)
                         {
                             _logger.LogError("Failed to send verification email.");
