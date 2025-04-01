@@ -18,6 +18,7 @@ import Verified from "./pages/auth/verifiedAccount.tsx";
 import AnswerSurvey from "./pages/AnswerSurvey.tsx";
 import ForgotPassword from "./pages/auth/ForgotPassWord.tsx";
 import ResetPassWord from "./pages/auth/ResetPassWord.tsx";
+import ThanksPage from "./pages/ThanksPage.tsx";
 
 import UserDashboard from "./pages/user/dashboard.tsx";
 const router = createBrowserRouter(
@@ -37,6 +38,7 @@ const router = createBrowserRouter(
       </Route>
       <Route path="error404" element={<ErrorPage />} />
       <Route path="survey/:surveyId/:surveyName" element={<AnswerSurvey />} />
+      <Route path="thankyou" element={<ThanksPage />} />
     </Route>,
   ),
 );

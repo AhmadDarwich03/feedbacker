@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useGetSurveyQuery } from "../store/api/mainApiSlice";
 import { useGetSurveyQuestionsQuery } from "../store/api/userApiSlice";
@@ -10,6 +10,7 @@ import "react-toastify/dist/ReactToastify.css";
 const AnswerSurvey = () => {
   const { surveyId, surveyName } = useParams<{ surveyId: string; surveyName: string }>();
   const numericSurveyId = parseInt(surveyId || "0", 10);
+  const navigate = useNavigate();
 
   const { data: questions } = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
   const { data: surveyInfo, isLoading: isSurveyLoading, error: surveyError } = useGetSurveyQuery({ SurveyId: numericSurveyId });
@@ -36,6 +37,7 @@ const AnswerSurvey = () => {
           AnswerType: answerType,
         });
       }
+    navigate("/thankyou");
     } catch (err) {
       toast.error("Något gick fel.");
     }
