@@ -399,6 +399,27 @@ namespace backend.Controllers
             }
         }
 
+        [HttpGet("survey/get-survey-answers")]
+        public IActionResult GetSurveyAnswers([FromQuery] int surveyId)
+        {
+            try {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT * FROM answers WHERE survey_id = '{surveyId}';";
+                    var result = dbManager.select(db, query);
+                    if (result.Count == 0)
+                    {
+                        return Ok(new List<object>());
+                    }
+                    return Ok(result);
+                }
+            }
+            catch {
+                _logger.LogError("An error occurred when retrieving survey answers.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey answers." });
+            }
+        }
+
         public bool CheckToken(int userId, string token)
         {
             /* Compares if the hashed token is equal to the unhashed token in database */
