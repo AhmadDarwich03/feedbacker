@@ -8,19 +8,17 @@ function App() {
   const hideSidebar = location.pathname === "/login" ||
                       location.pathname === "/register" ||
                       location.pathname === "/error404" ||
+                      location.pathname.startsWith("/verify") ||
+                      location.pathname.startsWith("/verified") ||
                       location.pathname.startsWith("/reset-password") ||
                       location.pathname.startsWith("/answer-survey") ||
-                      location.pathname.startsWith("/survey") ||
+                      location.pathname.startsWith("/survey/") ||
                       location.pathname === "/forgot-password";
 
-  const isSurveyPage = location.pathname.startsWith("/survey");
+  const isSurveyPage = location.pathname.startsWith("/survey/");
 
   const mainClass = hideSidebar ? "w-full" : "flex-1";
-  const mainStyle = isSurveyPage
-    ? {
-        background: `linear-gradient(to bottom, #2e85ff, #6998ff, #8fabff, #aebfff, #cbd4ff, #e5e9ff)`,
-      }
-    : {};
+  const mainStyle = isSurveyPage ? {background: `linear-gradient(to bottom, #4c5b6e , #417685 , #417d8c , #e4e9ec , #c4d1d6, #a5b7bf)`}: {};
                       
 
   return (
