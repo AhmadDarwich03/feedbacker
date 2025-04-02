@@ -26,19 +26,19 @@ const router = createBrowserRouter(
     <Route path="/" element={<App />}>
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Registration />} />
-      <Route path="survey-creation" element={<SurveyCreation />} />
       <Route path="forgot-password" element={<ForgotPassword />} />
       <Route path="reset-password/:token" element={<ResetPassWord />} />
       <Route path="verify" element={<VerifyAccount />} />
       <Route path="verified/:token" element={<Verified />} />
-      <Route path="survey-creation/:surveyId" element={<SurveyCreation />} />
-      <Route element={<UserRoutes />}>
-        <Route path="account" element={<Account />} />
-        <Route path="/" element={<UserDashboard />} />
-      </Route>
       <Route path="error404" element={<ErrorPage />} />
       <Route path="survey/:surveyId/:surveyName" element={<AnswerSurvey />} />
       <Route path="thankyou" element={<ThanksPage />} />
+      <Route element={<UserRoutes />}>
+        <Route path="account" element={<Account />} />
+        <Route path="/" element={<UserDashboard />} />
+        <Route path="survey-creation/:surveyId" element={<SurveyCreation />} />
+        <Route path="survey-creation" element={<SurveyCreation />} />
+      </Route>
     </Route>,
   ),
 );
