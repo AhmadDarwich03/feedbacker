@@ -56,10 +56,13 @@ const MembersPage = () => {
     registerUser(newUser);
     setNewUser({ FirstName: "", LastName: "", Email: "", Password: "", Role: "operator" });
   };
+  // Hantera registreringsformuläret
+  const [showEditModal, setShowEditModal] = useState(false);
 
   const openEditForm = (member: Member) => {
     setEditUserId(member.id);
     setEditedUser({ ...member });
+    setShowEditModal(true); // Visa modalen
   };
 
   const saveEdits = () => {
@@ -102,23 +105,64 @@ const MembersPage = () => {
         </button>
       </div>
 
-      {/* Registeringsformulär*/}
-      {showRegisterForm && (
-        <form onSubmit={handleRegister} className="bg-white p-4 rounded shadow mb-8 space-y-2">
-          <h2 className="text-lg font-semibold mb-2">Registrera ny användare</h2>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-            <input type="text" placeholder="First Name" value={newUser.FirstName} onChange={(e) => setNewUser({ ...newUser, FirstName: e.target.value })} className="border p-2 rounded" required />
-            <input type="text" placeholder="Last Name" value={newUser.LastName} onChange={(e) => setNewUser({ ...newUser, LastName: e.target.value })} className="border p-2 rounded" required />
-            <input type="email" placeholder="Email" value={newUser.Email} onChange={(e) => setNewUser({ ...newUser, Email: e.target.value })} className="border p-2 rounded" required />
-            <input type="password" placeholder="Password" value={newUser.Password} onChange={(e) => setNewUser({ ...newUser, Password: e.target.value })} className="border p-2 rounded" required />
-            <select value={newUser.Role} onChange={(e) => setNewUser({ ...newUser, Role: e.target.value })} className="border p-2 rounded">
-              <option value="admin">Admin</option>
-              <option value="operator">Operator</option>
-            </select>
-          </div>
-          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded mt-2">Register</button>
-        </form>
-      )}
+      {/* Registeringsformulär Modal*/}
+  {showEditModal && (
+  <div className="fixed inset-0 bg-black/50 flex justify-center items-center"> 
+    <div className="bg-white p-6 rounded shadow-lg w-full max-w-xl">
+      <h2 className="text-lg font-semibold mb-4">Redigera användare</h2>
+      <input
+        className="border p-2 rounded w-full mb-2"
+        placeholder="Förnamn"
+        value={editedUser.firstname || ""}
+        onChange={(e) => setEditedUser({ ...editedUser, firstname: e.target.value })}
+      />
+      <input
+        className="border p-2 rounded w-full mb-2"
+        placeholder="Efternamn"
+        value={editedUser.lastname || ""}
+        onChange={(e) => setEditedUser({ ...editedUser, lastname: e.target.value })}
+      />
+      <input
+        className="border p-2 rounded w-full mb-2"
+        placeholder="E-post"
+        value={editedUser.email || ""}
+        onChange={(e) => setEditedUser({ ...editedUser, email: e.target.value })}
+      />
+      <select
+        className="border p-2 rounded w-full mb-2"
+        value={editedUser.role || "operator"}
+        onChange={(e) => setEditedUser({ ...editedUser, role: e.target.value })}
+      >
+        <option value="admin">Admin</option>
+        <option value="operator">Operator</option>
+      </select>
+      <input
+        type="password"
+        className="border p-2 rounded w-full mb-2"
+        placeholder="New Password"
+        value={newPassword}
+        onChange={(e) => setNewPassword(e.target.value)}
+      />
+      <div className="flex justify-end space-x-4">
+        <button
+          onClick={() => {
+            saveEdits();
+            setShowEditModal(false); // Stäng modalen efter sparning
+          }}
+          className="bg-green-600 text-white px-4 py-2 rounded" //Spara knapp
+        >
+          Spara
+        </button>
+        <button
+          onClick={() => setShowEditModal(false)} // Stäng modalen utan att spara
+          className="bg-red-600 text-white px-4 py-2 rounded" //Avbyt knapp
+        >
+          Avbryt
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
       {/* Anvädar lista */}
       <div className="bg-white shadow-md rounded-lg p-4">
@@ -155,49 +199,6 @@ const MembersPage = () => {
             ))}
           </tbody>
         </table>
-
-        {/* Edit Form */}
-        {editUserId && (
-          <div className="mt-6 bg-gray-50 p-4 rounded shadow-inner space-y-2">
-            <input
-              className="border p-2 rounded w-full"
-              placeholder="Förnamn"
-              value={editedUser.firstname || ""}
-              onChange={(e) => setEditedUser({ ...editedUser, firstname: e.target.value })}
-            />
-            <input
-              className="border p-2 rounded w-full"
-              placeholder="Efternamn"
-              value={editedUser.lastname || ""}
-              onChange={(e) => setEditedUser({ ...editedUser, lastname: e.target.value })}
-            />
-            <input
-              className="border p-2 rounded w-full"
-              placeholder="E-post"
-              value={editedUser.email || ""}
-              onChange={(e) => setEditedUser({ ...editedUser, email: e.target.value })}
-            />
-            <select
-              className="border p-2 rounded w-full"
-              value={editedUser.role || "operator"}
-              onChange={(e) => setEditedUser({ ...editedUser, role: e.target.value })}
-            >
-              <option value="admin">Admin</option>
-              <option value="operator">Operator</option>
-            </select>
-            <input
-              type="password"
-              className="border p-2 rounded w-full"
-              placeholder="New Password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-            />
-            <div className="flex justify-between">
-              <button onClick={saveEdits} className="bg-green-600 text-white px-4 py-1 rounded">Spara</button>
-              <button onClick={() => setEditUserId(null)} className="bg-gray-400 text-white px-4 py-1 rounded">Avbryt</button>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Future Deleted Users List */}
