@@ -9,10 +9,11 @@ import {
   useRegisterUserMutation,
 } from "../../store/api/adminUserlistApiSlice";
 
+import { IoPencilOutline, IoTrashOutline } from "react-icons/io5"; //Importera ikoner för redigering och borttagning.
 import { useState } from "react"; //Hantera lokala tillstånd i komponenten.
 
 interface Member { //Member interface. Detta definierar strukturen för en användare.
-  id: string;
+  id: string; 
   firstname: string;
   lastname: string;
   email: string;
@@ -45,7 +46,6 @@ const MembersPage = () => {
 
   const [showRegisterForm, setShowRegisterForm] = useState(false);  //Styr olika formulär som visas.
   const [showDeletedUsers, setShowDeletedUsers] = useState(false);
-  const [showEmailForm, setShowEmailForm] = useState(false);
 
   const handleChange = (mutationFn: (payload: any) => void, payload: any) => {
     mutationFn(payload); //anropar mutationFn med payload.
@@ -90,25 +90,22 @@ const MembersPage = () => {
 
   return (
     <div className="max-w-6xl mx-auto mt-10">
-      <h1 className="text-2xl font-bold mb-4">Manage Members</h1>
+      <h1 className="text-2xl font-bold mb-4">Användare</h1>
 
-      {/* Top Action Buttons */}
+      {/* Knappar över formuläret */}
       <div className="flex justify-end space-x-2 mb-4">
         <button onClick={() => setShowRegisterForm(!showRegisterForm)} className="bg-red-700 text-white px-4 py-2 rounded">
-          Skapa användare
+          Skapa ny användare
         </button>
         <button onClick={() => setShowDeletedUsers(!showDeletedUsers)} className="bg-red-700 text-white px-4 py-2 rounded">
-          Visa borttagna
-        </button>
-        <button onClick={() => setShowEmailForm(!showEmailForm)} className="bg-red-700 text-white px-4 py-2 rounded">
-          Skicka e-post
+          Visa borttagna användare
         </button>
       </div>
 
-      {/* Conditional Registration Form */}
+      {/* Registeringsformulär*/}
       {showRegisterForm && (
         <form onSubmit={handleRegister} className="bg-white p-4 rounded shadow mb-8 space-y-2">
-          <h2 className="text-lg font-semibold mb-2">Register New User</h2>
+          <h2 className="text-lg font-semibold mb-2">Registrera ny användare</h2>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
             <input type="text" placeholder="First Name" value={newUser.FirstName} onChange={(e) => setNewUser({ ...newUser, FirstName: e.target.value })} className="border p-2 rounded" required />
             <input type="text" placeholder="Last Name" value={newUser.LastName} onChange={(e) => setNewUser({ ...newUser, LastName: e.target.value })} className="border p-2 rounded" required />
@@ -123,12 +120,11 @@ const MembersPage = () => {
         </form>
       )}
 
-      {/* User List */}
+      {/* Anvädar lista */}
       <div className="bg-white shadow-md rounded-lg p-4">
         <table className="w-full text-left">
           <thead>
             <tr className="bg-gray-100">
-              <th className="p-2">Avatar</th>
               <th className="p-2">Namn</th>
               <th className="p-2">E-post</th>
               <th className="p-2">Roll</th>
@@ -138,19 +134,22 @@ const MembersPage = () => {
           <tbody>
             {members.map((member: Member) => (
               <tr key={member.id} className="border-b hover:bg-gray-50">
-                <td className="p-2">
-                  <img
-                    src={member.avatar || `https://api.dicebear.com/6.x/thumbs/svg?seed=${member.firstname}`}
-                    alt="Avatar"
-                    className="w-8 h-8 rounded-full"
-                  />
-                </td>
-                <td className="p-2 cursor-pointer" onClick={() => openEditForm(member)}>{member.firstname} {member.lastname}</td>
-                <td className="p-2 cursor-pointer" onClick={() => openEditForm(member)}>{member.email}</td>
-                <td className="p-2 cursor-pointer" onClick={() => openEditForm(member)}>{member.role}</td>
-                <td className="p-2">
-                  <button className="text-blue-600" onClick={() => openEditForm(member)}>Redigera</button>
-                  <button className="text-red-600 ml-2" onClick={() => deleteUser(member.id)}>Ta bort</button>
+                <td className="p-2">{member.firstname} {member.lastname}</td>
+                <td className="p-2">{member.email}</td>
+                <td className="p-2">{member.role}</td>
+                <td className="p-2 flex space-x-2">
+                <button onClick={() => openEditForm(member)} className="text-blue-600 hover:text-blue-800">
+                    <IoPencilOutline size={20} />
+                  </button>
+                  <button onClick={() => {
+                  if (window.confirm("Är du säker på att du vill ta bort användaren?")) {
+                    deleteUser(member.id);
+                  }
+                }}
+                className="text-red-600 hover:text-red-800"
+>
+  <IoTrashOutline size={20} />
+                  </button>
                 </td>
               </tr>
             ))}
@@ -201,14 +200,7 @@ const MembersPage = () => {
         )}
       </div>
 
-      {/* Future: Email Form and Deleted Users List */}
-      {showEmailForm && (
-        <div className="mt-6 bg-white p-4 shadow rounded">
-          <h2 className="font-semibold mb-2">Skicka e-post</h2>
-          <p className="text-sm text-gray-600">(Här kan ett formulär för e-post läggas in.)</p>
-        </div>
-      )}
-
+      {/* Future Deleted Users List */}
       {showDeletedUsers && (
         <div className="mt-6 bg-white p-4 shadow rounded">
           <h2 className="font-semibold mb-2">Borttagna användare</h2>

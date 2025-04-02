@@ -23,7 +23,7 @@ const router = createBrowserRouter(
     <Route path="/" element={<App />}>
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Registration />} />
-      <Route path="members" element={<MembersPage />} /> 
+      <Route path="members" element={<MembersPage />} />
       <Route path="survey-creation" element={<SurveyCreation />} />
       <Route path="verify" element={<VerifyAccount />} />
       <Route path="verified/:token" element={<Verified />} />
