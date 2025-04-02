@@ -8,15 +8,26 @@ function App() {
   const hideSidebar = location.pathname === "/login" ||
                       location.pathname === "/register" ||
                       location.pathname === "/error404" ||
+                      location.pathname.startsWith("/verify") ||
+                      location.pathname.startsWith("/verified") ||
                       location.pathname.startsWith("/reset-password") ||
+                      location.pathname.startsWith("/answer-survey") ||
+                      location.pathname.startsWith("/survey/") ||
+                      location.pathname === "/thankyou" ||
                       location.pathname === "/forgot-password";
+
+  const isSurveyPage = location.pathname.startsWith("/survey/");
+
+  const mainClass = hideSidebar ? "w-full" : "flex-1";
+  const mainStyle = isSurveyPage ? {background: `linear-gradient(to bottom, #4c5b6e , #417685 , #417d8c , #e4e9ec , #c4d1d6, #a5b7bf)`}: {};
+                      
 
   return (
     <>
       <ToastContainer />
       <div className="flex h-screen w-full">
         {!hideSidebar && <Sidebar />}
-        <main className={hideSidebar ? "w-full" : "flex-1"}>
+        <main className={mainClass} style={mainStyle}>
           <Outlet />
         </main>
       </div>

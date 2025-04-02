@@ -1,4 +1,4 @@
-import { LiaMailBulkSolid } from "react-icons/lia";
+import { IoMailUnreadOutline } from "react-icons/io5";
 
 const verify = () => {
   return (
@@ -10,7 +10,7 @@ const verify = () => {
           className="w-80 mx-auto mb-8"
         />
         <hr className="w-full mt-2 border border-gray-300 mb-8"/>
-            <LiaMailBulkSolid className="text-6xl text-gray-500 mb-4" />
+            <IoMailUnreadOutline className="text-6xl text-gray-500 mb-4" />
             <p>Vi har skickat ett mail till din e-postadress.</p>
             <p>Klicka på länken i mailet för att verifiera ditt konto.</p>
         </div>
