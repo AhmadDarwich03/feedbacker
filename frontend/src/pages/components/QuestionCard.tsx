@@ -12,9 +12,9 @@ const QuestionCard = ({
       {question.answerType === "truefalse" ? (
         <div className="flex gap-4 mt-2">
           <button
-            onClick={() => handleAnswerSubmit(question.id, "Ja")}
+            onClick={() => handleAnswerSubmit(question.id, "true")}
             className={`px-4 py-2 rounded-md ${
-              question.answer === "Ja"
+              question.answer === "true"
                 ? "bg-green-600 text-white"
                 : "bg-green-500 text-white hover:bg-green-600 opacity-60 hover:opacity-100"
             }`}
@@ -22,9 +22,9 @@ const QuestionCard = ({
             Ja
           </button>
           <button
-            onClick={() => handleAnswerSubmit(question.id, "Nej")}
+            onClick={() => handleAnswerSubmit(question.id, "false")}
             className={`px-4 py-2 rounded-md ${
-              question.answer === "Nej"
+              question.answer === "false"
                 ? "bg-red-600 text-white"
                 : "bg-red-500 text-white hover:bg-red-600 opacity-60 hover:opacity-100"
             }`}
