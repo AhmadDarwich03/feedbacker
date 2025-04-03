@@ -55,6 +55,7 @@ const MembersPage = () => {
     e.preventDefault();
     registerUser(newUser);
     setNewUser({ FirstName: "", LastName: "", Email: "", Password: "", Role: "operator" });
+    setShowRegisterForm(false); // Stäng registreringsformuläret efter registrering.
   };
   // Hantera registreringsformuläret
   const [showEditModal, setShowEditModal] = useState(false);
@@ -160,6 +161,73 @@ const MembersPage = () => {
           Avbryt
         </button>
       </div>
+    </div>
+  </div>
+)}
+{/* Registreringsformulär */}
+{showRegisterForm && (
+  <div className="fixed inset-0 bg-black/50 flex justify-center items-center">
+    <div className="bg-white p-6 rounded shadow-lg w-full max-w-4xl">
+      <h2 className="text-lg font-semibold mb-4">Skapa ny användare</h2>
+      <form onSubmit={handleRegister} className="space-y-4">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+          <input
+            type="text"
+            placeholder="Förnamn"
+            value={newUser.FirstName}
+            onChange={(e) => setNewUser({ ...newUser, FirstName: e.target.value })}
+            className="border p-2 rounded"
+            required
+          />
+          <input
+            type="text"
+            placeholder="Efternamn"
+            value={newUser.LastName}
+            onChange={(e) => setNewUser({ ...newUser, LastName: e.target.value })}
+            className="border p-2 rounded"
+            required
+          />
+          <input
+            type="email"
+            placeholder="E-post"
+            value={newUser.Email}
+            onChange={(e) => setNewUser({ ...newUser, Email: e.target.value })}
+            className="border p-2 rounded"
+            required
+          />
+          <input
+            type="password"
+            placeholder="Lösenord"
+            value={newUser.Password}
+            onChange={(e) => setNewUser({ ...newUser, Password: e.target.value })}
+            className="border p-2 rounded"
+            required
+          />
+          <select
+            value={newUser.Role}
+            onChange={(e) => setNewUser({ ...newUser, Role: e.target.value })}
+            className="border p-2 rounded"
+          >
+            <option value="admin">Admin</option>
+            <option value="operator">Operator</option>
+          </select>
+        </div>
+        <div className="flex justify-end space-x-4">
+          <button
+            type="submit"
+            className="bg-green-600 text-white px-4 py-2 rounded"
+          >
+            Skapa
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowRegisterForm(false)}
+            className="bg-red-600 text-white px-4 py-2 rounded"
+          >
+            Avbryt
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 )}
