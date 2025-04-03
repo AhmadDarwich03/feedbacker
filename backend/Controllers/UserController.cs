@@ -448,7 +448,7 @@ namespace backend.Controllers
             try {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$"SELECT COUNT(*) FROM answers where survey_id = {surveyId};";
+                    var query = @$"SELECT COUNT(DISTINCT anon_id) FROM answers where survey_id = {surveyId};";
                     var result = dbManager.select(db, query);
                     if (result.Count == 0)
                     {
