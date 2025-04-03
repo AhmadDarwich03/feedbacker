@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { useParams } from "react-router";
 import { IoHeart } from "react-icons/io5";
 const ThanksPage = () => {
 
@@ -19,6 +17,5 @@ const ThanksPage = () => {
     </div>
   )
 };
-
 
 export default ThanksPage;
