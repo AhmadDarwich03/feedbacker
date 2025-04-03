@@ -3,11 +3,12 @@ import { toast } from "react-toastify";
 import { useGetAccountInfoQuery, useUpdatePasswordMutation, useUpdateFirstNameMutation, useUpdateLastNameMutation } from "../../store/api/userApiSlice";
 import "react-toastify/dist/ReactToastify.css";
 import Cookies from "js-cookie"; 
+import {IoPencilSharp } from "react-icons/io5";
 
 const Account = () => {
   const userId = Cookies.get("userId");
 
-  const { data: userData } = useGetAccountInfoQuery(Number(userId)); {/* använd userId från session storage */}
+  const { data: userData } = useGetAccountInfoQuery(Number(userId));
   const [updatePassword] = useUpdatePasswordMutation();
   const [updateFirstName] = useUpdateFirstNameMutation();
   const [updateLastName] = useUpdateLastNameMutation();
@@ -107,10 +108,8 @@ const Account = () => {
               <div className="mt-2 mb-2">
                 <div className="flex justify-between items-center">
                   <p className="text-lg font-medium text-gray-600">Namn</p>
-                  <img 
-                    src="/pen.png" 
-                    alt="edit name" 
-                    className="w-5 cursor-pointer" 
+                  <IoPencilSharp 
+                    className="w-5 h-5 cursor-pointer" 
                     onClick={() => setIsEditingName(!isEditingName)}
                   />
                 </div>
@@ -146,10 +145,8 @@ const Account = () => {
               <div className="mt-2 mb-2">
                 <div className="flex justify-between items-center">
                   <p className="text-lg font-medium text-gray-600 mt-2">Nuvarande lösenord</p>
-                  <img 
-                    src="/pen.png" 
-                    alt="edit password" 
-                    className="w-5 cursor-pointer" 
+                  <IoPencilSharp 
+                    className="w-5 h-5 cursor-pointer" 
                     onClick={() => setIsEditingPassword(!isEditingPassword)}
                   />
                 </div>
