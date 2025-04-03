@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Linq.Expressions;
+using shortid;
 
 namespace backend.Controllers
 {
@@ -307,38 +308,6 @@ namespace backend.Controllers
         }
 
         /* Answer surveys */
-        [HttpPost("survey/answer-question")]
-        public IActionResult AnswerQuestion([FromBody] AnswerModel answer)
-        {
-            using (var db = dbManager.connect())
-            {
-                string query;
-                switch (answer.AnswerType)
-                {
-                    case "truefalse":
-                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');";
-                        dbManager.insert(db, query);
-                        break;
-                    case "scale":
-                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');";
-                        dbManager.insert(db, query);
-                        break;
-                    case "freetext":
-                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');";
-                        dbManager.insert(db, query);
-                        break;
-                    case "trafficlight":
-                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');";
-                        dbManager.insert(db, query);
-                        break;
-                    default:
-                        return StatusCode(StatusCodes.Status400BadRequest, new { message = "Invalid answer type." });
-                }
-            }
-
-            return Ok(new { message = "Answer added successfully." });
-        }
-        
         [HttpGet("survey/get-survey")]
         public IActionResult GetSurveyInformation([FromQuery] int surveyId)
         {
@@ -384,57 +353,62 @@ namespace backend.Controllers
             }
         }
 
-        [HttpPost("survey/submit-full")]
-        public async Task<IActionResult> SubmitFullSurvey([FromBody] FullSurveySubmission submission)
+        [HttpPost("survey/submit-questions")]
+        public async Task<IActionResult> SubmitAnswers([FromBody] SurveySubmission submission)
         {
             using (var db = dbManager.connect())
             {
-                // foreach (var answer in submission.Answers)
-                // {
-                //     string query = answer.AnswerType switch
-                //     {
-                //         "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');",
-                //         "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');",
-                //         "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');",
-                //         "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');",
-                //         _ => null
-                //     };
+                // Insert user answers into the database
+                foreach (var answer in submission.Answers)
+                {
+                    string? query = answer.AnswerType switch
+                    {
+                        "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');",
+                        "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');",
+                        "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');",
+                        "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');",
+                        _ => null
+                    };
 
-                //     if (query != null)
-                //         dbManager.insert(db, query);
-                // }
+                    if (query != null)
+                        dbManager.insert(db, query);
+                }
 
-                // Get all Q&A
-                var summaryQuery = @$"
-                    SELECT q.question, a.answer_type,
-                        a.traffic_light_answer, a.yes_no_answer,
-                        a.scale_answer, a.text_answer
-                    FROM answers a
-                    JOIN questions q ON q.id = a.question_id
-                    WHERE a.survey_id = {submission.SurveyId}
-                    ORDER BY q.position;
-                ";
-                var results = dbManager.select(db, summaryQuery);
+                string user = ShortId.Generate();
+
+                // Fetch question texts for submitted QuestionIds
+                var questionIds = string.Join(",", submission.Answers.Select(a => a.QuestionId));
+                var questionQuery = @$"SELECT id, question FROM questions WHERE id IN ({questionIds})";
+                var questionResults = dbManager.select(db, questionQuery);
+
+                // Create a dictionary mapping QuestionId to QuestionText
+                Dictionary<int, string> questionMap = new Dictionary<int, string>();
+                foreach (var row in questionResults)
+                {
+                    int questionId = Convert.ToInt32(row["id"]);
+                    string? questionText = row["question"].ToString();
+                    questionMap[questionId] = questionText;
+                }
 
                 // Build the email content
                 var sb = new System.Text.StringBuilder();
                 sb.AppendLine("<h2>Tack för att du svarade på enkäten!</h2>");
                 sb.AppendLine("<table border='1' cellpadding='5'><tr><th>Fråga</th><th>Ditt svar</th></tr>");
 
-                foreach (var row in results)
+                foreach (var answer in submission.Answers)
                 {
-                    string? question = row["question"].ToString();
-                    string? type = row["answer_type"].ToString();
-                    string? value = type switch
+                    string questionText = questionMap.ContainsKey(answer.QuestionId) ? questionMap[answer.QuestionId] : $"Fråga {answer.QuestionId}";
+                    
+                    string? value = answer.AnswerType switch
                     {
-                        "freetext" => row["text_answer"]?.ToString(),
-                        "truefalse" => ((bool?)row["yes_no_answer"]) == true ? "Ja" : "Nej",
-                        "scale" => row["scale_answer"]?.ToString(),
-                        "trafficlight" => row["traffic_light_answer"]?.ToString(),
+                        "freetext" => answer.Answer,
+                        "truefalse" => answer.Answer == "true" ? "Ja" : "Nej",
+                        "scale" => answer.Answer,
+                        "trafficlight" => answer.Answer,
                         _ => "N/A"
                     };
 
-                    sb.AppendLine($"<tr><td>{question}</td><td>{value}</td></tr>");
+                    sb.AppendLine($"<tr><td>{questionText}</td><td>{value}</td></tr>");
                 }
 
                 sb.AppendLine("</table>");
@@ -445,9 +419,10 @@ namespace backend.Controllers
                 if (!success)
                     return StatusCode(500, new { message = "Failed to send email." });
 
-                return Ok(new { message = "Survey submitted and email sent!" });
+                return Ok(new { message = "Survey submitted and email sent!", userId = user });
             }
         }
+
 
         public string createToken()
         {

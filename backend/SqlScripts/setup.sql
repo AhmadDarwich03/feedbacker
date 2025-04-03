@@ -88,7 +88,8 @@ CREATE TABLE answers
     yes_no_answer BOOLEAN,
     scale_answer INT CHECK (scale_answer BETWEEN 1 AND 5),
     text_answer TEXT,
-    answer_type ANSWER_TYPES NOT NULL        
+    answer_type ANSWER_TYPES NOT NULL,    
+    anon_id VARCHAR(255) NOT NULL
 );
 
 \i procedures.sql

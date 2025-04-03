@@ -42,18 +42,18 @@ namespace backend.Models
     {
         public string? Email { get; set; }
     }
-    public class FullSurveySubmission
+    public class SurveySubmission
     {
         public int SurveyId { get; set; }
-        public string Email { get; set; }
-        public List<AnswerInput> Answers { get; set; }
+        public string? Email { get; set; }
+        public List<AnswerInput>? Answers { get; set; }
     }
 
     public class AnswerInput
     {
         public int QuestionId { get; set; }
-        public string Answer { get; set; }
-        public string AnswerType { get; set; }
+        public string? Answer { get; set; }
+        public string? AnswerType { get; set; }
     }
 
 
