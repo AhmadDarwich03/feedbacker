@@ -89,7 +89,7 @@ namespace backend.Controllers
                             <a href=""{verificationUrl}"">Verifiera mitt konto</a>
                         ";
 
-                        var emailSent = await _emailService.SendEmail(registration.Email, "Verifiera ditt konto för Feedbacker", emailBody);
+                        var emailSent = await _emailService.SendEmail(registration.Email.ToLower(), "Verifiera ditt konto för Feedbacker", emailBody);
                         if (!emailSent)
                         {
                             _logger.LogError("Failed to send verification email.");
@@ -345,7 +345,7 @@ namespace backend.Controllers
             {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$"SELECT id, title, description, created_at FROM surveys WHERE id = {surveyId}";
+                    var query = @$"SELECT id, title, description, created_at FROM surveys WHERE id = {surveyId};";
                     var result = dbManager.select(db, query);
                     if (result.Count == 0)
                     {
@@ -367,7 +367,7 @@ namespace backend.Controllers
             {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$"SELECT * FROM questions WHERE survey_id = '{surveyId}';";
+                    var query = @$"SELECT * FROM questions WHERE survey_id = {surveyId} ORDER BY position;";
                     var result = dbManager.select(db, query);
                     if (result.Count == 0)
                     {

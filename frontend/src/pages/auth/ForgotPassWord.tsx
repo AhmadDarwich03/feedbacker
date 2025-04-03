@@ -1,6 +1,6 @@
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
-import { LuArrowLeft } from "react-icons/lu";
+import { IoArrowBack } from "react-icons/io5";
 import { useState } from "react";
 import { useForgotPassWordMutation } from "../../store/api/mainApiSlice";
 
@@ -32,7 +32,7 @@ const ForgotPassWord = () => {
 
     return (
         <div className="flex justify-center items-start min-h-screen bg-gray-100">
-            <LuArrowLeft
+            <IoArrowBack
                 className="text-gray-600 text-2xl cursor-pointer hover:text-gray-700 absolute top-4 left-4"
                 onClick={() => navigate("/login")}
             />

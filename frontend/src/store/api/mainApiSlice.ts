@@ -22,6 +22,13 @@ export const mainApi = apiSlice.injectEndpoints({
                 method: "GET",
             }),
         }),
+        AnswerSurvey: builder.mutation<any, { QuestionId: number; SurveyId: number; Answer: string; AnswerType: string}>({
+            query: ({ QuestionId, SurveyId, Answer, AnswerType }) => ({
+                url: "/api/main/survey/answer-question",
+                method: "POST",
+                body: { QuestionId, SurveyId, Answer, AnswerType },
+            }),
+        }),
     }),
 });
 
@@ -29,4 +36,5 @@ export const {
     useForgotPassWordMutation,
     useResetPassWordMutation,
     useGetSurveyQuery,
+    useAnswerSurveyMutation,
 } = mainApi;

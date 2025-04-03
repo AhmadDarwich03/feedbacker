@@ -23,7 +23,7 @@ CREATE PROCEDURE create_account(
 LANGUAGE SQL
 AS $$
     INSERT INTO accounts ( firstname, lastname, email, password, role, verified, verification_token)
-    VALUES ( firstname, lastname, email, crypt(password, gen_salt('bf')), role::ROLES, FALSE, verification_token);
+    VALUES ( firstname, lastname, LOWER(email), crypt(password, gen_salt('bf')), role::ROLES, FALSE, verification_token);
 $$;
 
 CREATE PROCEDURE create_survey(
@@ -84,7 +84,7 @@ LANGUAGE SQL
 AS $$
     SELECT id, role
     FROM accounts
-    WHERE email = user_email 
+    WHERE email = LOWER(user_email) 
     AND password = crypt(user_password, password)
     AND verified = TRUE;
 $$;
