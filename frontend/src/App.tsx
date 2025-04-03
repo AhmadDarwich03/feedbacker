@@ -13,6 +13,7 @@ function App() {
                       location.pathname.startsWith("/reset-password") ||
                       location.pathname.startsWith("/answer-survey") ||
                       location.pathname.startsWith("/survey/") ||
+                      location.pathname.startsWith("/result/") ||
                       location.pathname === "/thankyou" ||
                       location.pathname === "/forgot-password";
 
