@@ -55,12 +55,13 @@ CREATE PROCEDURE answer_question(
     scale_answer INT,
     text_answer TEXT,
     traffic_light_answer TRAFFIC_LIGHTS,
-    answer_type ANSWER_TYPES
+    answer_type ANSWER_TYPES,
+    anon_id VARCHAR(255)
 )
 LANGUAGE SQL
 AS $$
-    INSERT INTO answers (question_id, survey_id, yes_no_answer, scale_answer, text_answer, traffic_light_answer, answer_type)
-    VALUES (question_id, survey_id, yes_no_answer, scale_answer, text_answer, traffic_light_answer, answer_type);
+    INSERT INTO answers (question_id, survey_id, yes_no_answer, scale_answer, text_answer, traffic_light_answer, answer_type, anon_id)
+    VALUES (question_id, survey_id, yes_no_answer, scale_answer, text_answer, traffic_light_answer, answer_type, anon_id);
 $$;
 
 CREATE PROCEDURE add_token(

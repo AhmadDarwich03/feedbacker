@@ -356,6 +356,8 @@ namespace backend.Controllers
         [HttpPost("survey/submit-questions")]
         public async Task<IActionResult> SubmitAnswers([FromBody] SurveySubmission submission)
         {
+            string user = ShortId.Generate();
+
             using (var db = dbManager.connect())
             {
                 // Insert user answers into the database
@@ -363,18 +365,16 @@ namespace backend.Controllers
                 {
                     string? query = answer.AnswerType switch
                     {
-                        "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');",
-                        "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');",
-                        "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');",
-                        "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');",
+                        "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}', '{user}');",
+                        "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}', '{user}');",
+                        "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}', '{user}');",
+                        "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}', '{user}');",
                         _ => null
                     };
 
                     if (query != null)
                         dbManager.insert(db, query);
                 }
-
-                string user = ShortId.Generate();
 
                 // Fetch question texts for submitted QuestionIds
                 var questionIds = string.Join(",", submission.Answers.Select(a => a.QuestionId));
@@ -419,7 +419,7 @@ namespace backend.Controllers
                 if (!success)
                     return StatusCode(500, new { message = "Failed to send email." });
 
-                return Ok(new { message = "Survey submitted and email sent!", userId = user });
+                return Ok(new { message = "Survey submitted and email sent!"});
             }
         }
 
