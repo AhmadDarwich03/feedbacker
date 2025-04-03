@@ -245,20 +245,20 @@ namespace backend.Controllers
         {
             using (var db = dbManager.connect())
             {
-                foreach (var answer in submission.Answers)
-                {
-                    string query = answer.AnswerType switch
-                    {
-                        "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');",
-                        "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');",
-                        "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');",
-                        "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');",
-                        _ => null
-                    };
+                // foreach (var answer in submission.Answers)
+                // {
+                //     string query = answer.AnswerType switch
+                //     {
+                //         "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');",
+                //         "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');",
+                //         "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');",
+                //         "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');",
+                //         _ => null
+                //     };
 
-                    if (query != null)
-                        dbManager.insert(db, query);
-                }
+                //     if (query != null)
+                //         dbManager.insert(db, query);
+                // }
 
                 // Get all Q&A
                 var summaryQuery = @$"
@@ -279,9 +279,9 @@ namespace backend.Controllers
 
                 foreach (var row in results)
                 {
-                    string question = row["question"].ToString();
-                    string type = row["answer_type"].ToString();
-                    string value = type switch
+                    string? question = row["question"].ToString();
+                    string? type = row["answer_type"].ToString();
+                    string? value = type switch
                     {
                         "freetext" => row["text_answer"]?.ToString(),
                         "truefalse" => ((bool?)row["yes_no_answer"]) == true ? "Ja" : "Nej",
