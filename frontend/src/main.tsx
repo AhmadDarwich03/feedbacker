@@ -15,8 +15,10 @@ import ErrorPage from "./pages/Error404.tsx";
 import SurveyCreation from "./pages/user/SurveyCreation.tsx";
 import VerifyAccount from "./pages/auth/VerifyAccount.tsx";
 import Verified from "./pages/auth/verifiedAccount.tsx";
+import AnswerSurvey from "./pages/AnswerSurvey.tsx";
 import ForgotPassword from "./pages/auth/ForgotPassWord.tsx";
 import ResetPassWord from "./pages/auth/ResetPassWord.tsx";
+import ThanksPage from "./pages/ThanksPage.tsx";
 
 import UserDashboard from "./pages/user/dashboard.tsx";
 const router = createBrowserRouter(
@@ -24,17 +26,19 @@ const router = createBrowserRouter(
     <Route path="/" element={<App />}>
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Registration />} />
-      <Route path="survey-creation" element={<SurveyCreation />} />
       <Route path="forgot-password" element={<ForgotPassword />} />
       <Route path="reset-password/:token" element={<ResetPassWord />} />
       <Route path="verify" element={<VerifyAccount />} />
       <Route path="verified/:token" element={<Verified />} />
-      <Route path="survey-creation/:surveyId" element={<SurveyCreation />} />
+      <Route path="error404" element={<ErrorPage />} />
+      <Route path="survey/:surveyId/:surveyName" element={<AnswerSurvey />} />
+      <Route path="thankyou" element={<ThanksPage />} />
       <Route element={<UserRoutes />}>
         <Route path="account" element={<Account />} />
         <Route path="/" element={<UserDashboard />} />
+        <Route path="survey-creation/:surveyId" element={<SurveyCreation />} />
+        <Route path="survey-creation" element={<SurveyCreation />} />
       </Route>
-      <Route path="error404" element={<ErrorPage />} />
     </Route>,
   ),
 );

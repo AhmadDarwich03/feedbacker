@@ -83,10 +83,11 @@ CREATE TABLE answers
 (
     id SERIAL PRIMARY KEY,
     question_id INT REFERENCES questions(id),
+    survey_id INT REFERENCES surveys(id),
+    traffic_light_answer TRAFFIC_LIGHTS,
     yes_no_answer BOOLEAN,
     scale_answer INT CHECK (scale_answer BETWEEN 1 AND 5),
     text_answer TEXT,
-    traffic_light_answer TRAFFIC_LIGHTS,
     answer_type ANSWER_TYPES NOT NULL        
 );
 

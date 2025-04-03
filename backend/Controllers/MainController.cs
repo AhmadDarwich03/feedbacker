@@ -89,7 +89,7 @@ namespace backend.Controllers
                             <a href=""{verificationUrl}"">Verifiera mitt konto</a>
                         ";
 
-                        var emailSent = await _emailService.SendEmail(registration.Email, "Verifiera ditt konto för Feedbacker", emailBody);
+                        var emailSent = await _emailService.SendEmail(registration.Email.ToLower(), "Verifiera ditt konto för Feedbacker", emailBody);
                         if (!emailSent)
                         {
                             _logger.LogError("Failed to send verification email.");
@@ -172,7 +172,8 @@ namespace backend.Controllers
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword([FromBody] UpdateRequest forgotPasswordRequest)
         {
-            try {
+            try
+            {
                 if (string.IsNullOrEmpty(forgotPasswordRequest.Email))
                 {
                     return BadRequest(new { message = "Email is required." });
@@ -368,6 +369,83 @@ namespace backend.Controllers
             {
                 _logger.LogError(ex, "An error occurred when logging in.");
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to login user." });
+            }
+        }
+
+        /* Answer surveys */
+        [HttpPost("survey/answer-question")]
+        public IActionResult AnswerQuestion([FromBody] AnswerModel answer)
+        {
+            using (var db = dbManager.connect())
+            {
+                string query;
+                switch (answer.AnswerType)
+                {
+                    case "truefalse":
+                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');";
+                        dbManager.insert(db, query);
+                        break;
+                    case "scale":
+                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');";
+                        dbManager.insert(db, query);
+                        break;
+                    case "freetext":
+                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');";
+                        dbManager.insert(db, query);
+                        break;
+                    case "trafficlight":
+                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');";
+                        dbManager.insert(db, query);
+                        break;
+                    default:
+                        return StatusCode(StatusCodes.Status400BadRequest, new { message = "Invalid answer type." });
+                }
+            }
+
+            return Ok(new { message = "Answer added successfully." });
+        }
+        [HttpGet("survey/get-survey")]
+        public IActionResult GetSurveyInformation([FromQuery] int surveyId)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT id, title, description, created_at FROM surveys WHERE id = {surveyId};";
+                    var result = dbManager.select(db, query);
+                    if (result.Count == 0)
+                    {
+                        return NotFound(new { message = "Survey not found." });
+                    }
+                    return Ok(result[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred when retrieving survey information.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey information." });
+            }
+        }
+        [HttpGet("survey/get-survey-questions")]
+        public IActionResult GetSurveyQuestions([FromQuery] int surveyId)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT * FROM questions WHERE survey_id = {surveyId} ORDER BY position;";
+                    var result = dbManager.select(db, query);
+                    if (result.Count == 0)
+                    {
+                        return Ok(new List<object>());
+                    }
+                    return Ok(result);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred when retrieving questions.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve questions." });
             }
         }
 
