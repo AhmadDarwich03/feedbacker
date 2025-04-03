@@ -442,6 +442,27 @@ namespace backend.Controllers
             }
         }
 
+        [HttpGet("survey/get-participants")]
+        public IActionResult GetParticipants([FromQuery] int surveyId)
+        {
+            try {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT COUNT(*) FROM answers where survey_id = {surveyId};";
+                    var result = dbManager.select(db, query);
+                    if (result.Count == 0)
+                    {
+                        return Ok(new List<object>());
+                    }
+                    return Ok(result[0]);
+                }
+            }
+            catch {
+                _logger.LogError("An error occurred when retrieving survey participants.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey participants." });
+            }
+        }
+
         public bool CheckToken(int userId, string token)
         {
             /* Compares if the hashed token is equal to the unhashed token in database */
