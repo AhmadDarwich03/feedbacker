@@ -241,72 +241,6 @@ namespace backend.Controllers
             return Ok(new { message = "Password updated successfully." });
         }
 
-        [HttpPost("survey/submit-full")]
-        public async Task<IActionResult> SubmitFullSurvey([FromBody] FullSurveySubmission submission)
-        {
-            using (var db = dbManager.connect())
-            {
-                // foreach (var answer in submission.Answers)
-                // {
-                //     string query = answer.AnswerType switch
-                //     {
-                //         "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');",
-                //         "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');",
-                //         "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');",
-                //         "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');",
-                //         _ => null
-                //     };
-
-                //     if (query != null)
-                //         dbManager.insert(db, query);
-                // }
-
-                // Get all Q&A
-                var summaryQuery = @$"
-                    SELECT q.question, a.answer_type,
-                        a.traffic_light_answer, a.yes_no_answer,
-                        a.scale_answer, a.text_answer
-                    FROM answers a
-                    JOIN questions q ON q.id = a.question_id
-                    WHERE a.survey_id = {submission.SurveyId}
-                    ORDER BY q.position;
-                ";
-                var results = dbManager.select(db, summaryQuery);
-
-                // Build the email content
-                var sb = new System.Text.StringBuilder();
-                sb.AppendLine("<h2>Tack för att du svarade på enkäten!</h2>");
-                sb.AppendLine("<table border='1' cellpadding='5'><tr><th>Fråga</th><th>Ditt svar</th></tr>");
-
-                foreach (var row in results)
-                {
-                    string? question = row["question"].ToString();
-                    string? type = row["answer_type"].ToString();
-                    string? value = type switch
-                    {
-                        "freetext" => row["text_answer"]?.ToString(),
-                        "truefalse" => ((bool?)row["yes_no_answer"]) == true ? "Ja" : "Nej",
-                        "scale" => row["scale_answer"]?.ToString(),
-                        "trafficlight" => row["traffic_light_answer"]?.ToString(),
-                        _ => "N/A"
-                    };
-
-                    sb.AppendLine($"<tr><td>{question}</td><td>{value}</td></tr>");
-                }
-
-                sb.AppendLine("</table>");
-
-                // Send the email
-                var success = await _emailService.SendEmail(submission.Email, "Dina svar på enkäten", sb.ToString());
-
-                if (!success)
-                    return StatusCode(500, new { message = "Failed to send email." });
-
-                return Ok(new { message = "Survey submitted and email sent!" });
-            }
-        }
-
-
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginModel loginCredentials)
         {
@@ -404,6 +338,7 @@ namespace backend.Controllers
 
             return Ok(new { message = "Answer added successfully." });
         }
+        
         [HttpGet("survey/get-survey")]
         public IActionResult GetSurveyInformation([FromQuery] int surveyId)
         {
@@ -446,6 +381,71 @@ namespace backend.Controllers
             {
                 _logger.LogError(ex, "An error occurred when retrieving questions.");
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve questions." });
+            }
+        }
+
+        [HttpPost("survey/submit-full")]
+        public async Task<IActionResult> SubmitFullSurvey([FromBody] FullSurveySubmission submission)
+        {
+            using (var db = dbManager.connect())
+            {
+                // foreach (var answer in submission.Answers)
+                // {
+                //     string query = answer.AnswerType switch
+                //     {
+                //         "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');",
+                //         "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');",
+                //         "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');",
+                //         "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');",
+                //         _ => null
+                //     };
+
+                //     if (query != null)
+                //         dbManager.insert(db, query);
+                // }
+
+                // Get all Q&A
+                var summaryQuery = @$"
+                    SELECT q.question, a.answer_type,
+                        a.traffic_light_answer, a.yes_no_answer,
+                        a.scale_answer, a.text_answer
+                    FROM answers a
+                    JOIN questions q ON q.id = a.question_id
+                    WHERE a.survey_id = {submission.SurveyId}
+                    ORDER BY q.position;
+                ";
+                var results = dbManager.select(db, summaryQuery);
+
+                // Build the email content
+                var sb = new System.Text.StringBuilder();
+                sb.AppendLine("<h2>Tack för att du svarade på enkäten!</h2>");
+                sb.AppendLine("<table border='1' cellpadding='5'><tr><th>Fråga</th><th>Ditt svar</th></tr>");
+
+                foreach (var row in results)
+                {
+                    string? question = row["question"].ToString();
+                    string? type = row["answer_type"].ToString();
+                    string? value = type switch
+                    {
+                        "freetext" => row["text_answer"]?.ToString(),
+                        "truefalse" => ((bool?)row["yes_no_answer"]) == true ? "Ja" : "Nej",
+                        "scale" => row["scale_answer"]?.ToString(),
+                        "trafficlight" => row["traffic_light_answer"]?.ToString(),
+                        _ => "N/A"
+                    };
+
+                    sb.AppendLine($"<tr><td>{question}</td><td>{value}</td></tr>");
+                }
+
+                sb.AppendLine("</table>");
+
+                // Send the email
+                var success = await _emailService.SendEmail(submission.Email, "Dina svar på enkäten", sb.ToString());
+
+                if (!success)
+                    return StatusCode(500, new { message = "Failed to send email." });
+
+                return Ok(new { message = "Survey submitted and email sent!" });
             }
         }
 
