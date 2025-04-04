@@ -377,49 +377,54 @@ namespace backend.Controllers
                 }
 
                 // Fetch question texts for submitted QuestionIds
-                var questionIds = string.Join(",", submission.Answers.Select(a => a.QuestionId));
-                var questionQuery = @$"SELECT id, question FROM questions WHERE id IN ({questionIds})";
-                var questionResults = dbManager.select(db, questionQuery);
-
-                // Create a dictionary mapping QuestionId to QuestionText
-                Dictionary<int, string> questionMap = new Dictionary<int, string>();
-                foreach (var row in questionResults)
+                if (!string.IsNullOrEmpty(submission.Email))
                 {
-                    int questionId = Convert.ToInt32(row["id"]);
-                    string? questionText = row["question"].ToString();
-                    questionMap[questionId] = questionText;
-                }
-
-                // Build the email content
-                var sb = new System.Text.StringBuilder();
-                sb.AppendLine("<h2>Tack för att du svarade på enkäten!</h2>");
-                sb.AppendLine("<table border='1' cellpadding='5'><tr><th>Fråga</th><th>Ditt svar</th></tr>");
-
-                foreach (var answer in submission.Answers)
-                {
-                    string questionText = questionMap.ContainsKey(answer.QuestionId) ? questionMap[answer.QuestionId] : $"Fråga {answer.QuestionId}";
                     
-                    string? value = answer.AnswerType switch
+                    var questionIds = string.Join(",", submission.Answers.Select(a => a.QuestionId));
+                    var questionQuery = @$"SELECT id, question FROM questions WHERE id IN ({questionIds})";
+                    var questionResults = dbManager.select(db, questionQuery);
+
+                    // Create a dictionary mapping QuestionId to QuestionText
+                    Dictionary<int, string> questionMap = new Dictionary<int, string>();
+                    foreach (var row in questionResults)
                     {
-                        "freetext" => answer.Answer,
-                        "truefalse" => answer.Answer == "true" ? "Ja" : "Nej",
-                        "scale" => answer.Answer,
-                        "trafficlight" => answer.Answer,
-                        _ => "N/A"
-                    };
+                        int questionId = Convert.ToInt32(row["id"]);
+                        string? questionText = row["question"].ToString();
+                        questionMap[questionId] = questionText;
+                    }
 
-                    sb.AppendLine($"<tr><td>{questionText}</td><td>{value}</td></tr>");
+                    // Build the email content
+                    var sb = new System.Text.StringBuilder();
+                    sb.AppendLine("<h2>Tack för att du svarade på enkäten!</h2>");
+                    sb.AppendLine("<table border='1' cellpadding='5'><tr><th>Fråga</th><th>Ditt svar</th></tr>");
+
+                    foreach (var answer in submission.Answers)
+                    {
+                        string questionText = questionMap.ContainsKey(answer.QuestionId) ? questionMap[answer.QuestionId] : $"Fråga {answer.QuestionId}";
+                        
+                        string? value = answer.AnswerType switch
+                        {
+                            "freetext" => answer.Answer,
+                            "truefalse" => answer.Answer == "true" ? "Ja" : "Nej",
+                            "scale" => answer.Answer,
+                            "trafficlight" => answer.Answer,
+                            _ => "N/A"
+                        };
+
+                        sb.AppendLine($"<tr><td>{questionText}</td><td>{value}</td></tr>");
+                    }
+
+                    sb.AppendLine("</table>");
+
+                    // Send the email
+                    var success = await _emailService.SendEmail(submission.Email, "Dina svar på enkäten", sb.ToString());
+
+                    if (!success)
+                        return StatusCode(500, new { message = "Failed to send email." });
+
+                    return Ok(new { message = "Survey submitted and email sent!"});
                 }
-
-                sb.AppendLine("</table>");
-
-                // Send the email
-                var success = await _emailService.SendEmail(submission.Email, "Dina svar på enkäten", sb.ToString());
-
-                if (!success)
-                    return StatusCode(500, new { message = "Failed to send email." });
-
-                return Ok(new { message = "Survey submitted and email sent!"});
+                return Ok(new { message = "Survey submitted!" });
             }
         }
 

@@ -463,7 +463,7 @@ namespace backend.Controllers
             }
         }
 
-        public bool CheckToken(int userId, string token)
+        public bool CheckToken(int userId, string? token)
         {
             /* Compares if the hashed token is equal to the unhashed token in database */
             bool tokenOk = false;
