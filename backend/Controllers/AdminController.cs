@@ -279,5 +279,28 @@ namespace backend.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Failed to fetch all users.");
             }
         }
+
+        [HttpGet("all-surveys")]
+        public IActionResult GetAllSurveys()
+        {
+            // lägg till headers och skicka in userId, token
+            try {
+                using (var db = dbManager.connect()) {
+                    var query = "SELECT * FROM get_all_surveys()";
+
+                    var result = dbManager.select(db, query);
+                    dbManager.close(db);
+                    
+                    if (result.Count == 0)
+                        return Ok(new List<object>());
+                    else
+                        return Ok(result);
+                }
+            } catch (Exception e) {
+                _logger.LogError(e, "An error occurred while fetching all surveys.");
+                return StatusCode(StatusCodes.Status500InternalServerError, "Failed to fetch all users.");
+            }
+            return Ok();
+        }
     }
 }

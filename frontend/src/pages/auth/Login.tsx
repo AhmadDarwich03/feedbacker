@@ -44,11 +44,10 @@ const LoginPage = () => {
             }
             // omdirigera baserat på användarens roll
             if (response.role === 'admin') {
-                navigate("/admin/dashboard"); //Byt rendering ifall behövs
+                navigate("/dashboard"); // dashboard
             } else {
-                navigate("/account"); //Byt rendering ifall behövs
+                navigate("/"); //Byt rendering ifall behövs
             }
-
 
             toast.success("Välkommen!", { position: "top-right" });
         }

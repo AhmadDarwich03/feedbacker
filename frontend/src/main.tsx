@@ -10,6 +10,7 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import Login from "./pages/auth/Login.tsx";
 import Registration from "./pages/auth/Registration.tsx";
 import UserRoutes from "./pages/user/UserRoutes.tsx";
+import AdminRoutes from "./pages/admin/AdminRoutes.tsx"
 import Account from "./pages/user/Account.tsx";
 import ErrorPage from "./pages/Error404.tsx";
 import MembersPage from "./pages/admin/MembersPage.tsx";
@@ -18,6 +19,7 @@ import VerifyAccount from "./pages/auth/VerifyAccount.tsx";
 import Verified from "./pages/auth/verifiedAccount.tsx";
 
 import UserDashboard from "./pages/user/dashboard.tsx";
+import AdminDashboard from "./pages/admin/Dashboard.tsx";
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<App />}>
@@ -28,6 +30,9 @@ const router = createBrowserRouter(
       <Route path="verify" element={<VerifyAccount />} />
       <Route path="verified/:token" element={<Verified />} />
       <Route path="survey-creation/:surveyId" element={<SurveyCreation />} />
+      <Route element={<AdminRoutes />}>
+        <Route path="/dashboard" element={< AdminDashboard />} />
+      </Route>
       <Route element={<UserRoutes />}>
         <Route path="account" element={<Account />} />
         <Route path="/" element={<UserDashboard />} />
