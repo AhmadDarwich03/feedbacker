@@ -24,12 +24,12 @@ const Sidebar = () => {
       />
       
       <button onClick={() => setCollapsed(!collapsed)} className="mb-4 p-2 rounded hover:bg-gray-300">
-        {collapsed ? <IoChevronForwardOutline  size={28} /> : <IoChevronBackOutline size={28} />}
+        {collapsed ? <IoChevronForwardOutline size={28} /> : <IoChevronBackOutline size={28} />}
       </button>
 
       <nav className="flex flex-col gap-6 flex-grow">
         <Link to="/" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
-          <IoHomeOutline  size={28} />
+          <IoHomeOutline size={28} />
           {!collapsed && <p>Hem</p>}
         </Link>
         <Link to="/account" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
@@ -38,7 +38,7 @@ const Sidebar = () => {
         </Link>
       </nav>
       <button onClick={handleLogout} className="p-2 rounded hover:bg-gray-300 flex items-center gap-2 mt-auto">
-        <IoLogInOutline  size={28} />
+        <IoLogInOutline size={28} />
         {!collapsed && <p>Logga ut</p>}
       </button>
     </div>

@@ -13,7 +13,9 @@ const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: 
           <IoPaperPlaneOutline className="mr-2" />
           Dela
         </button>
-        <button className="px-4 py-2 bg-red-500 text-white text-sm rounded-full flex items-center hover:bg-red-600 ">
+        <button 
+          className="px-4 py-2 bg-red-500 text-white text-sm rounded-full flex items-center hover:bg-red-600"
+          onClick={() => navigate(`/result/${surveyId}/${surveyName}`)}>
           <IoPieChartOutline className="mr-2" />
           Resultat
         </button>

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Linq.Expressions;
+using shortid;
 
 namespace backend.Controllers
 {
@@ -307,37 +308,6 @@ namespace backend.Controllers
         }
 
         /* Answer surveys */
-        [HttpPost("survey/answer-question")]
-        public IActionResult AnswerQuestion([FromBody] AnswerModel answer)
-        {
-            using (var db = dbManager.connect())
-            {
-                string query;
-                switch (answer.AnswerType)
-                {
-                    case "truefalse":
-                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}');";
-                        dbManager.insert(db, query);
-                        break;
-                    case "scale":
-                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}');";
-                        dbManager.insert(db, query);
-                        break;
-                    case "freetext":
-                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}');";
-                        dbManager.insert(db, query);
-                        break;
-                    case "trafficlight":
-                        query = @$"CALL answer_question({answer.Questionid}, {answer.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}');";
-                        dbManager.insert(db, query);
-                        break;
-                    default:
-                        return StatusCode(StatusCodes.Status400BadRequest, new { message = "Invalid answer type." });
-                }
-            }
-
-            return Ok(new { message = "Answer added successfully." });
-        }
         [HttpGet("survey/get-survey")]
         public IActionResult GetSurveyInformation([FromQuery] int surveyId)
         {
@@ -382,6 +352,82 @@ namespace backend.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve questions." });
             }
         }
+
+        [HttpPost("survey/submit-questions")]
+        public async Task<IActionResult> SubmitAnswers([FromBody] SurveySubmission submission)
+        {
+            string user = ShortId.Generate();
+
+            using (var db = dbManager.connect())
+            {
+                // Insert user answers into the database
+                foreach (var answer in submission.Answers)
+                {
+                    string? query = answer.AnswerType switch
+                    {
+                        "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}', '{user}');",
+                        "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}', '{user}');",
+                        "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}', '{user}');",
+                        "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}', '{user}');",
+                        _ => null
+                    };
+
+                    if (query != null)
+                        dbManager.insert(db, query);
+                }
+
+                // Fetch question texts for submitted QuestionIds
+                if (!string.IsNullOrEmpty(submission.Email))
+                {
+
+                    var questionIds = string.Join(",", submission.Answers.Select(a => a.QuestionId));
+                    var questionQuery = @$"SELECT id, question FROM questions WHERE id IN ({questionIds})";
+                    var questionResults = dbManager.select(db, questionQuery);
+
+                    // Create a dictionary mapping QuestionId to QuestionText
+                    Dictionary<int, string> questionMap = new Dictionary<int, string>();
+                    foreach (var row in questionResults)
+                    {
+                        int questionId = Convert.ToInt32(row["id"]);
+                        string? questionText = row["question"].ToString();
+                        questionMap[questionId] = questionText;
+                    }
+
+                    // Build the email content
+                    var sb = new System.Text.StringBuilder();
+                    sb.AppendLine("<h2>Tack för att du svarade på enkäten!</h2>");
+                    sb.AppendLine("<table border='1' cellpadding='5'><tr><th>Fråga</th><th>Ditt svar</th></tr>");
+
+                    foreach (var answer in submission.Answers)
+                    {
+                        string questionText = questionMap.ContainsKey(answer.QuestionId) ? questionMap[answer.QuestionId] : $"Fråga {answer.QuestionId}";
+
+                        string? value = answer.AnswerType switch
+                        {
+                            "freetext" => answer.Answer,
+                            "truefalse" => answer.Answer == "true" ? "Ja" : "Nej",
+                            "scale" => answer.Answer,
+                            "trafficlight" => answer.Answer,
+                            _ => "N/A"
+                        };
+
+                        sb.AppendLine($"<tr><td>{questionText}</td><td>{value}</td></tr>");
+                    }
+
+                    sb.AppendLine("</table>");
+
+                    // Send the email
+                    var success = await _emailService.SendEmail(submission.Email, "Dina svar på enkäten", sb.ToString());
+
+                    if (!success)
+                        return StatusCode(500, new { message = "Failed to send email." });
+
+                    return Ok(new { message = "Survey submitted and email sent!" });
+                }
+                return Ok(new { message = "Survey submitted!" });
+            }
+        }
+
 
         public string createToken()
         {

@@ -154,6 +154,20 @@ export const mainApi = apiSlice.injectEndpoints({
         }),
         invalidatesTags: ["Question"],
         }),
+        getSurveyAnswers: builder.query<any, { SurveyId: number; }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/get-survey-answers?surveyId=${SurveyId}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
+        getParticipants: builder.query<any, { SurveyId: number; }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/get-participants?surveyId=${SurveyId}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
     }),
  });
 
@@ -176,4 +190,6 @@ export const {
     useEditSurveyMutation,
     useEditQuestionMutation,
     useUpdateQuestionPositionMutation,
+    useGetSurveyAnswersQuery,
+    useGetParticipantsQuery,
 } = mainApi;
