@@ -379,7 +379,7 @@ namespace backend.Controllers
                 // Fetch question texts for submitted QuestionIds
                 if (!string.IsNullOrEmpty(submission.Email))
                 {
-                    
+
                     var questionIds = string.Join(",", submission.Answers.Select(a => a.QuestionId));
                     var questionQuery = @$"SELECT id, question FROM questions WHERE id IN ({questionIds})";
                     var questionResults = dbManager.select(db, questionQuery);
@@ -401,7 +401,7 @@ namespace backend.Controllers
                     foreach (var answer in submission.Answers)
                     {
                         string questionText = questionMap.ContainsKey(answer.QuestionId) ? questionMap[answer.QuestionId] : $"Fråga {answer.QuestionId}";
-                        
+
                         string? value = answer.AnswerType switch
                         {
                             "freetext" => answer.Answer,
@@ -422,7 +422,7 @@ namespace backend.Controllers
                     if (!success)
                         return StatusCode(500, new { message = "Failed to send email." });
 
-                    return Ok(new { message = "Survey submitted and email sent!"});
+                    return Ok(new { message = "Survey submitted and email sent!" });
                 }
                 return Ok(new { message = "Survey submitted!" });
             }
