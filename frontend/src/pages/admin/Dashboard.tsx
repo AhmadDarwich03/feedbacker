@@ -7,7 +7,7 @@ import Cookies from "js-cookie";
 import { LuTrash } from "react-icons/lu";
 
 const AdminDashboard = () => {
-    const [surveys, setSurveys] = useState<{ surveyId: number; title: string; creator_name: string; created_at: string; }[]>([]);
+    const [surveys, setSurveys] = useState<{ surveyId: number; title: string; creator_name: string; created_at: string; description?: string; }[]>([]);
     const [loading, setLoading] = useState(true);
     const [addSurvey] = useAddSurveyMutation();
     const [deleteSurvey] = useDeleteSurveyMutation();
@@ -45,7 +45,8 @@ const AdminDashboard = () => {
                 setSurveys([...surveys, {
                     surveyId: response.data.surveyId,
                     title, description,
-                    created_at: ""
+                    created_at: "",
+                    creator_name: ""
                 }]);
                 setIsModalOpen(false);
                 setTitle("");
