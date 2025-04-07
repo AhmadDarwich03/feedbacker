@@ -70,7 +70,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
     }),
 
     // Registrera användare
-    registerUser: builder.mutation<any, {
+    createUser: builder.mutation<any, {
       FirstName: string;
       LastName: string;
       Email: string;
@@ -78,7 +78,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
       Role: string;
     }>({
       query: (data) => ({
-        url: "/api/admin/register", //main eller admin?
+        url: "/api/admin/create-user", //main eller admin?
         method: "PUT", // eller POST om du ändrat det
         body: data,
       }),
@@ -96,5 +96,5 @@ export const {
   useUpdateEmailMutation,
   useUpdatePasswordMutation,
   useDeleteUserMutation,
-  useRegisterUserMutation,
+  useCreateUserMutation,
 } = adminUserlistApi;

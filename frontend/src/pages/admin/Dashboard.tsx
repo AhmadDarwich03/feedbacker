@@ -7,7 +7,7 @@ import Cookies from "js-cookie";
 import { LuTrash } from "react-icons/lu";
 
 const AdminDashboard = () => {
-    const [surveys, setSurveys] = useState<{ surveyId: number; title: string; creator_name: string; created_at: string }[]>([]);
+    const [surveys, setSurveys] = useState<{ surveyId: number; title: string; creator_name: string; created_at: string; description?: string; }[]>([]);
     const [loading, setLoading] = useState(true);
     const [addSurvey] = useAddSurveyMutation();
     const [deleteSurvey] = useDeleteSurveyMutation();
@@ -45,7 +45,8 @@ const AdminDashboard = () => {
                 setSurveys([...surveys, {
                     surveyId: response.data.surveyId,
                     title, description,
-                    created_at: ""
+                    created_at: "",
+                    creator_name: ""
                 }]);
                 setIsModalOpen(false);
                 setTitle("");
@@ -117,18 +118,36 @@ const AdminDashboard = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mx-4">
                             {surveys.map((survey, index) => (
                                 <div key={index} className="bg-white rounded-md shadow-lg overflow-hidden">
-                                    <a href={`/survey-creation/${survey.surveyId}`} className="block">
-                                        <div className="h-24 bg-red-600"></div>
-                                        <div className="flex justify-between items-center py-2 px-4">
-                                            <h2 className="text-lg">{survey.title}</h2>
-                                            <p className="text-sm text-gray-500">{new Date(survey.created_at).toLocaleDateString()}</p>
+                                <a href={`/survey-creation/${survey.surveyId}`} className="block">
+                                    <div className="h-24 bg-red-600"></div>
+                                    <div className="flex flex-col justify-between h-full p-4 gap-2">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex-1 min-w-0">
+                                        <h2 className="font-semibold text-gray-900 text-base">
+                                            {survey.title}
+                                        </h2>
                                         </div>
-                                    </a>
-                                    <div className="flex justify-end p-2">
-                                        <button onClick={() => handleDeleteSurvey(survey.surveyId)} className="text-gray-700 hover:text-red-600 flex items-center pr-2">
-                                            <LuTrash size={20} />
+
+                                        <div className="text-sm text-gray-600 text-right ml-4 w-24 shrink-0">
+                                        {new Date(survey.created_at).toLocaleDateString()}
+                                        </div>
+                                    </div>
+
+                                    <div className="flex justify-between items-end">
+                                        <div className="text-sm text-gray-600">
+                                        <span className="italic">Skapare:</span><br />
+                                        <span>{survey.creator_name}</span>
+                                        </div>
+
+                                        <button
+                                        onClick={() => handleDeleteSurvey(survey.surveyId)}
+                                        className="text-gray-700 hover:text-red-600"
+                                        >
+                                        <LuTrash size={20} />
                                         </button>
                                     </div>
+                                    </div>
+                                </a>
                                 </div>
                             ))}
                         </div>

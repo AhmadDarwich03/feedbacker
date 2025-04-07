@@ -6,7 +6,7 @@ import {
   useUpdateEmailMutation,
   useUpdatePasswordMutation,
   useDeleteUserMutation,
-  useRegisterUserMutation,
+  useCreateUserMutation,
 } from "../../store/api/adminUserlistApiSlice";
 
 import { Navigate } from "react-router-dom"; //React-router-dom för navigering
@@ -14,7 +14,7 @@ import { IoPencilOutline, IoTrashOutline } from "react-icons/io5"; //Importera i
 import { useState } from "react"; //Hantera lokala tillstånd i komponenten.
 
 interface Member { //Member interface. Detta definierar strukturen för en användare.
-  id: string; 
+  id: number; 
   firstname: string;
   lastname: string;
   email: string;
@@ -43,7 +43,7 @@ const MembersPage = () => {
   const [updateEmail] = useUpdateEmailMutation();
   const [updatePassword] = useUpdatePasswordMutation();
   const [deleteUser] = useDeleteUserMutation();
-  const [registerUser] = useRegisterUserMutation(); //kolla så den är korrekt
+  const [createUser] = useCreateUserMutation(); //kolla så den är korrekt
 
   const [newUser, setNewUser] = useState({ //newUser = Håller information om en ny användare som ska registreras.
     FirstName: "",
@@ -53,7 +53,7 @@ const MembersPage = () => {
     Role: "operator",
   });
 
-  const [editUserId, setEditUserId] = useState<string | null>(null); //editUserId = Håller id för användaren som redigeras.
+  const [editUserId, setEditUserId] = useState<number | null>(null); //editUserId = Håller id för användaren som redigeras.
   const [editedUser, setEditedUser] = useState<Partial<Member>>({}); //editedUser = Håller information om användaren som redigeras.
   const [newPassword, setNewPassword] = useState<string>(""); //newPassword = Håller det nya lösenordet för användaren som redigeras.
 
@@ -69,7 +69,7 @@ const MembersPage = () => {
     console.log("Skickar användardata:", JSON.stringify(newUser, null, 2));
     e.preventDefault();
     try {
-      const response = await registerUser(newUser).unwrap();
+      const response = await createUser(newUser).unwrap();
       console.log("Registrerad användare:", response);
       setNewUser({ FirstName: "", LastName: "", Email: "", Password: "", Role: "" });
       setShowRegisterForm(false);
