@@ -10,7 +10,14 @@ export const mainApi = apiSlice.injectEndpoints({
             providesTags: ["User"],
             keepUnusedDataFor: 0,
         }),
-
+        getAllSurveys: builder.query<any, void>({
+            query: () => ({
+                url: "/api/admin/all-surveys",
+                method: "GET",
+            }),
+            providesTags: ["Admin"],
+            keepUnusedDataFor: 0,
+        }),
         // createUser: builder.mutation<any, any>({
         //   query: (info) => ({
         //     url: "/api/users",
@@ -24,5 +31,6 @@ export const mainApi = apiSlice.injectEndpoints({
 
 export const {
     useGetUsersQuery,
+    useGetAllSurveysQuery,
     // useCreateUserMutation,
 } = mainApi;

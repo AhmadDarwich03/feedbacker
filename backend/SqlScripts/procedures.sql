@@ -9,6 +9,7 @@ DROP FUNCTION IF EXISTS check_token;
 
 DROP FUNCTION IF EXISTS get_user_surveys;
 DROP FUNCTION IF EXISTS get_user_survey;
+DROP FUNCTION IF EXISTS get_all_surveys;
 
 
 /* procedures */
@@ -119,4 +120,18 @@ LANGUAGE SQL
 AS $$
     SELECT id, firstname, lastname, email, role, verified
     FROM accounts;
+$$;
+
+CREATE FUNCTION get_all_surveys()
+RETURNS TABLE (id INT, title VARCHAR(255), created_at TIMESTAMP, creator_name VARCHAR(255))
+LANGUAGE SQL
+AS $$
+    SELECT 
+        s.id,
+        s.title,
+        s.created_at,
+        CONCAT(a.firstname, ' ', a.lastname) AS creator_name
+    FROM surveys AS s
+    JOIN accounts AS a ON s.creator = a.id
+    ORDER BY created_at DESC;
 $$;
