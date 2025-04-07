@@ -33,6 +33,7 @@ const MembersPage = () => {
   }
   // Om användaren är inloggad och är admin, fortsätt med att hämta användardata.
 */
+
 const MembersPage = () => {
   const { data: members, error, isLoading, refetch} = useGetAllUsersQuery();
 
