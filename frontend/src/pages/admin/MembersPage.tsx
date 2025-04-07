@@ -9,6 +9,7 @@ import {
   useRegisterUserMutation,
 } from "../../store/api/adminUserlistApiSlice";
 
+import { Navigate } from "react-router-dom"; //React-router-dom för navigering
 import { IoPencilOutline, IoTrashOutline } from "react-icons/io5"; //Importera ikoner för redigering och borttagning.
 import { useState } from "react"; //Hantera lokala tillstånd i komponenten.
 
@@ -18,11 +19,22 @@ interface Member { //Member interface. Detta definierar strukturen för en anvä
   lastname: string;
   email: string;
   role: string;
-  avatar?: string;
 }
 
+/*
+//Är användaren inloggad och har admin-roll?
 const MembersPage = () => {
-  const { data: members, error, isLoading } = useGetAllUsersQuery();
+  // Hämta användarinformation från Redux store
+  const user = useSelector((state: RootState) => state.auth.user);
+
+  // Kontrollera om användaren är inloggad och har rollen "admin"
+  if (!user || user.role !== "admin") {
+    return <Navigate to="/" />; // Navigera bort om användaren inte är admin
+  }
+  // Om användaren är inloggad och är admin, fortsätt med att hämta användardata.
+*/
+const MembersPage = () => {
+  const { data: members, error, isLoading, refetch} = useGetAllUsersQuery();
 
   const [updateUserRole] = useUpdateUserRoleMutation();
   const [updateFirstName] = useUpdateFirstNameMutation();
@@ -30,7 +42,7 @@ const MembersPage = () => {
   const [updateEmail] = useUpdateEmailMutation();
   const [updatePassword] = useUpdatePasswordMutation();
   const [deleteUser] = useDeleteUserMutation();
-  const [registerUser] = useRegisterUserMutation();
+  const [registerUser] = useRegisterUserMutation(); //kolla så den är korrekt
 
   const [newUser, setNewUser] = useState({ //newUser = Håller information om en ny användare som ska registreras.
     FirstName: "",
@@ -50,13 +62,26 @@ const MembersPage = () => {
   const handleChange = (mutationFn: (payload: any) => void, payload: any) => {
     mutationFn(payload); //anropar mutationFn med payload.
   };
-
-  const handleRegister = (e: React.FormEvent) => { // hantera registeringen av en ny användare.
+  
+  // Hantera registrering av ny användare
+  const handleRegister = async (e: React.FormEvent) => {
+    console.log("Skickar användardata:", JSON.stringify(newUser, null, 2));
     e.preventDefault();
-    registerUser(newUser);
-    setNewUser({ FirstName: "", LastName: "", Email: "", Password: "", Role: "operator" });
-    setShowRegisterForm(false); // Stäng registreringsformuläret efter registrering.
+    try {
+      const response = await registerUser(newUser).unwrap();
+      console.log("Registrerad användare:", response);
+      setNewUser({ FirstName: "", LastName: "", Email: "", Password: "", Role: "" });
+      setShowRegisterForm(false);
+    } catch (err: any) {
+      console.error("Registrering misslyckades:", err);
+      if (err?.data?.message) {
+        alert("Fel: " + err.data.message); // visar fel från backend om det finns
+      } else {
+        alert("Registreringen misslyckades.");
+      }
+    }
   };
+  
   // Hantera registreringsformuläret
   const [showEditModal, setShowEditModal] = useState(false);
 
@@ -164,10 +189,10 @@ const MembersPage = () => {
     </div>
   </div>
 )}
-{/* Registreringsformulär */}
+{/* Registreringsformulär för nya användare*/}
 {showRegisterForm && (
   <div className="fixed inset-0 bg-black/50 flex justify-center items-center">
-    <div className="bg-white p-6 rounded shadow-lg w-full max-w-4xl">
+    <div className="bg-white p-6 rounded shadow-lg w-full max-w-5xl h-auto">
       <h2 className="text-lg font-semibold mb-4">Skapa ny användare</h2>
       <form onSubmit={handleRegister} className="space-y-4">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-2">

@@ -78,7 +78,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
       Role: string;
     }>({
       query: (data) => ({
-        url: "/api/admin/register",
+        url: "/api/admin/register", //main eller admin?
         method: "PUT", // eller POST om du ändrat det
         body: data,
       }),
@@ -86,6 +86,7 @@ export const adminUserlistApi = apiSlice.injectEndpoints({
     }),
   }),
 });
+
 
 export const {
   useGetAllUsersQuery,

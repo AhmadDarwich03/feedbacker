@@ -14,6 +14,7 @@ namespace backend.Controllers
     public class AdminController : Controller
     {
         DBManager dbManager = new DBManager();
+        
         private readonly ILogger<AdminController> _logger;
 
         public AdminController(ILogger<AdminController> logger)
