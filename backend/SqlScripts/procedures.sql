@@ -27,6 +27,19 @@ AS $$
     VALUES ( firstname, lastname, email, crypt(password, gen_salt('bf')), role::ROLES, FALSE, verification_token);
 $$;
 
+CREATE PROCEDURE admin_create_account(
+    firstname VARCHAR(255),
+    lastname VARCHAR(255),
+    email VARCHAR(255),
+    password VARCHAR(255),
+    role ROLES
+)
+LANGUAGE SQL
+AS $$
+    INSERT INTO accounts ( firstname, lastname, email, password, role, verified)
+    VALUES ( firstname, lastname, email, crypt(password, gen_salt('bf')), role::ROLES, TRUE);
+$$;
+
 CREATE PROCEDURE create_survey(
     creator INT,
     title VARCHAR(255),

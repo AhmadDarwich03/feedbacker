@@ -187,7 +187,7 @@ namespace backend.Controllers
             }
         }
 
-        [HttpPut("register")]
+        [HttpPut("create-user")]
         public IActionResult Register([FromBody] AdminRegistrationModel registration)
         {
             try
@@ -212,10 +212,12 @@ namespace backend.Controllers
                         return StatusCode(StatusCodes.Status400BadRequest, "Failed to register user; password must be at least 6 characters.");
                     }
 
-                    var query = @$"CALL create_account('{registration.FirstName}', '{registration.LastName}', '{registration.Email}', '{registration.Password}', '{registration.Role}')";
+                    var query = @$"CALL admin_create_account('{registration.FirstName}', '{registration.LastName}', '{registration.Email}', '{registration.Password}', '{registration.Role}')";
 
                     if (dbManager.insert(dbInsert, query))
                     {
+                        query = $"UPDATE accounts SET verified = true WHERE email = '{registration.Email}';";
+                        dbManager.update(dbInsert, query);
                         _logger.LogInformation($"User {registration.Email} registered successfully.");
                         return Ok(new { message = "User registered successfully." });
                     }
@@ -301,7 +303,6 @@ namespace backend.Controllers
                 _logger.LogError(e, "An error occurred while fetching all surveys.");
                 return StatusCode(StatusCodes.Status500InternalServerError, "Failed to fetch all users.");
             }
-            return Ok();
         }
     }
 }
