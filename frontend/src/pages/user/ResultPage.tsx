@@ -1,0 +1,55 @@
+import { IoArrowBack, IoPeopleOutline } from "react-icons/io5";
+import { useGetParticipantsQuery, useGetSurveyAnswersQuery, useGetSurveyQuestionsQuery } from "../../store/api/userApiSlice";
+import { useParams } from "react-router-dom";
+import Answers from "./components/Answers";
+
+const ResultPage = () => {
+  const { surveyId } = useParams<{ surveyId: string }>();
+  const numericSurveyId = parseInt(surveyId || "0", 10);
+  const { data: participants, isLoading, isError } = useGetParticipantsQuery({ SurveyId: numericSurveyId });
+  const { data: surveyQuestions } = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
+  const { data: surveyAnswers } = useGetSurveyAnswersQuery({ SurveyId: numericSurveyId });
+  console.log(surveyAnswers);
+
+  return (
+    <>
+      <div className="flex justify-start items-center mt-2 ml-2 mb-4">
+        <button className="px-4 py-2 text-white text-sm flex items-center hover:text-gray-900 group" onClick={() => window.history.back()}>
+          <IoArrowBack className="mr-2 text-2xl" />
+          <span>Tillbaka</span>
+        </button>
+      </div>
+      <div className="flex m-h-screen mr-2 ml-2 gap-4 rounded-lg justify-center items-center overflow-auto">
+        <div className="w-4/5 p-4 border rounded-lg shadow-md h-full bg-slate-100 overflow-auto">
+          <div className="p-4 py-8">
+            <div className="border-b-2 border-gray-300 pb-4">
+              <h2 className="text-lg font-semibold">Antal svar</h2>
+              <div className="flex items-center justify-between mt-4 text-3xl">
+                {isLoading ? (
+                  <p>Laddar...</p>
+                ) : isError ? (
+                  <p>Fel</p>
+                ) : (
+                  <>
+                    <p>{participants?.count || 0} st</p>
+                    <IoPeopleOutline size={42} />
+                  </>
+                )}
+              </div>
+            </div>
+            {surveyQuestions?.map((question: any, index: number) => (
+              <Answers
+                key={index}
+                question={question}
+                answers={surveyAnswers?.filter((a: any) => a.question_id === question.id) || []}
+                index={index}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default ResultPage;

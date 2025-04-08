@@ -14,10 +14,12 @@ function App() {
                       location.pathname.startsWith("/answer-survey") ||
                       location.pathname.startsWith("/survey/") ||
                       location.pathname.startsWith("/result/") ||
+                      location.pathname.startsWith("/preview/") ||
                       location.pathname === "/thankyou" ||
                       location.pathname === "/forgot-password";
 
   const isSurveyPage = location.pathname.startsWith("/survey/") ||
+                      location.pathname.startsWith("/preview/") ||
                       location.pathname.startsWith("/result/");
 
   const mainClass = hideSidebar ? "w-full" : "flex-1";
