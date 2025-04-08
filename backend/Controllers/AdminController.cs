@@ -286,8 +286,34 @@ namespace backend.Controllers
         [HttpGet("all-surveys")]
         public IActionResult GetAllSurveys()
         {
-            // lägg till headers och skicka in userId, token
+            int userId = -1;
+            if(!Request.Headers.TryGetValue("userid", out var val))
+            {
+                System.Console.WriteLine("ligma balls userId value: " + val);
+                return Unauthorized("Could not get userId");
+            }
+            else
+            {
+                Int32.TryParse( val, out userId );
+                System.Console.WriteLine("userId value: " + val);
+            }
+
             try {
+                if (!Request.Headers.TryGetValue("authorization", out var token))
+                {
+                    return Unauthorized("Token is missing.");
+                }
+                Console.WriteLine("token value: " + token);
+
+                if (!CheckToken(userId, token))
+                {
+                    return Unauthorized("Invalid token.");
+                }
+                else
+                {
+                    System.Console.WriteLine("Token och userId är Ok!");
+                }
+
                 using (var db = dbManager.connect()) {
                     var query = "SELECT * FROM get_all_surveys()";
 
@@ -303,6 +329,21 @@ namespace backend.Controllers
                 _logger.LogError(e, "An error occurred while fetching all surveys.");
                 return StatusCode(StatusCodes.Status500InternalServerError, "Failed to fetch all users.");
             }
+        }
+
+        public bool CheckToken(int userId, string token)
+        {
+            /* Compares if the hashed token is equal to the unhashed token in database */
+            bool tokenOk = false;
+            using (var db = dbManager.connect())
+            {
+                var query = @$"SELECT check_token({userId}, '{token}') AS is_valid;";
+                var result = dbManager.select(db, query);
+
+                if (result.Count > 0)
+                    tokenOk = Convert.ToBoolean(result[0]["is_valid"]);
+            }
+            return tokenOk;
         }
     }
 }

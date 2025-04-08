@@ -48,7 +48,7 @@ const LoginPage = () => {
             } else {
                 navigate("/"); //Byt rendering ifall behövs
             }
-
+            window.location.reload();
             toast.success("Välkommen!", { position: "top-right" });
         }
         catch (error: any) {

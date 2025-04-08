@@ -25,7 +25,7 @@ const AdminDashboard = () => {
     if (!userId || !token) {
         navigate("/login");
     }
-    const { data } = useGetAllSurveysQuery();
+    const { data } = useGetAllSurveysQuery({ userId: Number(userId) });
 
     useEffect(() => {
         if (Array.isArray(data)) { 
