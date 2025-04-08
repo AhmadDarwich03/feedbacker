@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useState } from "react";
 import { useGetSurveyQuery } from "../../store/api/mainApiSlice";
 import { useGetSurveyQuestionsQuery } from "../../store/api/userApiSlice";
