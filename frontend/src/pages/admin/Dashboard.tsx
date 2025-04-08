@@ -15,6 +15,7 @@ const AdminDashboard = () => {
     const [sortTitleAsc, setSortTitleAsc] = useState(true);
     const [sortDateAsc, setSortDateAsc] = useState(true);
     const [sortCreatorAsc, setSortCreatorAsc] = useState(true);
+    const [searchTerm, setSearchTerm] = useState("");
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const navigate = useNavigate();
@@ -112,30 +113,41 @@ const AdminDashboard = () => {
                 <h1 className="text-sm text-gray-800">{"Admin"}</h1>
             </div>
             <div className="w-full h-full">
-                <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-500 text-white rounded-md mt-4 ml-4 hover:bg-red-600">
-                    Skapa formulär
-                </button>
+                <div className="flex justify-between items-center flex-wrap px-4 mt-4">
+                    {/* Vänster: Skapa formulär-knapp */}
+                    <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600">
+                        Skapa formulär
+                    </button>
 
-                <div className="flex gap-2 ml-4 mt-2">
-                <button
-                    onClick={sortByTitle}
-                    className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
-                >
-                    Titel ({sortTitleAsc ? "A–Ö" : "Ö–A"})
-                </button>
-                <button
-                    onClick={sortByDate}
-                    className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
-                >
-                    Datum ({sortDateAsc ? "Äldst" : "Nyast"})
-                </button>
-                <button
-                    onClick={sortByCreator}
-                    className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
-                >
-                    Skapare ({sortCreatorAsc ? "A–Ö" : "Ö–A"})
-                </button>
-            </div>
+                    {/* Höger: Sortering + sök */}
+                    <div className="flex items-center gap-2 flex-wrap mt-2 sm:mt-0">
+                        <button
+                            onClick={sortByTitle}
+                            className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
+                        >
+                            Titel ({sortTitleAsc ? "A–Ö" : "Ö–A"})
+                        </button>
+                        <button
+                            onClick={sortByDate}
+                            className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
+                        >
+                            Datum ({sortDateAsc ? "Äldst" : "Nyast"})
+                        </button>
+                        <button
+                            onClick={sortByCreator}
+                            className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
+                        >
+                            Skapare ({sortCreatorAsc ? "A–Ö" : "Ö–A"})
+                        </button>
+                        <input
+                            type="text"
+                            placeholder="Sök på titel, skapare eller datum..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="px-4 py-2 border border-gray-400 rounded-md w-72"
+                        />
+                    </div>
+                </div>
 
                 {isModalOpen && (
                     <div className="fixed inset-0 flex items-center justify-center bg-slate-100 bg-opacity-50">
@@ -170,7 +182,15 @@ const AdminDashboard = () => {
                         <p className="ml-4">Laddar formulär...</p>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mx-4">
-                            {surveys.map((survey, index) => (
+                            {surveys
+                              .filter(survey => {
+                                const term = searchTerm.toLowerCase();
+                                return (
+                                  survey.title.toLowerCase().includes(term) ||
+                                  survey.creator_name.toLowerCase().includes(term) ||
+                                  new Date(survey.created_at).toLocaleDateString().includes(term)
+                                );
+                              }).map((survey, index) => (
                                 <div key={index} className="bg-white rounded-md shadow-lg overflow-hidden">
                                 <a href={`/survey-creation/${survey.surveyId}`} className="block">
                                     <div className="h-24 bg-red-600"></div>
