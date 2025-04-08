@@ -22,10 +22,10 @@ const Preview = () => {
   };
 
 
-  if (isSurveyLoading) return <div>Loading survey information...</div>;
+  if (isSurveyLoading) return <div>Laddar...</div>;
 
   if (surveyError || (surveyName !== surveyInfo?.title)) {
-    return <div>Error loading survey information. Please try again later.</div>;
+    return <div>Ett fel har inträffat.</div>;
   }
 
   return (
