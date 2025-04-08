@@ -12,6 +12,9 @@ const AdminDashboard = () => {
     const [addSurvey] = useAddSurveyMutation();
     const [deleteSurvey] = useDeleteSurveyMutation();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [sortTitleAsc, setSortTitleAsc] = useState(true);
+    const [sortDateAsc, setSortDateAsc] = useState(true);
+    const [sortCreatorAsc, setSortCreatorAsc] = useState(true);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const navigate = useNavigate();
@@ -73,6 +76,36 @@ const AdminDashboard = () => {
         }
     };
 
+    const sortByTitle = () => {
+        const sorted = [...surveys].sort((a, b) => {
+            return sortTitleAsc
+                ? a.title.localeCompare(b.title)
+                : b.title.localeCompare(a.title);
+        });
+        setSurveys(sorted);
+        setSortTitleAsc(!sortTitleAsc);
+    };
+
+    const sortByDate = () => {
+        const sorted = [...surveys].sort((a, b) => {
+            const dateA = new Date(a.created_at).getTime();
+            const dateB = new Date(b.created_at).getTime();
+            return sortDateAsc ? dateA - dateB : dateB - dateA;
+        });
+        setSurveys(sorted);
+        setSortDateAsc(!sortDateAsc);
+    };
+    
+    const sortByCreator = () => {
+        const sorted = [...surveys].sort((a, b) => {
+            return sortCreatorAsc
+                ? a.creator_name.localeCompare(b.creator_name)
+                : b.creator_name.localeCompare(a.creator_name);
+        });
+        setSurveys(sorted);
+        setSortCreatorAsc(!sortCreatorAsc);
+    };
+
     return (
         <>
             <div className="flex justify-end bg-slate-100 p-4">
@@ -82,6 +115,27 @@ const AdminDashboard = () => {
                 <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-500 text-white rounded-md mt-4 ml-4 hover:bg-red-600">
                     Skapa formulär
                 </button>
+
+                <div className="flex gap-2 ml-4 mt-2">
+                <button
+                    onClick={sortByTitle}
+                    className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
+                >
+                    Titel ({sortTitleAsc ? "A–Ö" : "Ö–A"})
+                </button>
+                <button
+                    onClick={sortByDate}
+                    className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
+                >
+                    Datum ({sortDateAsc ? "Äldst" : "Nyast"})
+                </button>
+                <button
+                    onClick={sortByCreator}
+                    className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
+                >
+                    Skapare ({sortCreatorAsc ? "A–Ö" : "Ö–A"})
+                </button>
+            </div>
 
                 {isModalOpen && (
                     <div className="fixed inset-0 flex items-center justify-center bg-slate-100 bg-opacity-50">
