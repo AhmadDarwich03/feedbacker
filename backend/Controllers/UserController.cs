@@ -349,7 +349,7 @@ namespace backend.Controllers
             {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$"SELECT * FROM questions WHERE survey_id = '{surveyId}';";
+                    var query = @$"SELECT * FROM questions WHERE survey_id = '{surveyId}' ORDER BY position;";
                     var result = dbManager.select(db, query);
                     if (result.Count == 0)
                     {

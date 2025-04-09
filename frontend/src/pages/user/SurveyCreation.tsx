@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
 import {
   useAddQuestionMutation,
-  useGetSurveyQuestionsQuery,
   useEditSurveyMutation,
   useGetSurveyInformationQuery,
   useUpdateQuestionPositionMutation
 } from "../../store/api/userApiSlice";
-
+import { useGetSurveyQuestionsQuery } from "../../store/api/mainApiSlice";
 import { DndContext, closestCenter, DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
 import { toast } from "react-toastify";
