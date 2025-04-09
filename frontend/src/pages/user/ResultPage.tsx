@@ -1,5 +1,6 @@
 import { IoArrowBack, IoPeopleOutline } from "react-icons/io5";
-import { useGetParticipantsQuery, useGetSurveyAnswersQuery, useGetSurveyQuestionsQuery } from "../../store/api/userApiSlice";
+import { useGetParticipantsQuery, useGetSurveyAnswersQuery } from "../../store/api/userApiSlice";
+import { useGetSurveyQuestionsQuery } from "../../store/api/mainApiSlice";
 import { useParams } from "react-router-dom";
 import Answers from "./components/Answers";
 
