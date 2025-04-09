@@ -29,6 +29,13 @@ export const mainApi = apiSlice.injectEndpoints({
                 body: submission,
             }),
         }),
+        getSurveyQuestions: builder.query<any, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/main/survey/get-survey-questions?surveyId=${SurveyId}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
     }),
 });
 
@@ -37,4 +44,5 @@ export const {
     useResetPassWordMutation,
     useGetSurveyQuery,
     useAnswerSurveyMutation,
+    useGetSurveyQuestionsQuery,
 } = mainApi;
