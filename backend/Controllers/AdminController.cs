@@ -288,31 +288,16 @@ namespace backend.Controllers
         {
             int userId = -1;
             if(!Request.Headers.TryGetValue("userid", out var val))
-            {
-                System.Console.WriteLine("ligma balls userId value: " + val);
                 return Unauthorized("Could not get userId");
-            }
             else
-            {
                 Int32.TryParse( val, out userId );
-                System.Console.WriteLine("userId value: " + val);
-            }
 
             try {
                 if (!Request.Headers.TryGetValue("authorization", out var token))
-                {
                     return Unauthorized("Token is missing.");
-                }
-                Console.WriteLine("token value: " + token);
 
                 if (!CheckToken(userId, token))
-                {
                     return Unauthorized("Invalid token.");
-                }
-                else
-                {
-                    System.Console.WriteLine("Token och userId är Ok!");
-                }
 
                 using (var db = dbManager.connect()) {
                     var query = "SELECT * FROM get_all_surveys()";
