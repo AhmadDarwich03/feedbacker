@@ -1,5 +1,5 @@
 import { useState,useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link  } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "../../store/authSlice";
 import { useLoginMutation } from "../../store/api/userApiSlice";
@@ -46,7 +46,8 @@ const LoginPage = () => {
             if (response.role === 'admin') {
                 navigate("/dashboard"); // dashboard
             } else {
-                navigate("/"); //Byt rendering ifall behövs
+                navigate("/account"); //Byt rendering ifall behövs
+                window.location.reload();
             }
             window.location.reload();
             toast.success("Välkommen!", { position: "top-right" });
@@ -83,6 +84,11 @@ const LoginPage = () => {
                         required
                         className="border border-gray-300 rounded-lg p-2 mb-4 w-full focus:ring-2 focus:ring-red-400"
                     />
+                    <div>
+                        <Link to="/forgot-password" className="text-gray-700 hover:underline text-sm mb-4">
+                            Glömt lösenord?
+                        </Link>
+                    </div>
                     <ReCAPTCHA sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY} ref={recaptcha} className="my-3"/>
                     <button
                         type="submit"
@@ -91,13 +97,12 @@ const LoginPage = () => {
                     >
                         {isLoading ? "Loggar in..." : "Logga in"}
                     </button>
-                    <p className="text-gray-700 text-sm mt-4">
-                        Har du inget konto? {" "}
-                        <a
-                            href="/register" className="text-red-500 hover:underline">
+                    <div className="flex items-center text-gray-700 text-sm gap-1 mt-2">
+                        <p>Har du inget konto? </p>
+                        <Link to="/register" className="text-red-500 hover:underline text-sm">
                             Registrera dig här
-                        </a>
-                    </p>
+                        </Link>
+                    </div>
                 </form>
             </div>
         </div>

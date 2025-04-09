@@ -24,7 +24,7 @@ CREATE PROCEDURE create_account(
 LANGUAGE SQL
 AS $$
     INSERT INTO accounts ( firstname, lastname, email, password, role, verified, verification_token)
-    VALUES ( firstname, lastname, email, crypt(password, gen_salt('bf')), role::ROLES, FALSE, verification_token);
+    VALUES ( firstname, lastname, LOWER(email), crypt(password, gen_salt('bf')), role::ROLES, FALSE, verification_token);
 $$;
 
 CREATE PROCEDURE admin_create_account(
@@ -62,6 +62,22 @@ AS $$
     VALUES (survey_id, question, answer_type);
 $$;
 
+CREATE PROCEDURE answer_question(
+    question_id INT,
+    survey_id INT,
+    yes_no_answer BOOLEAN,
+    scale_answer INT,
+    text_answer TEXT,
+    traffic_light_answer TRAFFIC_LIGHTS,
+    answer_type ANSWER_TYPES,
+    anon_id VARCHAR(255)
+)
+LANGUAGE SQL
+AS $$
+    INSERT INTO answers (question_id, survey_id, yes_no_answer, scale_answer, text_answer, traffic_light_answer, answer_type, anon_id)
+    VALUES (question_id, survey_id, yes_no_answer, scale_answer, text_answer, traffic_light_answer, answer_type, anon_id);
+$$;
+
 CREATE PROCEDURE add_token(
     new_token VARCHAR(64),
     userID INT
@@ -83,7 +99,7 @@ LANGUAGE SQL
 AS $$
     SELECT id, role
     FROM accounts
-    WHERE email = user_email 
+    WHERE email = LOWER(user_email) 
     AND password = crypt(user_password, password)
     AND verified = TRUE;
 $$;
@@ -147,4 +163,15 @@ AS $$
     FROM surveys AS s
     JOIN accounts AS a ON s.creator = a.id
     ORDER BY created_at DESC;
+CREATE FUNCTION update_question_position(
+    survey_id_param INT,
+    question_id_param INT,
+    new_position INT
+)
+RETURNS VOID
+LANGUAGE SQL
+AS $$
+    UPDATE questions
+    SET position = new_position
+    WHERE survey_id = survey_id_param AND id = question_id_param;
 $$;

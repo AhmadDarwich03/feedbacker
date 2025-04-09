@@ -8,6 +8,8 @@ using backend.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System.Linq.Expressions;
+using shortid;
 
 namespace backend.Controllers
 {
@@ -88,7 +90,7 @@ namespace backend.Controllers
                             <a href=""{verificationUrl}"">Verifiera mitt konto</a>
                         ";
 
-                        var emailSent = await _emailService.SendEmail(registration.Email, "Verifiera ditt konto för Feedbacker", emailBody);
+                        var emailSent = await _emailService.SendEmail(registration.Email.ToLower(), "Verifiera ditt konto för Feedbacker", emailBody);
                         if (!emailSent)
                         {
                             _logger.LogError("Failed to send verification email.");
@@ -168,6 +170,77 @@ namespace backend.Controllers
             }
         }
 
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> ForgotPassword([FromBody] UpdateRequest forgotPasswordRequest)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(forgotPasswordRequest.Email))
+                {
+                    return BadRequest(new { message = "Email is required." });
+                }
+
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT * FROM accounts WHERE email = '{forgotPasswordRequest.Email}'";
+                    var user = dbManager.select(db, query);
+
+                    if (user == null || user.Count == 0)
+                    {
+                        return BadRequest(new { message = "User not found." });
+                    }
+
+                    string token = Guid.NewGuid().ToString();
+
+                    string resetUrl = $"http://localhost:5173/reset-password/{token}";
+                    string emailBody = $@"
+                        <p>Klicka på länken nedan för att återställa ditt lösenord:</p>
+                        <a href=""{resetUrl}"">Återställ lösenord</a>
+                    ";
+
+                    query = @$"UPDATE accounts SET reset_token = '{token}' WHERE email = '{forgotPasswordRequest.Email}'";
+                    dbManager.update(db, query);
+
+                    var emailSent = await _emailService.SendEmail(forgotPasswordRequest.Email, "Återställ lösenord för Feedbacker", emailBody);
+                    if (!emailSent)
+                    {
+                        _logger.LogError("Failed to send reset password email.");
+                        return StatusCode(500, new { message = "Failed to send reset password email." });
+                    }
+
+                    return Ok(new { message = "Reset password email sent." });
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError(ex, "An error occurred while sending reset password email.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to send reset password email; email missing" });
+            }
+        }
+
+        [HttpPost("reset-password")]
+        public IActionResult ResetPassword([FromBody] UpdateRequest passwordRequest, string token)
+        {
+            if (string.IsNullOrEmpty(passwordRequest.NewPassword))
+            {
+                return BadRequest(new { message = "New password is required." });
+            }
+
+            using (var db = dbManager.connect())
+            {
+                var query = @$"UPDATE accounts SET password = crypt('{passwordRequest.NewPassword}', gen_salt('bf')) WHERE reset_token = '{token}'";
+                int rowsAffected = dbManager.update(db, query);
+                if (rowsAffected == 0)
+                {
+                    return BadRequest(new { message = "User not found." });
+                }
+
+                query = @$"UPDATE accounts SET reset_token = NULL where reset_token = '{token}'";
+                dbManager.update(db, query);
+            }
+
+            return Ok(new { message = "Password updated successfully." });
+        }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginModel loginCredentials)
@@ -233,6 +306,128 @@ namespace backend.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to login user." });
             }
         }
+
+        /* Answer surveys */
+        [HttpGet("survey/get-survey")]
+        public IActionResult GetSurveyInformation([FromQuery] int surveyId)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT id, title, description, created_at FROM surveys WHERE id = {surveyId};";
+                    var result = dbManager.select(db, query);
+                    if (result.Count == 0)
+                    {
+                        return NotFound(new { message = "Survey not found." });
+                    }
+                    return Ok(result[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred when retrieving survey information.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey information." });
+            }
+        }
+        [HttpGet("survey/get-survey-questions")]
+        public IActionResult GetSurveyQuestions([FromQuery] int surveyId)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT * FROM questions WHERE survey_id = {surveyId} ORDER BY position;";
+                    var result = dbManager.select(db, query);
+                    if (result.Count == 0)
+                    {
+                        return Ok(new List<object>());
+                    }
+                    return Ok(result);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred when retrieving questions.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve questions." });
+            }
+        }
+
+        [HttpPost("survey/submit-questions")]
+        public async Task<IActionResult> SubmitAnswers([FromBody] SurveySubmission submission)
+        {
+            string user = ShortId.Generate();
+
+            using (var db = dbManager.connect())
+            {
+                // Insert user answers into the database
+                foreach (var answer in submission.Answers)
+                {
+                    string? query = answer.AnswerType switch
+                    {
+                        "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}', '{user}');",
+                        "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}', '{user}');",
+                        "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}', '{user}');",
+                        "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}', '{user}');",
+                        _ => null
+                    };
+
+                    if (query != null)
+                        dbManager.insert(db, query);
+                }
+
+                // Fetch question texts for submitted QuestionIds
+                if (!string.IsNullOrEmpty(submission.Email))
+                {
+
+                    var questionIds = string.Join(",", submission.Answers.Select(a => a.QuestionId));
+                    var questionQuery = @$"SELECT id, question FROM questions WHERE id IN ({questionIds})";
+                    var questionResults = dbManager.select(db, questionQuery);
+
+                    // Create a dictionary mapping QuestionId to QuestionText
+                    Dictionary<int, string> questionMap = new Dictionary<int, string>();
+                    foreach (var row in questionResults)
+                    {
+                        int questionId = Convert.ToInt32(row["id"]);
+                        string? questionText = row["question"].ToString();
+                        questionMap[questionId] = questionText;
+                    }
+
+                    // Build the email content
+                    var sb = new System.Text.StringBuilder();
+                    sb.AppendLine("<h2>Tack för att du svarade på enkäten!</h2>");
+                    sb.AppendLine("<table border='1' cellpadding='5'><tr><th>Fråga</th><th>Ditt svar</th></tr>");
+
+                    foreach (var answer in submission.Answers)
+                    {
+                        string questionText = questionMap.ContainsKey(answer.QuestionId) ? questionMap[answer.QuestionId] : $"Fråga {answer.QuestionId}";
+
+                        string? value = answer.AnswerType switch
+                        {
+                            "freetext" => answer.Answer,
+                            "truefalse" => answer.Answer == "true" ? "Ja" : "Nej",
+                            "scale" => answer.Answer,
+                            "trafficlight" => answer.Answer,
+                            _ => "N/A"
+                        };
+
+                        sb.AppendLine($"<tr><td>{questionText}</td><td>{value}</td></tr>");
+                    }
+
+                    sb.AppendLine("</table>");
+
+                    // Send the email
+                    var success = await _emailService.SendEmail(submission.Email, "Dina svar på enkäten", sb.ToString());
+
+                    if (!success)
+                        return StatusCode(500, new { message = "Failed to send email." });
+
+                    return Ok(new { message = "Survey submitted and email sent!" });
+                }
+                return Ok(new { message = "Survey submitted!" });
+            }
+        }
+
 
         public string createToken()
         {

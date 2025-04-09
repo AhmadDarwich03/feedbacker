@@ -137,6 +137,15 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ["Question"],
         }),
+        updateQuestionPosition: builder.mutation<any, {SurveyId: number; QuestionId: number; Position: number }>({
+            query: (surveyData) => ({
+                url: "/api/user/survey/update-question-position",
+                method: "PUT",
+                body: surveyData,
+                headers: { "Content-Type": "application/json" }
+            }),
+            invalidatesTags: ["Question"],
+        }),
         deleteSurvey: builder.mutation<any, { SurveyId: number }>({
             query: ({ SurveyId }) => ({
                 url: `/api/user/survey/delete-survey?SurveyId=${SurveyId}`,
@@ -144,6 +153,20 @@ export const mainApi = apiSlice.injectEndpoints({
                 headers: { "Content-Type": "application/json" }
         }),
         invalidatesTags: ["Question"],
+        }),
+        getSurveyAnswers: builder.query<any, { SurveyId: number; }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/get-survey-answers?surveyId=${SurveyId}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
+        getParticipants: builder.query<any, { SurveyId: number; }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/get-participants?surveyId=${SurveyId}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
         }),
     }),
  });
@@ -166,4 +189,7 @@ export const {
     useGetSurveyInformationQuery,
     useEditSurveyMutation,
     useEditQuestionMutation,
+    useUpdateQuestionPositionMutation,
+    useGetSurveyAnswersQuery,
+    useGetParticipantsQuery,
 } = mainApi;

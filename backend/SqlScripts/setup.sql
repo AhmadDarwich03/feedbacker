@@ -59,6 +59,7 @@ CREATE TABLE accounts (
     role ROLES DEFAULT 'operator',
     verified BOOLEAN DEFAULT FALSE,
     verification_token VARCHAR(255),
+    reset_token VARCHAR(255),
     token VARCHAR(64)
 );
 
@@ -74,18 +75,21 @@ CREATE TABLE questions (
     id SERIAL PRIMARY KEY,
     survey_id INT REFERENCES surveys(id),
     question TEXT NOT NULL,
-    answer_type ANSWER_TYPES NOT NULL        /* FreeText, TrueFalse, Scale, TrafficLight */
+    answer_type ANSWER_TYPES NOT NULL,        /* FreeText, TrueFalse, Scale, TrafficLight */
+    position INT DEFAULT 0
 );
 
 CREATE TABLE answers
 (
     id SERIAL PRIMARY KEY,
     question_id INT REFERENCES questions(id),
+    survey_id INT REFERENCES surveys(id),
+    traffic_light_answer TRAFFIC_LIGHTS,
     yes_no_answer BOOLEAN,
     scale_answer INT CHECK (scale_answer BETWEEN 1 AND 5),
     text_answer TEXT,
-    traffic_light_answer TRAFFIC_LIGHTS,
-    answer_type ANSWER_TYPES NOT NULL        
+    answer_type ANSWER_TYPES NOT NULL,    
+    anon_id VARCHAR(255) NOT NULL
 );
 
 \i procedures.sql

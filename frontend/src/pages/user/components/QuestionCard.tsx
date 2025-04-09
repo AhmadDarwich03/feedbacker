@@ -2,7 +2,8 @@ import {useDeleteQuestionMutation, useEditQuestionMutation} from "../../../store
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { toast } from "react-toastify";
-import { LuTrash2 } from "react-icons/lu";
+import { IoTrashOutline} from "react-icons/io5";
+
 import { useState } from "react";
 
 const QuestionCard = ({
@@ -51,11 +52,11 @@ const QuestionCard = ({
       <div
         ref={setNodeRef}
         style={style}
-        className="relative mt-2 p-4 border rounded-lg bg-gray-100 shadow-sm">
+        className="relative mt-2 py-4 px-2 border rounded-lg bg-gray-100 shadow-sm">
         <div {...listeners} {...attributes} className="text-2xl absolute top-2 right-2 cursor-grab opacity-60 hover:opacity-100"> ≡ </div>
         <div
           className="text-2xl absolute bottom-2 right-2 opacity-60 hover:opacity-100 cursor-pointer"
-          onClick={handleDeleteQuestion}> <LuTrash2 /> </div>
+          onClick={handleDeleteQuestion}> <IoTrashOutline /> </div>
 
         {isEditing ? (
           <input
