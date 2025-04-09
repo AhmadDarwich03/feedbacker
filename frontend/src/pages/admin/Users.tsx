@@ -10,7 +10,7 @@ import {
 } from "../../store/api/adminUserlistApiSlice";
 
 import { Navigate } from "react-router-dom"; //React-router-dom för navigering
-import { IoPencilOutline, IoTrashOutline } from "react-icons/io5"; //Importera ikoner för redigering och borttagning.
+import { IoPencilOutline, IoTrashOutline, IoWarningOutline } from "react-icons/io5"; //Importera ikoner för redigering och borttagning.
 import { useState } from "react"; //Hantera lokala tillstånd i komponenten.
 
 interface Member { //Member interface. Detta definierar strukturen för en användare.
@@ -60,6 +60,22 @@ const MembersPage = () => {
   const [showRegisterForm, setShowRegisterForm] = useState(false);  //Styr olika formulär som visas.
   const [showDeletedUsers, setShowDeletedUsers] = useState(false);
 
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<Member | null>(null);
+
+  const openDeleteModal = (member: Member) => {
+    setUserToDelete(member);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDeleteUser = () => {
+    if (userToDelete) {
+      deleteUser(userToDelete.id);
+      setUserToDelete(null);
+      setShowDeleteModal(false);
+    }
+  };
+
   const handleChange = (mutationFn: (payload: any) => void, payload: any) => {
     mutationFn(payload); //anropar mutationFn med payload.
   };
@@ -89,7 +105,7 @@ const MembersPage = () => {
   const openEditForm = (member: Member) => {
     setEditUserId(member.id);
     setEditedUser({ ...member });
-    setShowEditModal(true); // Visa modalen
+    setShowEditModal(true);
   };
 
   const saveEdits = () => {
@@ -279,14 +295,8 @@ const MembersPage = () => {
                 <button onClick={() => openEditForm(member)} className="text-blue-600 hover:text-blue-800">
                     <IoPencilOutline size={20} />
                   </button>
-                  <button onClick={() => {
-                  if (window.confirm("Är du säker på att du vill ta bort användaren?")) {
-                    deleteUser(member.id);
-                  }
-                }}
-                className="text-red-600 hover:text-red-800"
->
-  <IoTrashOutline size={20} />
+                  <button onClick={() => openDeleteModal(member)} className="text-red-600 hover:text-red-800">
+                    <IoTrashOutline size={20} />
                   </button>
                 </td>
               </tr>
@@ -294,6 +304,23 @@ const MembersPage = () => {
           </tbody>
         </table>
       </div>
+
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black/70 flex justify-center items-center">
+          <div className="bg-white p-6 rounded shadow-lg w-full max-w-md">
+          <IoWarningOutline size={72} className="text-red-600 mb-4 mx-auto" />
+            <p>Är du säker på att du vill ta bort användaren <strong>{userToDelete?.firstname} {userToDelete?.lastname}</strong>?</p>
+            <div className="flex justify-between space-x-4 mt-4">
+              <button onClick={() => setShowDeleteModal(false)} className="bg-gray-600 text-white px-4 py-2 rounded">
+                Avbryt
+              </button>
+              <button onClick={confirmDeleteUser} className="bg-red-600 text-white px-4 py-2 rounded">
+                Ta bort
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Future Deleted Users List */}
       {showDeletedUsers && (
