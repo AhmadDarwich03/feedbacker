@@ -32,13 +32,9 @@ const AdminSidebar = () => {
           <LiaHomeSolid size={28} />
           {!collapsed && <p>Hem</p>}
         </Link>
-        <Link to="/dashboard" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
-          <LiaFolderPlusSolid size={28} />
-          {!collapsed && <p>Skapa Enkät</p>}
-        </Link>
         <Link to="/users" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
           <LiaUsersSolid size={28} />
-          {!collapsed && <p>Visa Användare</p>}
+          {!collapsed && <p>Användarpanel</p>}
         </Link>
         <Link to="/admin/account" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
           <IoPersonOutline size={28} />

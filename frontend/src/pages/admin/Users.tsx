@@ -140,7 +140,7 @@ const MembersPage = () => {
 
       {/* Knappar över formuläret */}
       <div className="flex justify-end space-x-2 mb-4">
-        <button onClick={() => setShowRegisterForm(!showRegisterForm)} className="bg-red-700 text-white px-4 py-2 rounded">
+        <button onClick={() => setShowRegisterForm(!showRegisterForm)} className="bg-red-700 text-white px-4 py-2 rounded hover:bg-red-900">
           Skapa ny användare
         </button>
       </div>
