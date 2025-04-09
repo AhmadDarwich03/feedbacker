@@ -52,7 +52,7 @@ const QuestionCard = ({
       <div
         ref={setNodeRef}
         style={style}
-        className="relative mt-2 p-4 border rounded-lg bg-gray-100 shadow-sm">
+        className="relative mt-2 py-4 px-2 border rounded-lg bg-gray-100 shadow-sm">
         <div {...listeners} {...attributes} className="text-2xl absolute top-2 right-2 cursor-grab opacity-60 hover:opacity-100"> ≡ </div>
         <div
           className="text-2xl absolute bottom-2 right-2 opacity-60 hover:opacity-100 cursor-pointer"
