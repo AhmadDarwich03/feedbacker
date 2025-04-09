@@ -9,6 +9,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 const Preview = () => {
   const { surveyId, surveyName } = useParams<{ surveyId: string; surveyName: string }>();
+  const decodedSurveyName = decodeURIComponent(surveyName || "");
   const numericSurveyId = parseInt(surveyId || "0", 10);
 
   const { data: questions } = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
@@ -24,7 +25,7 @@ const Preview = () => {
 
   if (isSurveyLoading) return <div>Laddar...</div>;
 
-  if (surveyError || (surveyName !== surveyInfo?.title)) {
+  if (surveyError || (decodedSurveyName !== surveyInfo?.title)) {
     return <div>Ett fel har inträffat.</div>;
   }
 
