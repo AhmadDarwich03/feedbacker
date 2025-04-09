@@ -14,6 +14,7 @@ namespace backend.Controllers
     public class AdminController : Controller
     {
         DBManager dbManager = new DBManager();
+        
         private readonly ILogger<AdminController> _logger;
 
         public AdminController(ILogger<AdminController> logger)
@@ -186,7 +187,7 @@ namespace backend.Controllers
             }
         }
 
-        [HttpPut("register")]
+        [HttpPut("create-user")]
         public IActionResult Register([FromBody] AdminRegistrationModel registration)
         {
             try
@@ -211,10 +212,12 @@ namespace backend.Controllers
                         return StatusCode(StatusCodes.Status400BadRequest, "Failed to register user; password must be at least 6 characters.");
                     }
 
-                    var query = @$"CALL create_account('{registration.FirstName}', '{registration.LastName}', '{registration.Email}', '{registration.Password}', '{registration.Role}')";
+                    var query = @$"CALL admin_create_account('{registration.FirstName}', '{registration.LastName}', '{registration.Email}', '{registration.Password}', '{registration.Role}')";
 
                     if (dbManager.insert(dbInsert, query))
                     {
+                        query = $"UPDATE accounts SET verified = true WHERE email = '{registration.Email}';";
+                        dbManager.update(dbInsert, query);
                         _logger.LogInformation($"User {registration.Email} registered successfully.");
                         return Ok(new { message = "User registered successfully." });
                     }
@@ -278,6 +281,54 @@ namespace backend.Controllers
                 _logger.LogError(ex, "An error occurred while fetching all users.");
                 return StatusCode(StatusCodes.Status500InternalServerError, "Failed to fetch all users.");
             }
+        }
+
+        [HttpGet("all-surveys")]
+        public IActionResult GetAllSurveys()
+        {
+            int userId = -1;
+            if(!Request.Headers.TryGetValue("userid", out var val))
+                return Unauthorized("Could not get userId");
+            else
+                Int32.TryParse( val, out userId );
+
+            try {
+                if (!Request.Headers.TryGetValue("authorization", out var token))
+                    return Unauthorized("Token is missing.");
+
+                if (!CheckToken(userId, token))
+                    return Unauthorized("Invalid token.");
+
+                using (var db = dbManager.connect()) {
+                    var query = "SELECT * FROM get_all_surveys()";
+
+                    var result = dbManager.select(db, query);
+                    dbManager.close(db);
+                    
+                    if (result.Count == 0)
+                        return Ok(new List<object>());
+                    else
+                        return Ok(result);
+                }
+            } catch (Exception e) {
+                _logger.LogError(e, "An error occurred while fetching all surveys.");
+                return StatusCode(StatusCodes.Status500InternalServerError, "Failed to fetch all users.");
+            }
+        }
+
+        public bool CheckToken(int userId, string token)
+        {
+            /* Compares if the hashed token is equal to the unhashed token in database */
+            bool tokenOk = false;
+            using (var db = dbManager.connect())
+            {
+                var query = @$"SELECT check_token({userId}, '{token}') AS is_valid;";
+                var result = dbManager.select(db, query);
+
+                if (result.Count > 0)
+                    tokenOk = Convert.ToBoolean(result[0]["is_valid"]);
+            }
+            return tokenOk;
         }
     }
 }

@@ -92,4 +92,7 @@ CREATE TABLE answers
     anon_id VARCHAR(255) NOT NULL
 );
 
+INSERT INTO accounts (firstname, lastname, email, password, role, verified)
+VALUES ('Admin', '', 'admin@trafikverket.se', crypt("admin", gen_salt('bf')), 'admin', TRUE);
+
 \i procedures.sql

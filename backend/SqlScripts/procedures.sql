@@ -9,6 +9,7 @@ DROP FUNCTION IF EXISTS check_token;
 
 DROP FUNCTION IF EXISTS get_user_surveys;
 DROP FUNCTION IF EXISTS get_user_survey;
+DROP FUNCTION IF EXISTS get_all_surveys;
 
 
 /* procedures */
@@ -24,6 +25,19 @@ LANGUAGE SQL
 AS $$
     INSERT INTO accounts ( firstname, lastname, email, password, role, verified, verification_token)
     VALUES ( firstname, lastname, LOWER(email), crypt(password, gen_salt('bf')), role::ROLES, FALSE, verification_token);
+$$;
+
+CREATE PROCEDURE admin_create_account(
+    firstname VARCHAR(255),
+    lastname VARCHAR(255),
+    email VARCHAR(255),
+    password VARCHAR(255),
+    role ROLES
+)
+LANGUAGE SQL
+AS $$
+    INSERT INTO accounts ( firstname, lastname, email, password, role, verified)
+    VALUES ( firstname, lastname, email, crypt(password, gen_salt('bf')), role::ROLES, TRUE);
 $$;
 
 CREATE PROCEDURE create_survey(
@@ -128,6 +142,28 @@ AS $$
     FROM accounts
     WHERE id = userID;
 $$;
+
+CREATE FUNCTION get_all_users()
+RETURNS TABLE (id INT, firstname VARCHAR(255), lastname VARCHAR(255), email VARCHAR(255), role ROLES, verified BOOLEAN)
+LANGUAGE SQL
+AS $$
+    SELECT id, firstname, lastname, email, role, verified
+    FROM accounts;
+$$;
+
+CREATE FUNCTION get_all_surveys()
+RETURNS TABLE (id INT, title VARCHAR(255), created_at TIMESTAMP, creator_name VARCHAR(255))
+LANGUAGE SQL
+AS $$
+    SELECT 
+        s.id,
+        s.title,
+        s.created_at,
+        CONCAT(a.firstname, ' ', a.lastname) AS creator_name
+    FROM surveys AS s
+    JOIN accounts AS a ON s.creator = a.id
+    ORDER BY created_at DESC;
+$$;	
 
 CREATE FUNCTION update_question_position(
     survey_id_param INT,

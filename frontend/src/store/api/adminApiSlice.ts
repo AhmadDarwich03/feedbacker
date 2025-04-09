@@ -1,4 +1,6 @@
 import apiSlice from "./apiSlice";
+import Cookies from "js-cookie";
+const token = Cookies.get("token");
 
 export const mainApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
@@ -10,7 +12,14 @@ export const mainApi = apiSlice.injectEndpoints({
             providesTags: ["User"],
             keepUnusedDataFor: 0,
         }),
-
+        getAllSurveys: builder.query<any, { userId: number }>({
+            query: ({ userId }) => ({
+                url: "/api/admin/all-surveys",
+                method: "GET",
+                headers: { Authorization: token, userId: userId.toString() },
+            }),
+            providesTags: ["Admin"],
+        }),
         // createUser: builder.mutation<any, any>({
         //   query: (info) => ({
         //     url: "/api/users",
@@ -24,5 +33,6 @@ export const mainApi = apiSlice.injectEndpoints({
 
 export const {
     useGetUsersQuery,
+    useGetAllSurveysQuery,
     // useCreateUserMutation,
 } = mainApi;
