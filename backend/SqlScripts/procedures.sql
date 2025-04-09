@@ -163,6 +163,8 @@ AS $$
     FROM surveys AS s
     JOIN accounts AS a ON s.creator = a.id
     ORDER BY created_at DESC;
+$$;	
+
 CREATE FUNCTION update_question_position(
     survey_id_param INT,
     question_id_param INT,
