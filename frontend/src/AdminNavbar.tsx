@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LiaChevronLeftSolid, LiaChevronRightSolid, LiaHomeSolid, LiaFolderPlusSolid, LiaUsersSolid, LiaSignOutAltSolid } from "react-icons/lia";
+import { IoChevronBackOutline,IoChevronForwardOutline, IoHomeOutline, IoLogInOutline, IoPersonOutline} from "react-icons/io5";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "/TV_logo_symbol_rgb_rod.png";
 import Cookies from "js-cookie";
@@ -9,7 +10,6 @@ const AdminSidebar = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-
     Cookies.remove("userId");
     Cookies.remove("token");
     navigate("/login");
@@ -39,6 +39,10 @@ const AdminSidebar = () => {
         <Link to="/users" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
           <LiaUsersSolid size={28} />
           {!collapsed && <p>Visa Användare</p>}
+        </Link>
+        <Link to="/admin/account" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
+          <IoPersonOutline size={28} />
+          {!collapsed && <p>Konto</p>}
         </Link>
       </nav>
       <button onClick={handleLogout} className="p-2 rounded hover:bg-gray-300 flex items-center gap-2 mt-auto">
