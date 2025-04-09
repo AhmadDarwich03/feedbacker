@@ -7,12 +7,10 @@ import AdminSidebar from "./AdminNavbar";
 function App() {
   const location = useLocation();
   const pathname = location.pathname;
-
-
   const adminPaths = ["/dashboard", "/users"];
 
-
-  const isAdminRoute = adminPaths.includes(pathname);
+  const isAdminRoute = adminPaths.includes(pathname) || pathname.startsWith("/admin");
+  
   const hideSidebar = location.pathname === "/login" ||
                       location.pathname === "/register" ||
                       location.pathname === "/error404" ||

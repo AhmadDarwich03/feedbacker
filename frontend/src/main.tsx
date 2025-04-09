@@ -45,6 +45,7 @@ const router = createBrowserRouter(
       <Route path="thankyou" element={<ThanksPage />} />
       <Route element={<AdminRoutes />}>
         <Route path="/dashboard" element={< AdminDashboard />} />
+        <Route path="/admin/survey-creation/:surveyId" element={<SurveyCreation />} />
       </Route>
       <Route element={<UserRoutes />}>
         <Route path="account" element={<Account />} />

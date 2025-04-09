@@ -192,7 +192,7 @@ const AdminDashboard = () => {
                                 );
                               }).map((survey, index) => (
                                 <div key={index} className="bg-white rounded-md shadow-lg overflow-hidden">
-                                <a href={`/survey-creation/${survey.surveyId}`} className="block">
+                                <a href={`/admin/survey-creation/${survey.surveyId}`} className="block">
                                     <div className="h-24 bg-red-600"></div>
                                     <div className="flex flex-col justify-between h-full p-4 gap-2">
                                     <div className="flex items-center justify-between">
