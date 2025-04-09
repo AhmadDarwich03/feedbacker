@@ -143,9 +143,6 @@ const MembersPage = () => {
         <button onClick={() => setShowRegisterForm(!showRegisterForm)} className="bg-red-700 text-white px-4 py-2 rounded">
           Skapa ny användare
         </button>
-        <button onClick={() => setShowDeletedUsers(!showDeletedUsers)} className="bg-red-700 text-white px-4 py-2 rounded">
-          Visa borttagna användare
-        </button>
       </div>
 
       {/* Registeringsformulär Modal*/}
