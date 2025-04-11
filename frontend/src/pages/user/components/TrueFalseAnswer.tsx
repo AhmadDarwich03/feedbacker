@@ -40,7 +40,7 @@ const PieAnswer = ({ answers }: PieAnswerProps) => {
 
       <div className="w-full flex justify-center items-center mt-4">
         {isPie ? (
-          <PieChart width={200} height={200}>
+          <PieChart width={250} height={250}>
             <Pie
               data={pieData}
               cx="50%"
@@ -55,7 +55,7 @@ const PieAnswer = ({ answers }: PieAnswerProps) => {
             </Pie>
           </PieChart>
         ) : (
-          <BarChart width={300} height={200} data={pieData}>
+          <BarChart width={300} height={250} data={pieData}>
             <XAxis dataKey="name" />
             <YAxis tickFormatter={(tick) => (Number.isInteger(tick) ? tick : "")} />
             <Tooltip content={<CostumToolTip />} />
