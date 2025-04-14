@@ -1,4 +1,4 @@
-import { IoArrowBack, IoPeopleOutline } from "react-icons/io5";
+import { IoArrowBack, IoPeopleOutline, IoShareSocialOutline } from "react-icons/io5";
 import { useGetParticipantsQuery, useGetSurveyAnswersQuery } from "../../store/api/userApiSlice";
 import { useGetSurveyQuestionsQuery } from "../../store/api/mainApiSlice";
 import { useParams } from "react-router-dom";
@@ -12,12 +12,23 @@ const ResultPage = () => {
   const { data: surveyAnswers } = useGetSurveyAnswersQuery({ SurveyId: numericSurveyId });
   console.log(surveyAnswers);
 
+const shareButton = () => {
+  const shareUrl = `${window.location.origin}/survey/${surveyId}`;
+  navigator.clipboard.writeText(shareUrl) // kopiera länken till urklipp
+  alert("Länken har kopierats till urklipp!"); // visa en alert
+};
+
   return (
     <>
       <div className="flex justify-start items-center mt-2 ml-2 mb-4">
         <button className="px-4 py-2 text-white text-sm flex items-center hover:text-gray-900 group" onClick={() => window.history.back()}>
           <IoArrowBack className="mr-2 text-2xl" />
           <span>Tillbaka</span>
+        </button>
+        <button className="mr-4 px-4 py-2 text-white bg-blue-500 rounded flex items-center hover:bg-blue600"
+        onClick={shareButton}>
+          <IoShareSocialOutline className="mr-2 text-2xl" />
+          <span>Dela</span>
         </button>
       </div>
       <div className="flex m-h-screen mr-2 ml-2 gap-4 rounded-lg justify-center items-center overflow-auto">
