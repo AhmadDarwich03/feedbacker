@@ -35,7 +35,7 @@ function App() {
   return (
     <>
       <ToastContainer />
-      <div className="flex h-screen w-full">
+      <div className="flex min-h-screen w-full">
         {!hideSidebar && (
           isAdminRoute ? <AdminSidebar /> : <Sidebar />
         )}
