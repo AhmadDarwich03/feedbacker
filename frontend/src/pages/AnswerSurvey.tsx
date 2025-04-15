@@ -10,14 +10,19 @@ import Spinner from "../components/Spinner";
 
 const AnswerSurvey = () => {
   const { surveyId, surveyName, anonId } = useParams<{ surveyId: string; surveyName: string; anonId: string }>();
-  const numericSurveyId = parseInt(surveyId || "0", 10);
   const navigate = useNavigate();
 
-  const { data: anonExists, isLoading: isCheckingAnon } = useCheckAnswersQuery({ anonId: anonId || "" });
+  if (!anonId) {
+    navigate("/error404");
+    return null;
+  }
+
+  const numericSurveyId = parseInt(surveyId || "0", 10);
+  const { data: anonExists, isLoading: isCheckingAnon } = useCheckAnswersQuery({ anonId });
 
   useEffect(() => {
     if (!isCheckingAnon && anonExists) {
-      navigate("/error404");
+      navigate("/already-answered");
     }
   }, [isCheckingAnon, anonExists, navigate]);
 
@@ -37,6 +42,7 @@ const AnswerSurvey = () => {
 
     try {
       const submission = {
+        anonId,
         SurveyId: numericSurveyId,
         Answers: Object.entries(answers).map(([questionId, answer]) => {
           const parsedId = parseInt(questionId, 10);

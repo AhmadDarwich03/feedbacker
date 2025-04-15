@@ -491,7 +491,7 @@ namespace backend.Controllers
                     return StatusCode(500, new { message = "Failed to send verification email." });
                 }
             }
-            return Ok("Surveys sent successfully.");
+            return Ok(new { message = "Survey sent successfully!" });
         }
 
         public bool CheckToken(int userId, string? token)

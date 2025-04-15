@@ -22,7 +22,7 @@ export const mainApi = apiSlice.injectEndpoints({
                 method: "GET",
             }),
         }),
-        AnswerSurvey: builder.mutation<any, { SurveyId: number; Answers: { QuestionId: number; Answer: string; AnswerType: string }[]; Email?: string }>({
+        AnswerSurvey: builder.mutation<any, { anonId: string; SurveyId: number; Answers: { QuestionId: number; Answer: string; AnswerType: string }[]; Email?: string }>({
             query: (submission) => ({
                 url: "/api/main/survey/submit-questions",
                 method: "POST",

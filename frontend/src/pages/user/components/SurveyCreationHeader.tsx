@@ -19,12 +19,13 @@ const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: 
   };
   const handleSend = async () => {
     try {
-      await sendSurvey({ SurveyId: surveyId, SurveyTitle: surveyName, Emails: emailList }).unwrap();
-      console.log("Formuläret har skickats:", emailList);
       setIsModalOpen(false);
+      await sendSurvey({ SurveyId: surveyId, SurveyTitle: surveyName, Emails: emailList }).unwrap();
+      toast.success("Enkäten har skickats till e-postadresserna.");
       setEmailList([]);
       setEmailInput("");
     } catch (error) {
+      console.error("Error sending survey:", error);
       toast.error("Ett fel har inträffat.");
     }
   };
