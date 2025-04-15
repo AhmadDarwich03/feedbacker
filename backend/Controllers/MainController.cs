@@ -428,6 +428,24 @@ namespace backend.Controllers
             }
         }
 
+        [HttpGet("survey/check-answers")]
+        public IActionResult CheckSurveys([FromQuery] string? anonId)
+        {
+            using (var db = dbManager.connect())
+            {
+                var query = @$"SELECT EXISTS(SELECT * from answers where anon_id = '{anonId}');";
+                var result = dbManager.select(db, query);
+
+                bool exists = false;
+                if (result.Count > 0)
+                {
+                    exists = Convert.ToBoolean(result[0]["exists"]);
+                }
+
+                return Ok(exists);
+            }
+        }
+
 
         public string createToken()
         {
