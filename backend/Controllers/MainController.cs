@@ -354,10 +354,8 @@ namespace backend.Controllers
         }
 
         [HttpPost("survey/submit-questions")]
-        public async Task<IActionResult> SubmitAnswers([FromBody] SurveySubmission submission)
+        public async Task<IActionResult> SubmitAnswers([FromQuery] string? anonId, [FromBody] SurveySubmission submission)
         {
-            string user = ShortId.Generate();
-
             using (var db = dbManager.connect())
             {
                 // Insert user answers into the database
@@ -365,10 +363,10 @@ namespace backend.Controllers
                 {
                     string? query = answer.AnswerType switch
                     {
-                        "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}', '{user}');",
-                        "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}', '{user}');",
-                        "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}', '{user}');",
-                        "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}', '{user}');",
+                        "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}', '{anonId}');",
+                        "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}', '{anonId}');",
+                        "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}', '{anonId}');",
+                        "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}', '{anonId}');",
                         _ => null
                     };
 
