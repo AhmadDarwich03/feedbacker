@@ -41,7 +41,7 @@ const router = createBrowserRouter(
       <Route path="verify" element={<VerifyAccount />} />
       <Route path="verified/:token" element={<Verified />} />
       <Route path="error404" element={<ErrorPage />} />
-      <Route path="survey/:surveyId/:surveyName" element={<AnswerSurvey />} />
+      <Route path="survey/:surveyId/:surveyName/:anonId" element={<AnswerSurvey />} />
       <Route path="thankyou" element={<ThanksPage />} />
       <Route element={<AdminRoutes />}>
         <Route path="/dashboard" element={< AdminDashboard />} />

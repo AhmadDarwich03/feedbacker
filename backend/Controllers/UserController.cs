@@ -427,7 +427,8 @@ namespace backend.Controllers
         [HttpGet("survey/get-survey-answers")]
         public IActionResult GetSurveyAnswers([FromQuery] int surveyId)
         {
-            try {
+            try
+            {
                 using (var db = dbManager.connect())
                 {
                     var query = @$"SELECT * FROM answers WHERE survey_id = '{surveyId}';";
@@ -439,7 +440,8 @@ namespace backend.Controllers
                     return Ok(result);
                 }
             }
-            catch {
+            catch
+            {
                 _logger.LogError("An error occurred when retrieving survey answers.");
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey answers." });
             }
@@ -448,7 +450,8 @@ namespace backend.Controllers
         [HttpGet("survey/get-participants")]
         public IActionResult GetParticipants([FromQuery] int surveyId)
         {
-            try {
+            try
+            {
                 using (var db = dbManager.connect())
                 {
                     var query = @$"SELECT COUNT(DISTINCT anon_id) FROM answers where survey_id = {surveyId};";
@@ -460,7 +463,8 @@ namespace backend.Controllers
                     return Ok(result[0]);
                 }
             }
-            catch {
+            catch
+            {
                 _logger.LogError("An error occurred when retrieving survey participants.");
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey participants." });
             }
@@ -468,12 +472,13 @@ namespace backend.Controllers
 
         [HttpPut("survey/send-survey")]
         public async Task<IActionResult> SendSurvey([FromBody] SurveySenderModel senderModel)
-        {  
+        {
             System.Console.WriteLine(senderModel.Emails[0]);
             for (int i = 0; i < senderModel?.Emails?.Length; i++)
             {
                 string? anon_id = ShortId.Generate();
-                string? surveyUrl = $"http://localhost:5173/survey/{senderModel.SurveyId}/{senderModel.SurveyTitle}";
+                string encodedTitle = Uri.EscapeDataString(senderModel.SurveyTitle);
+                string? surveyUrl = $"http://localhost:5173/survey/{senderModel.SurveyId}/{encodedTitle}/{anon_id}";
                 string? emailBody = @$"
                 <p>Hej!<br>Du har ett formulär att svara på. Klicka på länken nedan för att komma till formuläret.<br>
                 <a href=""{surveyUrl}"">{senderModel.SurveyTitle}</a>

@@ -36,6 +36,13 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["Question"],
         }),
+        checkAnswers: builder.query<any, { anonId: string }>({
+            query: ({ anonId }) => ({
+                url: `/api/main/survey/check-answers?anonId=${anonId}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
     }),
 });
 
@@ -45,4 +52,5 @@ export const {
     useGetSurveyQuery,
     useAnswerSurveyMutation,
     useGetSurveyQuestionsQuery,
+    useCheckAnswersQuery,
 } = mainApi;

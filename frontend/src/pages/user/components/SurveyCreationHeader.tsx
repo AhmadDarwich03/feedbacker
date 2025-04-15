@@ -1,11 +1,15 @@
 import { IoPieChartOutline , IoPaperPlaneOutline , IoEyeOutline, IoEyeSharp, IoClose } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { toast } from "react-toastify";
+
+import { useSendSurveyMutation } from "../../../store/api/userApiSlice";
 
 const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: string }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [emailInput, setEmailInput] = useState<string>("");
   const [emailList, setEmailList] = useState<string[]>([]);
+  const [sendSurvey] = useSendSurveyMutation();
 
   const handleAddEmail = () => {
     if (emailInput.trim() !== "") {
@@ -13,12 +17,16 @@ const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: 
       setEmailInput("");
     }
   };
-
-  const handleSend = () => {
-    console.log("Skicka formulär till:", emailList);
-    setIsModalOpen(false);
-    setEmailList([]);
-    setEmailInput("");
+  const handleSend = async () => {
+    try {
+      await sendSurvey({ SurveyId: surveyId, SurveyTitle: surveyName, Emails: emailList }).unwrap();
+      console.log("Formuläret har skickats:", emailList);
+      setIsModalOpen(false);
+      setEmailList([]);
+      setEmailInput("");
+    } catch (error) {
+      toast.error("Ett fel har inträffat.");
+    }
   };
 
   const navigate = useNavigate();

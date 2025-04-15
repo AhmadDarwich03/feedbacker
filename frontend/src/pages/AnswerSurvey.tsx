@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { useGetSurveyQuery } from "../store/api/mainApiSlice";
+import { useState, useEffect } from "react";
+import { useGetSurveyQuery, useCheckAnswersQuery } from "../store/api/mainApiSlice";
 import { useGetSurveyQuestionsQuery } from "../store/api/userApiSlice";
 import { useAnswerSurveyMutation } from "../store/api/mainApiSlice";
 import QuestionCard from "../components/QuestionCard";
@@ -9,9 +9,17 @@ import "react-toastify/dist/ReactToastify.css";
 import Spinner from "../components/Spinner";
 
 const AnswerSurvey = () => {
-  const { surveyId, surveyName } = useParams<{ surveyId: string; surveyName: string }>();
+  const { surveyId, surveyName, anonId } = useParams<{ surveyId: string; surveyName: string; anonId: string }>();
   const numericSurveyId = parseInt(surveyId || "0", 10);
   const navigate = useNavigate();
+
+  const { data: anonExists, isLoading: isCheckingAnon } = useCheckAnswersQuery({ anonId: anonId || "" });
+
+  useEffect(() => {
+    if (!isCheckingAnon && anonExists) {
+      navigate("/error404");
+    }
+  }, [isCheckingAnon, anonExists, navigate]);
 
   const { data: questions } = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
   const { data: surveyInfo, isLoading: isSurveyLoading, error: surveyError } = useGetSurveyQuery({ SurveyId: numericSurveyId });
@@ -49,7 +57,7 @@ const AnswerSurvey = () => {
     }
   };
 
-  if (isSurveyLoading) return <div>Laddar...</div>;
+  if (isSurveyLoading || isCheckingAnon) return <div>Laddar...</div>;
 
   if (surveyError || (surveyName !== surveyInfo?.title)) {
     return <div>Ett fel har inträffat.</div>;
