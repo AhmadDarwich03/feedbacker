@@ -1,8 +1,8 @@
 DROP PROCEDURE IF EXISTS create_account;
 DROP PROCEDURE IF EXISTS create_survey;
 DROP PROCEDURE IF EXISTS add_question;
-DROP FUNCTION IF EXISTS get_hashed_token;
 
+DROP FUNCTION IF EXISTS get_hashed_token;
 DROP FUNCTION IF EXISTS add_token;
 DROP FUNCTION IF EXISTS check_login_credentials;
 DROP FUNCTION IF EXISTS check_token;

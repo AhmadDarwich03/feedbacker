@@ -370,12 +370,11 @@ namespace backend.Controllers
         {
             try
             {
-
                 if (!Request.Headers.TryGetValue("Authorization", out var token))
                 {
                     return Unauthorized("Token is missing.");
                 }
-                Console.WriteLine(token);
+
                 if (!CheckToken(userId, token))
                 {
                     return Unauthorized("Invalid token.");
@@ -450,11 +449,9 @@ namespace backend.Controllers
                 {
                     var query = @$"SELECT COUNT(DISTINCT anon_id) FROM answers where survey_id = {surveyId};";
                     var result = dbManager.select(db, query);
-                    if (result.Count == 0)
-                    {
-                        return Ok(new List<object>());
-                    }
-                    return Ok(result[0]);
+                    int participants = Convert.ToInt32(result[0]["count"]);
+
+                    return Ok(result[0]["count"]);
                 }
             }
             catch {
