@@ -1,4 +1,4 @@
-import { IoArrowBack, IoPeopleOutline } from "react-icons/io5";
+import { IoArrowBack, IoPeopleOutline, IoCloudDownloadOutline } from "react-icons/io5";
 import { useGetParticipantsQuery, useGetSurveyAnswersQuery } from "../../store/api/userApiSlice";
 import { useGetSurveyQuestionsQuery } from "../../store/api/mainApiSlice";
 import { useParams } from "react-router-dom";
@@ -22,6 +22,13 @@ const ResultPage = () => {
       </div>
       <div className="flex m-h-screen mr-2 ml-2 gap-4 rounded-lg justify-center items-center overflow-auto">
         <div className="w-4/5 p-4 border rounded-lg shadow-md h-full bg-slate-100 overflow-auto">
+          <div className="flex justify-end items-center mt-2 ml-2 mb-4">
+            <button className="px-4 py-2 flex items-center border border-slate-300 rounded-lg text-sm text-gray-700 hover:bg-slate-200"
+              onClick={() => "#"}>
+              <IoCloudDownloadOutline className="mr-2" size={20} />
+              Ladda ner kopia
+            </button>
+          </div>
           <div className="p-4 py-8">
             <div className="border-b-2 border-gray-300 pb-4">
               <h2 className="text-lg font-semibold">Antal svar</h2>
