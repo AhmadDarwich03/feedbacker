@@ -172,6 +172,9 @@ namespace backend.Controllers
                     var surveyIdQuery = @$"SELECT id FROM surveys WHERE title = '{surveyModel.SurveyName}';";
                     var surveyData = dbManager.select(db, surveyIdQuery);
 
+                    var accessQuery = @$"INSERT INTO answer_access (survey_id, account_id) VALUES ({surveyData[0]["id"]}, {surveyModel.SurveyCreator});";
+                    dbManager.insert(db, accessQuery);
+
                     _logger.LogInformation($"Survey {surveyModel.SurveyName} created successfully.");
 
                     return Ok(new
@@ -375,7 +378,6 @@ namespace backend.Controllers
                 {
                     return Unauthorized("Token is missing.");
                 }
-                Console.WriteLine(token);
                 if (!CheckToken(userId, token))
                 {
                     return Unauthorized("Invalid token.");
@@ -422,9 +424,15 @@ namespace backend.Controllers
         }
 
         [HttpGet("survey/get-survey-answers")]
-        public IActionResult GetSurveyAnswers([FromQuery] int surveyId)
+        public IActionResult GetSurveyAnswers([FromQuery] int surveyId, int userId)
         {
             try {
+
+                if (!CheckAccess(userId, surveyId))
+                {
+                    return Unauthorized("You do not have access to this survey.");
+                }
+
                 using (var db = dbManager.connect())
                 {
                     var query = @$"SELECT * FROM answers WHERE survey_id = '{surveyId}';";
@@ -461,6 +469,41 @@ namespace backend.Controllers
                 _logger.LogError("An error occurred when retrieving survey participants.");
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey participants." });
             }
+        }
+
+        [HttpPut("survey/add-viewer")]
+        public IActionResult AddViewer([FromBody] AccessModel accessModel)
+        {
+            try {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"INSERT INTO answer_access (survey_id, account_id) VALUES ({accessModel.SurveyId}, {accessModel.UserId});";
+                    if (dbManager.insert(db, query))
+                    {
+                        return Ok("Viewer added successfully");
+                    }
+                    return BadRequest("Failed to add viewer; database error.");
+                }
+            }
+            catch {
+                _logger.LogError("An error occurred when adding viewer.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to add viewer." });
+            }
+        }
+
+        public bool CheckAccess(int userId, int surveyId)
+        {
+            System.Console.WriteLine($"Checking access for user {userId} to survey {surveyId}");
+            bool viewerOk = false;
+            using (var db = dbManager.connect())
+            {
+                var query = @$"SELECT check_access({surveyId}, {userId}) AS is_valid;";
+                var result = dbManager.select(db, query);
+
+                if (result.Count > 0)
+                    viewerOk = Convert.ToBoolean(result[0]["is_valid"]);
+            }
+            return viewerOk;
         }
 
         public bool CheckToken(int userId, string? token)

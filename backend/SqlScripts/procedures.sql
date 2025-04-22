@@ -177,3 +177,17 @@ AS $$
     SET position = new_position
     WHERE survey_id = survey_id_param AND id = question_id_param;
 $$;
+
+CREATE FUNCTION check_access(
+    survey_id_param INT,
+    user_id_param INT
+)
+RETURNS BOOLEAN
+LANGUAGE SQL
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+        FROM answer_access
+        WHERE survey_id = survey_id_param AND account_id = user_id_param
+    );
+$$;

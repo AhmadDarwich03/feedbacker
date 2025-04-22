@@ -11,9 +11,9 @@ DROP ROLE IF EXISTS dbadm;
 
 DROP TABLE IF EXISTS answers;
 DROP TABLE IF EXISTS questions;
+DROP TABLE IF EXISTS answer_access;
 DROP TABLE IF EXISTS surveys;
 DROP TABLE IF EXISTS accounts;
-
 
 DROP EXTENSION IF EXISTS pgcrypto;
 
@@ -92,7 +92,14 @@ CREATE TABLE answers
     anon_id VARCHAR(255) NOT NULL
 );
 
+CREATE TABLE answer_access
+(
+    survey_id INT REFERENCES surveys(id),
+    account_id INT REFERENCES accounts(id),
+    PRIMARY KEY (survey_id, account_id)
+);
+
 INSERT INTO accounts (firstname, lastname, email, password, role, verified)
-VALUES ('Admin', '', 'admin@trafikverket.se', crypt("admin", gen_salt('bf')), 'admin', TRUE);
+VALUES ('Admin', '', 'admin@trafikverket.se', crypt('admin', gen_salt('bf')), 'admin', TRUE);
 
 \i procedures.sql
