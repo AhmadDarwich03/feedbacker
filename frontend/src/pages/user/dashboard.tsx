@@ -3,7 +3,7 @@ import { useAddSurveyMutation, useGetSurveysQuery, useDeleteSurveyMutation, useG
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
-import { IoTrashOutline, IoClose, IoWarning} from "react-icons/io5";
+import { IoTrashOutline, IoClose, IoWarning, IoEllipsisHorizontal } from "react-icons/io5";
 
 
 const UserDashboard = () => {
@@ -140,13 +140,13 @@ const UserDashboard = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mx-4">
                             {surveys.map((survey, index) => (
                                 <div key={index} className="bg-white rounded-md shadow-lg overflow-hidden">
-                                    <a href={`/survey-creation/${survey.surveyId}`} className="block">
-                                        <div className="h-24 bg-red-600"></div>
-                                        <div className="flex justify-between items-center py-2 px-4">
-                                            <h2 className="text-lg">{survey.title}</h2>
-                                            <p className="text-sm text-gray-500">{new Date(survey.created_at).toLocaleDateString()}</p>
-                                        </div>
-                                    </a>
+                                <div onClick={() => navigate(`/survey-creation/${survey.surveyId}`)} className="cursor-pointer">
+                                    <div className="h-24 bg-red-600"></div>
+                                    <div className="flex justify-between items-center py-2 px-4">
+                                        <h2 className="text-lg">{survey.title}</h2>
+                                        <p className="text-sm text-gray-500">{new Date(survey.created_at).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
                                     <div className="flex justify-end p-2">
                                         <button onClick={() => confirmDeleteSurvey(survey.surveyId)} className="text-gray-700 hover:text-red-600 flex items-center pr-2">
                                             <IoTrashOutline size={20} />
