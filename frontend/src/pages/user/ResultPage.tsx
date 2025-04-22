@@ -1,16 +1,34 @@
 import { IoArrowBack, IoPeopleOutline, IoShareSocialOutline } from "react-icons/io5";
 import { useGetParticipantsQuery, useGetSurveyAnswersQuery } from "../../store/api/userApiSlice";
 import { useGetSurveyQuestionsQuery } from "../../store/api/mainApiSlice";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import Answers from "./components/Answers";
+import Cookies from "js-cookie";
 
 const ResultPage = () => {
+  const navigate = useNavigate();
+  const userId = Cookies.get("userId");
   const { surveyId } = useParams<{ surveyId: string }>();
   const numericSurveyId = parseInt(surveyId || "0", 10);
+
+  const { data: surveyAnswers, error: surveyAnswersError } = useGetSurveyAnswersQuery({
+    SurveyId: numericSurveyId,
+    userId: parseInt(userId || "0", 10),
+  });
+  
+  if (
+    surveyAnswersError &&
+    "status" in surveyAnswersError &&
+    surveyAnswersError.status === 401
+  ) {
+    navigate("/error404");
+  }
+
+
   const { data: participants, isLoading, isError } = useGetParticipantsQuery({ SurveyId: numericSurveyId });
   const { data: surveyQuestions } = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
-  const { data: surveyAnswers } = useGetSurveyAnswersQuery({ SurveyId: numericSurveyId });
-  console.log(surveyAnswers);
+ 
+
 
 const shareButton = () => {
   const shareUrl = `${window.location.origin}/survey/${surveyId}`;
