@@ -514,29 +514,30 @@ namespace backend.Controllers
                     viewerOk = Convert.ToBoolean(result[0]["is_valid"]);
             }
             return viewerOk;
-            [HttpPut("survey/send-survey")]
-            public async Task<IActionResult> SendSurvey([FromBody] SurveySenderModel senderModel)
+        }
+        [HttpPut("survey/send-survey")]
+        public async Task<IActionResult> SendSurvey([FromBody] SurveySenderModel senderModel)
+        {
+            System.Console.WriteLine(senderModel.Emails[0]);
+            for (int i = 0; i < senderModel?.Emails?.Length; i++)
             {
-                System.Console.WriteLine(senderModel.Emails[0]);
-                for (int i = 0; i < senderModel?.Emails?.Length; i++)
-                {
-                    string? anon_id = ShortId.Generate();
-                    string encodedTitle = Uri.EscapeDataString(senderModel.SurveyTitle);
-                    string? surveyUrl = $"http://localhost:5173/survey/{senderModel.SurveyId}/{encodedTitle}/{anon_id}";
-                    string? emailBody = @$"
+                string? anon_id = ShortId.Generate();
+                string encodedTitle = Uri.EscapeDataString(senderModel.SurveyTitle);
+                string? surveyUrl = $"http://localhost:5173/survey/{senderModel.SurveyId}/{encodedTitle}/{anon_id}";
+                string? emailBody = @$"
                 <p>Hej!<br>Du har ett formulär att svara på. Klicka på länken nedan för att komma till formuläret.<br>
                 <a href=""{surveyUrl}"">{senderModel.SurveyTitle}</a>
                 </p>";
 
-                    var emailSent = await emailService.SendEmail(senderModel.Emails[i].ToLower(), $"Formulär att svara på: {senderModel.SurveyTitle}", emailBody);
-                    if (!emailSent)
-                    {
-                        _logger.LogError("Failed to send verification email.");
-                        return StatusCode(500, new { message = "Failed to send verification email." });
-                    }
+                var emailSent = await emailService.SendEmail(senderModel.Emails[i].ToLower(), $"Formulär att svara på: {senderModel.SurveyTitle}", emailBody);
+                if (!emailSent)
+                {
+                    _logger.LogError("Failed to send verification email.");
+                    return StatusCode(500, new { message = "Failed to send verification email." });
                 }
-                return Ok(new { message = "Survey sent successfully!" });
             }
+            return Ok(new { message = "Survey sent successfully!" });
+        }
 
         public bool CheckToken(int userId, string? token)
         {
