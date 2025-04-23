@@ -501,20 +501,6 @@ namespace backend.Controllers
             }
         }
 
-        public bool CheckAccess(int userId, int surveyId)
-        {
-            System.Console.WriteLine($"Checking access for user {userId} to survey {surveyId}");
-            bool viewerOk = false;
-            using (var db = dbManager.connect())
-            {
-                var query = @$"SELECT check_access({surveyId}, {userId}) AS is_valid;";
-                var result = dbManager.select(db, query);
-
-                if (result.Count > 0)
-                    viewerOk = Convert.ToBoolean(result[0]["is_valid"]);
-            }
-            return viewerOk;
-        }
         [HttpPut("survey/send-survey")]
         public async Task<IActionResult> SendSurvey([FromBody] SurveySenderModel senderModel)
         {
@@ -537,6 +523,21 @@ namespace backend.Controllers
                 }
             }
             return Ok(new { message = "Survey sent successfully!" });
+        }
+
+        public bool CheckAccess(int userId, int surveyId)
+        {
+            System.Console.WriteLine($"Checking access for user {userId} to survey {surveyId}");
+            bool viewerOk = false;
+            using (var db = dbManager.connect())
+            {
+                var query = @$"SELECT check_access({surveyId}, {userId}) AS is_valid;";
+                var result = dbManager.select(db, query);
+
+                if (result.Count > 0)
+                    viewerOk = Convert.ToBoolean(result[0]["is_valid"]);
+            }
+            return viewerOk;
         }
 
         public bool CheckToken(int userId, string? token)
