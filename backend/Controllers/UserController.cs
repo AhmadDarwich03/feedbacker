@@ -435,7 +435,7 @@ namespace backend.Controllers
 
                 if (!CheckAccess(userId, surveyId))
                 {
-                    return Unauthorized("You do not have access to this survey.");
+                    return StatusCode(StatusCodes.Status401Unauthorized, new { message = "You do not have access to this survey." });
                 }
 
                 using (var db = dbManager.connect())
