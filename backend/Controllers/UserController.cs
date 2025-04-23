@@ -479,32 +479,43 @@ namespace backend.Controllers
             }
         }
 
-        [HttpPut("survey/add-viewer")]
-        public IActionResult AddViewer([FromBody] AccessModel accessModel)
+        [HttpPut("survey/send-result")]
+        public async Task<IActionResult> SendResult([FromBody] SurveySenderModel accessModel)
         {
-            try
-            {
+            try {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$"INSERT INTO answer_access (survey_id, account_id) VALUES ({accessModel.SurveyId}, {accessModel.UserId});";
-                    if (dbManager.insert(db, query))
+                    for (int i = 0; i < accessModel.Emails.Length; i++)
                     {
-                        return Ok("Viewer added successfully");
+
+                        var accessQuery = @$"SELECT grant_access_by_email({accessModel.SurveyId}, '{accessModel.Emails[i]}');";
+                        dbManager.insert(db, accessQuery);
+
+                        var emailBody = @$"
+                        <p>Hej!<br>Du har fått tillgång till svaren för enkäten '{accessModel.SurveyTitle}'.<br>
+                        Klicka på länken nedan för att komma till enkätens svar.<br>
+                        <a href=""http://localhost:5173/result/{accessModel.SurveyId}/{accessModel.SurveyId}"">Enkätens svar</a>
+                        </p>";
+                        var emailSent = await emailService.SendEmail(accessModel.Emails[i].ToLower(), $"Enkätens svar: {accessModel.SurveyTitle}", emailBody);
+                        if (!emailSent)
+                        {
+                            _logger.LogError("Failed to send email.");
+                            return StatusCode(500, new { message = "Failed to send email." });
+                        }
                     }
-                    return BadRequest("Failed to add viewer; database error.");
                 }
+                return Ok(new { message = "Survey result sent successfully!" });
             }
-            catch
-            {
-                _logger.LogError("An error occurred when adding viewer.");
-                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to add viewer." });
+            catch {
+                _logger.LogError("An error occurred when sending survey result.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to send survey result." });
             }
+
         }
 
         [HttpPut("survey/send-survey")]
         public async Task<IActionResult> SendSurvey([FromBody] SurveySenderModel senderModel)
         {
-            System.Console.WriteLine(senderModel.Emails[0]);
             for (int i = 0; i < senderModel?.Emails?.Length; i++)
             {
                 string? anon_id = ShortId.Generate();
@@ -518,8 +529,8 @@ namespace backend.Controllers
                 var emailSent = await emailService.SendEmail(senderModel.Emails[i].ToLower(), $"Formulär att svara på: {senderModel.SurveyTitle}", emailBody);
                 if (!emailSent)
                 {
-                    _logger.LogError("Failed to send verification email.");
-                    return StatusCode(500, new { message = "Failed to send verification email." });
+                    _logger.LogError("Failed to send email.");
+                    return StatusCode(500, new { message = "Failed to send email." });
                 }
             }
             return Ok(new { message = "Survey sent successfully!" });

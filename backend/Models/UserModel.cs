@@ -22,11 +22,6 @@ namespace backend.Models
         public int? Position { get; set; }
     }
 
-    public class AccessModel
-    {
-        public int SurveyId { get; set; }
-        public int UserId { get; set; }
-    }
     public class SurveySenderModel
     {
         public int SurveyId { get; set; }
