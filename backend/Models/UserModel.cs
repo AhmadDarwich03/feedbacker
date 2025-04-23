@@ -27,4 +27,10 @@ namespace backend.Models
         public int SurveyId { get; set; }
         public int UserId { get; set; }
     }
+    public class SurveySenderModel
+    {
+        public int SurveyId { get; set; }
+        public string[]? Emails { get; set; }
+        public string? SurveyTitle { get; set; }
+    }
 }

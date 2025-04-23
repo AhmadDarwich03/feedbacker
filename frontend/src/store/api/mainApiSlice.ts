@@ -22,7 +22,7 @@ export const mainApi = apiSlice.injectEndpoints({
                 method: "GET",
             }),
         }),
-        AnswerSurvey: builder.mutation<any, { SurveyId: number; Answers: { QuestionId: number; Answer: string; AnswerType: string }[]; Email?: string }>({
+        AnswerSurvey: builder.mutation<any, { anonId: string; SurveyId: number; Answers: { QuestionId: number; Answer: string; AnswerType: string }[]; Email?: string }>({
             query: (submission) => ({
                 url: "/api/main/survey/submit-questions",
                 method: "POST",
@@ -36,6 +36,13 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["Question"],
         }),
+        checkAnswers: builder.query<any, { anonId: string }>({
+            query: ({ anonId }) => ({
+                url: `/api/main/survey/check-answers?anonId=${anonId}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
     }),
 });
 
@@ -45,4 +52,5 @@ export const {
     useGetSurveyQuery,
     useAnswerSurveyMutation,
     useGetSurveyQuestionsQuery,
+    useCheckAnswersQuery,
 } = mainApi;

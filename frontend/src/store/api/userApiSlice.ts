@@ -169,6 +169,15 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["Question"],
         }),
+        sendSurvey: builder.mutation<any, { SurveyId: number; SurveyTitle: string; Emails: string[] }>({
+            query: (surveyData) => ({
+                url: "/api/user/survey/send-survey",
+                method: "PUT",
+                body: surveyData,
+                headers: { "Content-Type": "application/json" }
+            }),
+            invalidatesTags: ["Question"],
+        }),
     }),
  });
 
@@ -193,4 +202,5 @@ export const {
     useUpdateQuestionPositionMutation,
     useGetSurveyAnswersQuery,
     useGetParticipantsQuery,
+    useSendSurveyMutation,
 } = mainApi;

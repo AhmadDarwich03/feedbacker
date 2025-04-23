@@ -23,6 +23,7 @@ import ResetPassWord from "./pages/auth/ResetPassWord.tsx";
 import ThanksPage from "./pages/ThanksPage.tsx";
 import ResultPage from "./pages/user/ResultPage.tsx";
 import Preview from "./pages/user/Preview.tsx";
+import AlreadyAnswered from "./pages/AlreadyAnswered.tsx";
 
 import UserDashboard from "./pages/user/dashboard.tsx";
 import AdminDashboard from "./pages/admin/Dashboard.tsx";
@@ -41,8 +42,9 @@ const router = createBrowserRouter(
       <Route path="verify" element={<VerifyAccount />} />
       <Route path="verified/:token" element={<Verified />} />
       <Route path="error404" element={<ErrorPage />} />
-      <Route path="survey/:surveyId/:surveyName" element={<AnswerSurvey />} />
+      <Route path="survey/:surveyId/:surveyName/:anonId" element={<AnswerSurvey />} />
       <Route path="thankyou" element={<ThanksPage />} />
+      <Route path="already-answered" element={<AlreadyAnswered />} />
       <Route element={<AdminRoutes />}>
         <Route path="/dashboard" element={< AdminDashboard />} />
         <Route path="/admin/survey-creation/:surveyId" element={<SurveyCreation />} />
