@@ -17,6 +17,8 @@ const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: 
       setEmailInput("");
     }
   };
+  console.log("Sending survey with ID:", surveyId);
+  console.log("Survey name:", surveyName);
   const handleSend = async () => {
     try {
       setIsModalOpen(false);

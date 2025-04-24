@@ -324,13 +324,13 @@ namespace backend.Controllers
 
 
         [HttpGet("survey/get-survey-information")]
-        public IActionResult GetSurveyInformation([FromQuery] int surveyId, [FromQuery] int userId)
+        public IActionResult GetSurveyInformation([FromQuery] int surveyId)
         {
             try
             {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$" SELECT id, title, description, created_at FROM surveys WHERE creator = {userId} AND id = {surveyId}";
+                    var query = @$" SELECT id, title, description, created_at FROM surveys WHERE id = {surveyId}";
                     var result = dbManager.select(db, query);
                     if (result.Count == 0)
                     {

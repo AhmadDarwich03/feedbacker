@@ -26,7 +26,7 @@ function SurveyQuestionForm() {
 
   const [addQuestion] = useAddQuestionMutation();
   const { data: existingQuestions, refetch: refetchSurveyQuestions} = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
-  const { data: surveyInfo } = useGetSurveyInformationQuery({ SurveyId: numericSurveyId, userId: parseInt(userId || "0", 10)});
+  const { data: surveyInfo } = useGetSurveyInformationQuery({ SurveyId: numericSurveyId});
 
   const [editSurvey] = useEditSurveyMutation();
   const [updateQuestionPosition] = useUpdateQuestionPositionMutation();
