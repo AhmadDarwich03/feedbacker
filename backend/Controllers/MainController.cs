@@ -10,6 +10,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Linq.Expressions;
 using shortid;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+using Npgsql;
+using NpgsqlTypes;
+
+
 
 namespace backend.Controllers
 {
@@ -352,6 +358,86 @@ namespace backend.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve questions." });
             }
         }
+        
+        [HttpGet("survey/save-answers")]
+        public IActionResult ExportSurveyToExcel(
+            [FromQuery] int surveyId,
+            [FromHeader(Name = "anonId")] string anonId)
+        {
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+            using var db = dbManager.connect();
+
+            var query = @"
+                SELECT 
+                    a.anon_id, 
+                    q.question, 
+                    a.answer_type,
+                    a.traffic_light_answer, 
+                    a.yes_no_answer,
+                    a.scale_answer, 
+                    a.text_answer
+                FROM answers a
+                JOIN questions q 
+                    ON q.id = a.question_id
+                WHERE a.survey_id = @SurveyId
+                AND a.anon_id   = @AnonId
+                ORDER BY q.position;
+            ";
+
+            var parameters = new[]
+            {
+                new NpgsqlParameter("@SurveyId", NpgsqlTypes.NpgsqlDbType.Integer) { Value = surveyId },
+                new NpgsqlParameter("@AnonId",   NpgsqlTypes.NpgsqlDbType.Varchar) { Value = anonId   }
+            };
+
+            var result = dbManager.select(db, query, parameters);
+
+            using var stream  = new MemoryStream();
+            using var package = new ExcelPackage();
+            var worksheet     = package.Workbook.Worksheets.Add("Survey Answers");
+
+            // header row
+            worksheet.Cells[1, 1].Value = "Respondent (anon_id)";
+            worksheet.Cells[1, 2].Value = "Question";
+            worksheet.Cells[1, 3].Value = "Answer Type";
+            worksheet.Cells[1, 4].Value = "Answer";
+
+            int row = 2;
+            foreach (var r in result)
+            {
+                // pick the right column based on answer_type
+                string type = r["answer_type"]?.ToString() ?? "Unknown";
+                string answer = type switch
+                {
+                    "freetext"    => r["text_answer"]?.ToString() ?? "",
+                    "truefalse"   => ((bool?)r["yes_no_answer"]) == true ? "Yes" : "No",
+                    "scale"       => r["scale_answer"]?.ToString()   ?? "",
+                    "trafficlight"=> r["traffic_light_answer"]?.ToString() ?? "",
+                    _             => "N/A"
+                };
+
+                worksheet.Cells[row, 1].Value = r["anon_id"]?.ToString();
+                worksheet.Cells[row, 2].Value = r["question"]?.ToString();
+                worksheet.Cells[row, 3].Value = type;
+                worksheet.Cells[row, 4].Value = answer;
+                row++;
+            }
+
+            // style
+            worksheet.Cells[1, 1, row - 1, 4].AutoFitColumns();
+            worksheet.Row(1).Style.Font.Bold = true;
+
+            // return as .xlsx
+            package.SaveAs(stream);
+            var fileBytes = stream.ToArray();
+            return File(
+                fileBytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"survey_{surveyId}_answers_{anonId}.xlsx"
+            );
+        }
+
 
         [HttpPost("survey/submit-questions")]
         public async Task<IActionResult> SubmitAnswers([FromBody] SurveySubmission submission)

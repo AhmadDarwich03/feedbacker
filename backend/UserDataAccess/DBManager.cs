@@ -63,6 +63,39 @@ namespace backend.UserDataAccess
             return results;
         }
 
+        public List<Dictionary<string, object>> select(
+            NpgsqlConnection db,
+            string? query,
+            IEnumerable<NpgsqlParameter> parameters)
+        {
+            var results = new List<Dictionary<string, object>>();
+
+            try
+            {
+                using (var cmd = new NpgsqlCommand(query, db))
+                {
+                    // Add all provided parameters safely
+                    cmd.Parameters.AddRange(parameters.ToArray());
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            var row = new Dictionary<string, object>();
+                            for (int i = 0; i < reader.FieldCount; i++)
+                                row[reader.GetName(i)] = reader.GetValue(i);
+                            results.Add(row);
+                        }
+                    }
+                }
+            }
+            catch (NpgsqlException ex)
+            {
+                Console.WriteLine("Bad input error: \n" + ex.Message);
+            }
+
+            return results;
+        }
 
         public bool insert(NpgsqlConnection db, string? query) 
         {
