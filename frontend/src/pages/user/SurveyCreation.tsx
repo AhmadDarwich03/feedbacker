@@ -13,9 +13,6 @@ import QuestionCard from "./components/QuestionCard";
 import SurveyHeader from "./components/SurveyCreationHeader";
 import QuestionContainer from "./components/surveyQuestionContainer";
 import { useParams } from "react-router-dom";
-import Cookies from "js-cookie";
-
-const userId = Cookies.get("userId");
 
 function SurveyQuestionForm() {
   const { surveyId } = useParams<{ surveyId: string }>();
