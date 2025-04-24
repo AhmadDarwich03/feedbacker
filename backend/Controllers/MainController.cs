@@ -307,29 +307,6 @@ namespace backend.Controllers
             }
         }
 
-        /* Answer surveys */
-        [HttpGet("survey/get-survey")]
-        public IActionResult GetSurveyInformation([FromQuery] int surveyId)
-        {
-            try
-            {
-                using (var db = dbManager.connect())
-                {
-                    var query = @$"SELECT id, title, description, created_at FROM surveys WHERE id = {surveyId};";
-                    var result = dbManager.select(db, query);
-                    if (result.Count == 0)
-                    {
-                        return NotFound(new { message = "Survey not found." });
-                    }
-                    return Ok(result[0]);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "An error occurred when retrieving survey information.");
-                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey information." });
-            }
-        }
         [HttpGet("survey/get-survey-questions")]
         public IActionResult GetSurveyQuestions([FromQuery] int surveyId)
         {

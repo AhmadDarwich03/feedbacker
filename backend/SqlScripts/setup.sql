@@ -93,6 +93,6 @@ CREATE TABLE answers
 );
 
 INSERT INTO accounts (firstname, lastname, email, password, role, verified)
-VALUES ('Admin', '', 'admin@trafikverket.se', crypt("admin", gen_salt('bf')), 'admin', TRUE);
+VALUES ('Admin', '', 'admin@trafikverket.se', crypt('admin', gen_salt('bf')), 'admin', TRUE);
 
 \i procedures.sql

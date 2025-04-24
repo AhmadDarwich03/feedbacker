@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { useGetSurveyQuery, useCheckAnswersQuery } from "../store/api/mainApiSlice";
+import {useCheckAnswersQuery } from "../store/api/mainApiSlice";
+import { useGetSurveyInformationQuery } from "../store/api/userApiSlice";
 import { useGetSurveyQuestionsQuery } from "../store/api/userApiSlice";
 import { useAnswerSurveyMutation } from "../store/api/mainApiSlice";
 import QuestionCard from "../components/QuestionCard";
@@ -27,7 +28,7 @@ const AnswerSurvey = () => {
   }, [isCheckingAnon, anonExists, navigate]);
 
   const { data: questions } = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
-  const { data: surveyInfo, isLoading: isSurveyLoading, error: surveyError } = useGetSurveyQuery({ SurveyId: numericSurveyId });
+  const { data: surveyInfo, isLoading: isSurveyLoading, error: surveyError } = useGetSurveyInformationQuery({ SurveyId: numericSurveyId });
 
   const [answers, setAnswers] = useState<{ [key: number]: string }>({});
   const [submitAnswers, { isLoading }] = useAnswerSurveyMutation();
