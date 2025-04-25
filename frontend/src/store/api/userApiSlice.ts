@@ -178,8 +178,16 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ["Question"],
         }),
+        sendSurveyResult: builder.mutation<any, { SurveyId: number; SurveyTitle: string; Emails: string[] }>({
+            query: (data) => ({
+                url: "/api/user/survey/send-result", // Backend endpoint
+                method: "PUT", // HTTP method
+                body: data, // data sent to the backend
+                headers: { "Content-type": "application/json" }, // Specify that the data is in JSON format
+            }),
+        }),
     }),
- });
+});
 
 export const {
     useGetUsersQuery,
@@ -203,4 +211,5 @@ export const {
     useGetSurveyAnswersQuery,
     useGetParticipantsQuery,
     useSendSurveyMutation,
+    useSendSurveyResultMutation,
 } = mainApi;
