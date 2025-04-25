@@ -2,7 +2,6 @@ import { useState,useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRegisterUserMutation } from "../../store/api/userApiSlice";
 import { toast } from "react-toastify";
-import ReCAPTCHA from "react-google-recaptcha";
 import "react-toastify/dist/ReactToastify.css";
 import Spinner from "../../components/Spinner";
 
@@ -13,7 +12,6 @@ const Registration = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
-  const recaptcha = useRef<ReCAPTCHA>(null);
 
   const [registerUser, { isLoading}] = useRegisterUserMutation();
 
@@ -25,32 +23,23 @@ const Registration = () => {
 
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!validEmail.test(email)) {
-      recaptcha.current?.reset();
       toast.error("Ange en giltig e-postadress!");
       return;
     }
 
     if (password.length < 6) {
-      recaptcha.current?.reset();
       toast.warning("Lösenordet måste vara minst 6 tecken långt!");
-      return;
-    }
-    // // /* Check the recaptcha before submitting */
-    const recaptchaToken = recaptcha.current?.getValue();
-    if(!recaptchaToken){
-      toast.error('Vänligen skicka in Captcha');
       return;
     }
 
     const lowerCaseEmail = email.toLowerCase();
 
     try {
-      const userData = {firstName, lastName, email: lowerCaseEmail, password, recaptchaToken, role: "operator" };
+      const userData = {firstName, lastName, email: lowerCaseEmail, password, role: "operator" };
       await registerUser(userData).unwrap();
       navigate("/verify");
     } catch (error: any) {
       const errorMessage = error.data?.message || "Något gick fel!";
-      recaptcha.current?.reset();
       toast.error(errorMessage);
     }
   };
@@ -97,7 +86,6 @@ const Registration = () => {
             onChange={(e) => setPassword(e.target.value)}
             className="w-full px-4 py-2 mt-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-zinc-900 focus:outline-none"
           />
-          <ReCAPTCHA sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY} ref={recaptcha} className="my-3"/>
           <button className="p-2 mt-4 text-white bg-red-600 rounded-lg hover:bg-red-700 transition duration-300 inline" onClick={handleRegistration} disabled={isLoading}>
           Registrera
           {isLoading ? <Spinner className="ms-2" /> :""  }

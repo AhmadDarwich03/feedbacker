@@ -6,7 +6,6 @@ import { useLoginMutation } from "../../store/api/userApiSlice";
 import { toast } from "react-toastify";
 import Cookies from "js-cookie"; // import till cookies
 import "react-toastify/dist/ReactToastify.css";
-import ReCAPTCHA from "react-google-recaptcha";
 
 const LoginPage = () => {
     const [email, setEmail] = useState("");
@@ -14,24 +13,17 @@ const LoginPage = () => {
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const [loginUser, { isLoading }] = useLoginMutation();
-    const recaptcha = useRef<ReCAPTCHA>(null);
 
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!email.trim() || !password.trim()) {
             toast.error("Alla fält måste fyllas i!");
-            recaptcha.current?.reset();
             return;
         }
         // /* Check the recaptcha before submitting */
-        const recaptchaToken = recaptcha.current?.getValue();
-        if(!recaptchaToken){
-            toast.error('Vänligen skicka in Captcha');
-            return;
-        }
         try {
-            const userData = { email, password, recaptchaToken };
+            const userData = { email, password };
             const response = await loginUser(userData).unwrap();
             dispatch(setCredentials({ user: response, remember: true }));
             //Cookie istället för sessionStorage
@@ -55,7 +47,6 @@ const LoginPage = () => {
         catch (error: any) {
             console.log(error)
             const errorMessage = error.data?.message || "Något gick fel!";
-            recaptcha.current?.reset();
             toast.error(errorMessage);
         }
     }
@@ -89,7 +80,6 @@ const LoginPage = () => {
                             Glömt lösenord?
                         </Link>
                     </div>
-                    <ReCAPTCHA sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY} ref={recaptcha} className="my-3"/>
                     <button
                         type="submit"
                         className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition"

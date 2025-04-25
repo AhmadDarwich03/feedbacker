@@ -13,14 +13,12 @@ namespace backend.Models
         public string? Email { get; set; }
         public string? Password { get; set; }
         public string? Role { get; set; } = "operator";
-        public string? RecaptchaToken { get; set; }
     }
 
     public class LoginModel
     {
         public required string Email { get; set; }
         public required string Password { get; set; }
-        public required string RecaptchaToken { get; set; }
     }
 
     public class VerificationRequest

@@ -22,8 +22,6 @@ builder.Services.AddCors(options =>
 builder.Services.AddLogging();
 builder.Services.AddSingleton<DBManager>();
 builder.Services.AddSingleton<EmailService>();
-builder.Services.AddHttpClient<RecaptchaService>();
-builder.Services.AddSingleton<RecaptchaService>();
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 
 var app = builder.Build();
