@@ -18,17 +18,14 @@ namespace backend.Controllers
     {
         private readonly DBManager dbManager;
         private readonly ILogger<MainController> _logger;
-        private readonly RecaptchaService _recaptchaService;
         private readonly EmailService _emailService;
 
         public MainController(
             ILogger<MainController> logger,
-            RecaptchaService recaptchaService,
             DBManager dbManager,
             EmailService emailService)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _recaptchaService = recaptchaService ?? throw new ArgumentNullException(nameof(recaptchaService));
             this.dbManager = dbManager ?? throw new ArgumentNullException(nameof(dbManager));
             _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
         }
@@ -39,12 +36,6 @@ namespace backend.Controllers
         {
             try
             {
-                var isHuman = await _recaptchaService.VerifyRecaptchaAsync(registration.RecaptchaToken);
-                if (!isHuman)
-                {
-                    return BadRequest(new { message = "reCAPTCHA verification failed." });
-                }
-
                 if (string.IsNullOrEmpty(registration.Email) || string.IsNullOrEmpty(registration.Password))
                 {
                     return BadRequest(new { message = "Email and password are required." });
@@ -243,17 +234,11 @@ namespace backend.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginModel loginCredentials)
+        public IActionResult Login([FromBody] LoginModel loginCredentials)
         {
             try
             {
-                var isHuman = await _recaptchaService.VerifyRecaptchaAsync(loginCredentials.RecaptchaToken);
-                if (!isHuman)
-                {
-                    return BadRequest(new { message = "reCAPTCHA verification failed." });
-                }
-
-                int? userID = null;
+                int? userId = null;
                 string? role = null;
 
                 using (var db = dbManager.connect())
@@ -267,7 +252,7 @@ namespace backend.Controllers
                     var userData = user[0];
                     _logger.LogInformation($"User with email {loginCredentials.Email} logged in.");
 
-                    userID = (int)userData["id"] as int?;
+                    userId = (int)userData["id"] as int?;
                     role = userData["role"]?.ToString();
                 }
 
@@ -275,14 +260,14 @@ namespace backend.Controllers
                 {
                     string token = createToken();
 
-                    string saveTokenQuery = @$"CALL add_token('{token}', {userID})";
+                    string saveTokenQuery = @$"CALL add_token('{token}', {userId})";
                     var result = dbManager.select(db, saveTokenQuery);
                 }
 
                 string? hashedToken = null;
                 using (var db = dbManager.connect())
                 {
-                    var getTokenQuery = @$"SELECT * FROM get_hashed_token({userID})";
+                    var getTokenQuery = @$"SELECT * FROM get_hashed_token({userId})";
                     var result = dbManager.select(db, getTokenQuery);
 
                     if (result != null && result.Count > 0)
@@ -296,7 +281,7 @@ namespace backend.Controllers
                 {
                     Message = "Login successful",
                     Token = hashedToken,
-                    UserId = userID,
+                    UserId = userId,
                     Role = role
                 });
             }
