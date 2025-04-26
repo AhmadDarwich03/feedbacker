@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 
 const UserRoutes = () => {
   const { userInfo } = useSelector((state: any) => state.auth);
-  return userInfo ? <Outlet /> : <Navigate to="/error404" />;
+  return userInfo ? <Outlet /> : <Navigate to="/login" />;
 }
 
 export default UserRoutes;

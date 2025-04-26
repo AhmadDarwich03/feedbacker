@@ -310,29 +310,6 @@ namespace backend.Controllers
             }
         }
 
-        /* Answer surveys */
-        [HttpGet("survey/get-survey")]
-        public IActionResult GetSurveyInformation([FromQuery] int surveyId)
-        {
-            try
-            {
-                using (var db = dbManager.connect())
-                {
-                    var query = @$"SELECT id, title, description, created_at FROM surveys WHERE id = {surveyId};";
-                    var result = dbManager.select(db, query);
-                    if (result.Count == 0)
-                    {
-                        return NotFound(new { message = "Survey not found." });
-                    }
-                    return Ok(result[0]);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "An error occurred when retrieving survey information.");
-                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey information." });
-            }
-        }
         [HttpGet("survey/get-survey-questions")]
         public IActionResult GetSurveyQuestions([FromQuery] int surveyId)
         {
@@ -423,8 +400,6 @@ namespace backend.Controllers
         [HttpPost("survey/submit-questions")]
         public async Task<IActionResult> SubmitAnswers([FromBody] SurveySubmission submission)
         {
-            string user = ShortId.Generate();
-
             using (var db = dbManager.connect())
             {
                 // Insert user answers into the database
@@ -432,10 +407,10 @@ namespace backend.Controllers
                 {
                     string? query = answer.AnswerType switch
                     {
-                        "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}', '{user}');",
-                        "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}', '{user}');",
-                        "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}', '{user}');",
-                        "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}', '{user}');",
+                        "truefalse" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, '{answer.Answer}', NULL, NULL, NULL, '{answer.AnswerType}', '{submission.anonId}');",
+                        "scale" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, '{answer.Answer}', NULL, NULL, '{answer.AnswerType}', '{submission.anonId}');",
+                        "freetext" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, '{answer.Answer}', NULL, '{answer.AnswerType}', '{submission.anonId}');",
+                        "trafficlight" => @$"CALL answer_question({answer.QuestionId}, {submission.SurveyId}, NULL, NULL, NULL, '{answer.Answer}', '{answer.AnswerType}', '{submission.anonId}');",
                         _ => null
                     };
 
@@ -492,6 +467,24 @@ namespace backend.Controllers
                     return Ok(new { message = "Survey submitted and email sent!" });
                 }
                 return Ok(new { message = "Survey submitted!" });
+            }
+        }
+
+        [HttpGet("survey/check-answers")]
+        public IActionResult CheckSurveys([FromQuery] string? anonId)
+        {
+            using (var db = dbManager.connect())
+            {
+                var query = @$"SELECT EXISTS(SELECT * from answers where anon_id = '{anonId}');";
+                var result = dbManager.select(db, query);
+
+                bool exists = false;
+                if (result.Count > 0)
+                {
+                    exists = Convert.ToBoolean(result[0]["exists"]);
+                }
+
+                return Ok(exists);
             }
         }
 

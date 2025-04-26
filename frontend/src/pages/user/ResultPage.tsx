@@ -8,9 +8,22 @@ const ResultPage = () => {
   const { surveyId } = useParams<{ surveyId: string }>();
   const numericSurveyId = parseInt(surveyId || "0", 10);
   const { data: participants, isLoading, isError } = useGetParticipantsQuery({ SurveyId: numericSurveyId });
-  const { data: surveyQuestions } = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
-  const { data: surveyAnswers } = useGetSurveyAnswersQuery({ SurveyId: numericSurveyId });
-  console.log(surveyAnswers);
+
+  const shouldFetchAnswers = (participants ?? 0) >= 5;
+  const { data: surveyQuestions } = useGetSurveyQuestionsQuery(
+    { SurveyId: numericSurveyId },
+    { skip: !shouldFetchAnswers }
+  );
+  const { data: surveyAnswers } = useGetSurveyAnswersQuery(
+    { SurveyId: numericSurveyId },
+    { skip: !shouldFetchAnswers }
+  );
+
+  console.log("Participants: " + participants);
+  //const { data: surveyQuestions } = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
+  //const { data: surveyAnswers } = useGetSurveyAnswersQuery({ SurveyId: numericSurveyId });
+  //console.log("Participants: ", participants);
+  //console.log(surveyAnswers);
 
   return (
     <>
@@ -20,6 +33,7 @@ const ResultPage = () => {
           <span>Tillbaka</span>
         </button>
       </div>
+
       <div className="flex m-h-screen mr-2 ml-2 gap-4 rounded-lg justify-center items-center overflow-auto">
         <div className="w-4/5 p-4 border rounded-lg shadow-md h-full bg-slate-100 overflow-auto">
           <div className="p-4 py-8">
@@ -32,20 +46,26 @@ const ResultPage = () => {
                   <p>Fel</p>
                 ) : (
                   <>
-                    <p>{participants?.count || 0} st</p>
+                    <p>{participants} st</p>
                     <IoPeopleOutline size={42} />
                   </>
                 )}
               </div>
             </div>
-            {surveyQuestions?.map((question: any, index: number) => (
-              <Answers
-                key={index}
-                question={question}
-                answers={surveyAnswers?.filter((a: any) => a.question_id === question.id) || []}
-                index={index}
-              />
-            ))}
+            {!shouldFetchAnswers ? (
+              <div className="mt-6 text-center text-red-600 font-semibold">
+                För få svar, kom tillbaka senare.
+              </div>
+            ) : (
+              surveyQuestions?.map((question: any, index: number) => (
+                <Answers
+                  key={index}
+                  question={question}
+                  answers={surveyAnswers?.filter((a: any) => a.question_id === question.id) || []}
+                  index={index}
+                />
+              ))
+            )}
           </div>
         </div>
       </div>

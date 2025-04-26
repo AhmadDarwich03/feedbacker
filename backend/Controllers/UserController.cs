@@ -4,9 +4,11 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using backend.Models;
+using backend.Services;
 using backend.UserDataAccess;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using shortid;
 
 namespace backend.Controllers
 {
@@ -14,12 +16,14 @@ namespace backend.Controllers
     public class UserController : Controller
     {
         DBManager dbManager = new DBManager();
+        private readonly EmailService emailService;
 
         private readonly ILogger<UserController> _logger;
 
-        public UserController(ILogger<UserController> logger)
+        public UserController(ILogger<UserController> logger, EmailService emailService)
         {
             _logger = logger;
+            this.emailService = emailService;
         }
 
         //Get user
@@ -320,13 +324,13 @@ namespace backend.Controllers
 
 
         [HttpGet("survey/get-survey-information")]
-        public IActionResult GetSurveyInformation([FromQuery] int surveyId, [FromQuery] int userId)
+        public IActionResult GetSurveyInformation([FromQuery] int surveyId)
         {
             try
             {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$" SELECT id, title, description, created_at FROM surveys WHERE creator = {userId} AND id = {surveyId}";
+                    var query = @$" SELECT id, title, description, created_at FROM surveys WHERE id = {surveyId}";
                     var result = dbManager.select(db, query);
                     if (result.Count == 0)
                     {
@@ -370,12 +374,11 @@ namespace backend.Controllers
         {
             try
             {
-
                 if (!Request.Headers.TryGetValue("Authorization", out var token))
                 {
                     return Unauthorized("Token is missing.");
                 }
-                Console.WriteLine(token);
+
                 if (!CheckToken(userId, token))
                 {
                     return Unauthorized("Invalid token.");
@@ -424,7 +427,8 @@ namespace backend.Controllers
         [HttpGet("survey/get-survey-answers")]
         public IActionResult GetSurveyAnswers([FromQuery] int surveyId)
         {
-            try {
+            try
+            {
                 using (var db = dbManager.connect())
                 {
                     var query = @$"SELECT * FROM answers WHERE survey_id = '{surveyId}';";
@@ -436,7 +440,8 @@ namespace backend.Controllers
                     return Ok(result);
                 }
             }
-            catch {
+            catch
+            {
                 _logger.LogError("An error occurred when retrieving survey answers.");
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey answers." });
             }
@@ -445,22 +450,46 @@ namespace backend.Controllers
         [HttpGet("survey/get-participants")]
         public IActionResult GetParticipants([FromQuery] int surveyId)
         {
-            try {
+            try
+            {
                 using (var db = dbManager.connect())
                 {
                     var query = @$"SELECT COUNT(DISTINCT anon_id) FROM answers where survey_id = {surveyId};";
                     var result = dbManager.select(db, query);
-                    if (result.Count == 0)
-                    {
-                        return Ok(new List<object>());
-                    }
-                    return Ok(result[0]);
+                    int participants = Convert.ToInt32(result[0]["count"]);
+
+                    return Ok(result[0]["count"]);
                 }
             }
-            catch {
+            catch
+            {
                 _logger.LogError("An error occurred when retrieving survey participants.");
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey participants." });
             }
+        }
+
+        [HttpPut("survey/send-survey")]
+        public async Task<IActionResult> SendSurvey([FromBody] SurveySenderModel senderModel)
+        {
+            System.Console.WriteLine(senderModel.Emails[0]);
+            for (int i = 0; i < senderModel?.Emails?.Length; i++)
+            {
+                string? anon_id = ShortId.Generate();
+                string encodedTitle = Uri.EscapeDataString(senderModel.SurveyTitle);
+                string? surveyUrl = $"http://localhost:5173/survey/{senderModel.SurveyId}/{encodedTitle}/{anon_id}";
+                string? emailBody = @$"
+                <p>Hej!<br>Du har ett formulär att svara på. Klicka på länken nedan för att komma till formuläret.<br>
+                <a href=""{surveyUrl}"">{senderModel.SurveyTitle}</a>
+                </p>";
+
+                var emailSent = await emailService.SendEmail(senderModel.Emails[i].ToLower(), $"Formulär att svara på: {senderModel.SurveyTitle}", emailBody);
+                if (!emailSent)
+                {
+                    _logger.LogError("Failed to send verification email.");
+                    return StatusCode(500, new { message = "Failed to send verification email." });
+                }
+            }
+            return Ok(new { message = "Survey sent successfully!" });
         }
 
         public bool CheckToken(int userId, string? token)

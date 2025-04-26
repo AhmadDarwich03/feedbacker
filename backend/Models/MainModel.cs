@@ -35,7 +35,7 @@ namespace backend.Models
         public int Port { get; set; }
         public string? Username { get; set; }
         public string? Password { get; set; }
-        public bool EnableSsl { get; set; } 
+        public bool EnableSsl { get; set; }
     }
 
     public class EmailRequest
@@ -47,6 +47,7 @@ namespace backend.Models
         public int SurveyId { get; set; }
         public string? Email { get; set; }
         public List<AnswerInput>? Answers { get; set; }
+        public string? anonId { get; set; }
     }
 
     public class AnswerInput
