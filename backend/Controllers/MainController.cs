@@ -380,9 +380,9 @@ namespace backend.Controllers
             {
                 var worksheet = package.Workbook.Worksheets.Add("Survey Answers");
 
-                worksheet.Cells[1, 1].Value = "Question";
-                worksheet.Cells[1, 2].Value = "Answer Type";
-                worksheet.Cells[1, 3].Value = "Answer";
+                worksheet.Cells[1, 1].Value = "Fråga";
+                worksheet.Cells[1, 2].Value = "Svarstyp";
+                worksheet.Cells[1, 3].Value = "Svar";
 
                 int row = 2;
                 foreach (var r in result)
@@ -402,7 +402,7 @@ namespace backend.Controllers
                     worksheet.Cells[row, 1].Value = question;
                     worksheet.Cells[row, 2].Value = type;
                     worksheet.Cells[row, 3].Value = answer;
-                    row++;
+                    row+=2;
                 }
 
                 worksheet.Cells[1, 1, row - 1, 3].AutoFitColumns();
