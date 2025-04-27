@@ -492,6 +492,41 @@ namespace backend.Controllers
             return Ok(new { message = "Survey sent successfully!" });
         }
 
+        [HttpPut("survey/create-from-template")]
+        public IActionResult CreateSurveyFromTemplate([FromBody] SurveyTemplateModel surveyTemplateModel)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"CALL create_survey('{surveyTemplateModel.SurveyCreator}', '{surveyTemplateModel.SurveyName}', '{surveyTemplateModel.SurveyDescription}');";
+                    dbManager.insert(db, query);
+
+                    var surveyIdQuery = @$"SELECT id FROM surveys WHERE title = '{surveyTemplateModel.SurveyName}';";
+                    var surveyData = dbManager.select(db, surveyIdQuery);
+
+                    foreach (var question in surveyTemplateModel.Questions)
+                    {
+                        var questionQuery = @$"CALL add_question('{surveyData[0]["id"]}', '{question.QuestionText}', '{question.AnswerType}');";
+                        dbManager.insert(db, questionQuery);
+                    }
+
+                    _logger.LogInformation($"Survey {surveyTemplateModel.SurveyName} created successfully from template.");
+
+                    return Ok(new
+                    {
+                        message = "Survey created successfully from template.",
+                        surveyId = surveyData[0]["id"]
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred when creating survey from template.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to create survey from template." });
+            }
+        }
+
         public bool CheckToken(int userId, string? token)
         {
             /* Compares if the hashed token is equal to the unhashed token in database */

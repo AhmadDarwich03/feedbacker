@@ -28,4 +28,12 @@ namespace backend.Models
         public string[]? Emails { get; set; }
         public string? SurveyTitle { get; set; }
     }
+
+    public class SurveyTemplateModel
+    {
+        public int SurveyCreator { get; set; }
+        public string? SurveyName { get; set; }
+        public string? SurveyDescription { get; set; }
+        public List<QuestionModel>? Questions { get; set; }
+    }
 }
