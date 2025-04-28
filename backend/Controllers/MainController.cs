@@ -10,6 +10,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Linq.Expressions;
 using shortid;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+
 
 namespace backend.Controllers
 {
@@ -328,6 +331,70 @@ namespace backend.Controllers
                 _logger.LogError(ex, "An error occurred when retrieving questions.");
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve questions." });
             }
+        }
+
+        [HttpGet("survey/save-answers")]
+        public IActionResult ExportSurveyToExcel([FromQuery] int surveyId)
+        {
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+            using var db = dbManager.connect();
+
+            var query = @$"
+                SELECT q.question, a.answer_type,
+                    a.traffic_light_answer, a.yes_no_answer,
+                    a.scale_answer, a.text_answer
+                FROM answers a
+                JOIN questions q ON q.id = a.question_id
+                WHERE a.survey_id = {surveyId}
+                ORDER BY q.position;
+            ";
+
+            var result = dbManager.select(db, query);
+
+            using var stream = new MemoryStream();
+            using (var package = new ExcelPackage(stream))
+            {
+                var worksheet = package.Workbook.Worksheets.Add("Survey Answers");
+
+                worksheet.Cells[1, 1].Value = "Fråga";
+                worksheet.Cells[1, 2].Value = "Svarstyp";
+                worksheet.Cells[1, 3].Value = "Svar";
+
+                int row = 2;
+                foreach (var r in result)
+                {
+                    string question = r["question"]?.ToString()     ?? "Unknown question";
+                    string type     = r["answer_type"]?.ToString()  ?? "Unknown type";
+
+                    string answer = type switch
+                    {
+                        "freetext"    => r["text_answer"]?.ToString()       ?? "",
+                        "truefalse"   => ((bool?)r["yes_no_answer"]) == true ? "Yes" : "No",
+                        "scale"       => r["scale_answer"]?.ToString()      ?? "",
+                        "trafficlight"=> r["traffic_light_answer"]?.ToString() ?? "",
+                        _             => "N/A"
+                    };
+
+                    worksheet.Cells[row, 1].Value = question;
+                    worksheet.Cells[row, 2].Value = type;
+                    worksheet.Cells[row, 3].Value = answer;
+                    row+=2;
+                }
+
+                worksheet.Cells[1, 1, row - 1, 3].AutoFitColumns();
+                worksheet.Row(1).Style.Font.Bold = true;
+
+                package.Save();
+            }
+
+            stream.Position = 0;
+
+            return File(
+                stream.ToArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"survey_{surveyId}_answers.xlsx"
+            );
         }
 
         [HttpPost("survey/submit-questions")]
