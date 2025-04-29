@@ -5,11 +5,13 @@ import { useGetSurveyQuestionsQuery, useSaveAnswersAsExcelMutation} from "../../
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
+import Cookies from "js-cookie";
 import Answers from "./components/Answers";
 import { useState } from "react";
 
 const ResultPage = () => {
+  const userId = Cookies.get("userId");
+  const userIdNumber = parseInt(userId || "0", 10);
   const { surveyId } = useParams<{ surveyId: string }>();
   const numericSurveyId = parseInt(surveyId || "0", 10);
   const { data: participants, isLoading, isError } = useGetParticipantsQuery({ SurveyId: numericSurveyId });
@@ -21,7 +23,7 @@ const ResultPage = () => {
     { skip: !shouldFetchAnswers }
   );
   const { data: surveyAnswers } = useGetSurveyAnswersQuery(
-    { SurveyId: numericSurveyId },
+    { SurveyId: numericSurveyId, userId: userIdNumber },  
     { skip: !shouldFetchAnswers }
   );
  
