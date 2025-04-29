@@ -557,8 +557,8 @@ namespace backend.Controllers
                 }
 
                 // Return the file as content
-                var fileBytes = System.IO.File.ReadAllBytes(filePath);
-                return File(fileBytes, "application/json", $"{template}.json");
+                var content = System.IO.File.ReadAllBytes(filePath);
+                return File(content, "application/json", $"{template}.json");
             }
             catch (Exception ex)
             {
