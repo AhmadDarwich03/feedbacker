@@ -495,6 +495,15 @@ namespace backend.Controllers
         [HttpPut("survey/create-from-template")]
         public IActionResult CreateSurveyFromTemplate([FromBody] SurveyTemplateModel surveyTemplateModel)
         {
+            if (surveyTemplateModel.Questions == null || 
+                surveyTemplateModel.Questions.Count == 0 || 
+                    surveyTemplateModel.SurveyCreator < 0 || 
+                        surveyTemplateModel.SurveyName == null || 
+                            surveyTemplateModel.SurveyDescription == null)
+            {
+                _logger.LogError("Survey template is missing required fields.");
+                return BadRequest( new { message = "Survey template is missing required fields." });
+            }
             try
             {
                 using (var db = dbManager.connect())
