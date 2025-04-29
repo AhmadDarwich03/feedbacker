@@ -494,7 +494,7 @@ namespace backend.Controllers
                         var emailBody = @$"
                         <p>Hej!<br>Du har fått tillgång till svaren för enkäten '{accessModel.SurveyTitle}'.<br>
                         Klicka på länken nedan för att komma till enkätens svar.<br>
-                        <a href=""http://localhost:5173/result/{accessModel.SurveyId}/{accessModel.SurveyId}"">Enkätens svar</a>
+                        <a href=""http://localhost:5173/result/{accessModel.SurveyId}/{accessModel.SurveyTitle}"">Enkätens svar</a>
                         </p>";
                         var emailSent = await emailService.SendEmail(accessModel.Emails[i].ToLower(), $"Enkätens svar: {accessModel.SurveyTitle}", emailBody);
                         if (!emailSent)
