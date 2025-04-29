@@ -493,13 +493,13 @@ namespace backend.Controllers
         }
 
         [HttpPut("survey/create-from-template")]
-        public IActionResult CreateSurveyFromTemplate([FromBody] SurveyTemplateModel surveyTemplateModel)
+        public IActionResult CreateSurveyFromTemplate([FromBody] SurveyTemplateModel surveyTemplate)
         {
-            if (surveyTemplateModel.Questions == null || 
-                surveyTemplateModel.Questions.Count == 0 || 
-                    surveyTemplateModel.SurveyCreator < 0 || 
-                        surveyTemplateModel.SurveyName == null || 
-                            surveyTemplateModel.SurveyDescription == null)
+            if (surveyTemplate.Questions == null || 
+                surveyTemplate.Questions.Count == 0 || 
+                    surveyTemplate.SurveyCreator < 0 || 
+                        surveyTemplate.SurveyName == null || 
+                            surveyTemplate.SurveyDescription == null)
             {
                 _logger.LogError("Survey template is missing required fields.");
                 return BadRequest( new { message = "Survey template is missing required fields." });
@@ -508,19 +508,22 @@ namespace backend.Controllers
             {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$"CALL create_survey('{surveyTemplateModel.SurveyCreator}', '{surveyTemplateModel.SurveyName}', '{surveyTemplateModel.SurveyDescription}');";
+                    var query = @$"CALL create_survey('{surveyTemplate.SurveyCreator}', '{surveyTemplate.SurveyName}', '{surveyTemplate.SurveyDescription}');";
                     dbManager.insert(db, query);
 
-                    var surveyIdQuery = @$"SELECT id FROM surveys WHERE title = '{surveyTemplateModel.SurveyName}';";
+                    var surveyIdQuery = @$"SELECT id FROM surveys WHERE title = '{surveyTemplate.SurveyName}';";
                     var surveyData = dbManager.select(db, surveyIdQuery);
 
-                    foreach (var question in surveyTemplateModel.Questions)
+                    foreach (var question in surveyTemplate.Questions)
                     {
                         var questionQuery = @$"CALL add_question('{surveyData[0]["id"]}', '{question.QuestionText}', '{question.AnswerType}');";
                         dbManager.insert(db, questionQuery);
                     }
 
-                    _logger.LogInformation($"Survey {surveyTemplateModel.SurveyName} created successfully from template.");
+                    var accessQuery = @$"INSERT INTO answer_access (survey_id, account_id) VALUES ({surveyData[0]["id"]}, {surveyTemplate.SurveyCreator});";
+                    dbManager.insert(db, accessQuery);
+
+                    _logger.LogInformation($"Survey {surveyTemplate.SurveyName} created successfully from template.");
 
                     return Ok(new
                     {
