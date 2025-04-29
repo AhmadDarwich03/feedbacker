@@ -80,7 +80,7 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
         invalidatesTags: ["User"],
         }),
-        addQuestion: builder.mutation<any, { SurveyId: number; QuestionText: string; AnswerType: string }>({
+        addQuestion: builder.mutation<any, { SurveyId: number; QuestionText: string; AnswerType: string; Position: number; }>({
             query: (surveyData) => ({
                 url: "/api/user/survey/add-question",
                 method: "POST",

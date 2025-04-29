@@ -255,7 +255,7 @@ namespace backend.Controllers
         public IActionResult AddQuestion([FromBody] QuestionModel questionCreationModel)
         {
             var db = dbManager.connect();
-            var query = @$"CALL add_question('{questionCreationModel.SurveyId}', '{questionCreationModel.QuestionText}', '{questionCreationModel.AnswerType}');";
+            var query = @$"CALL add_question('{questionCreationModel.SurveyId}', '{questionCreationModel.QuestionText}','{questionCreationModel.Position}', '{questionCreationModel.AnswerType}');";
             if (dbManager.insert(db, query))
             {
                 _logger.LogInformation($"Question added successfully.");

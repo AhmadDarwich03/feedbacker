@@ -1,32 +1,41 @@
 import { useState, useEffect } from "react";
-import {
-  useAddQuestionMutation,
-  useEditSurveyMutation,
-  useGetSurveyInformationQuery,
-  useUpdateQuestionPositionMutation
-} from "../../store/api/userApiSlice";
-import { useGetSurveyQuestionsQuery } from "../../store/api/mainApiSlice";
-import { DndContext, closestCenter, DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
-import { toast } from "react-toastify";
-import QuestionCard from "./components/QuestionCard";
-import SurveyHeader from "./components/SurveyCreationHeader";
-import QuestionContainer from "./components/surveyQuestionContainer";
 import { useParams } from "react-router-dom";
+import { DndContext, DragEndEvent, DragOverlay } from "@dnd-kit/core";
+import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { QuestionCard } from "./components/QuestionCard";
+import { QuestionTypeBox } from "./components/QuestionTypeBox";
+import { EmptyDropZone } from "./components/EmptyDropZone";
+import SurveyHeader from "./components/SurveyCreationHeader";
+import { useAddQuestionMutation, useGetSurveyQuestionsQuery, useGetSurveyInformationQuery, useEditSurveyMutation } from "../../store/api/userApiSlice";
+import { toast } from "react-toastify";
 
-function SurveyQuestionForm() {
+type Question = {
+  id: string;
+  text: string;
+  answerType: string;
+
+};
+
+const QUESTION_TYPES = [
+  { id: "freetext", label: "Fritext" },
+  { id: "truefalse", label: "Ja/Nej" },
+  { id: "trafficlight", label: "Trafikljus" },
+  { id: "scale", label: "Skala 1-5" },
+];
+
+export default function SurveyBuilder() {
+
   const { surveyId } = useParams<{ surveyId: string }>();
   const numericSurveyId = parseInt(surveyId || "0", 10);
 
-  const [submittedQuestions, setSubmittedQuestions] = useState<{ id: number; text: string; answerType: string; answer: string | null; position: number }[]>([]);
-  const [localQuestions, setLocalQuestions] = useState<{ id: number; text: string; answerType: string; answer: string | null }[]>([]);
-
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [draggingQuestion, setDraggingQuestion] = useState<Question | null>(null);
   const [addQuestion] = useAddQuestionMutation();
-  const { data: existingQuestions, refetch: refetchSurveyQuestions} = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
-  const { data: surveyInfo } = useGetSurveyInformationQuery({ SurveyId: numericSurveyId});
 
+  const { data: fetchedQuestions} = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId});
+  const { data: surveyInfo } = useGetSurveyInformationQuery({ SurveyId: numericSurveyId});
   const [editSurvey] = useEditSurveyMutation();
-  const [updateQuestionPosition] = useUpdateQuestionPositionMutation();
+
   const [surveyTitle, setSurveyTitle] = useState("");
   const [surveyDescription, setSurveyDescription] = useState("");
 
@@ -38,88 +47,85 @@ function SurveyQuestionForm() {
   }, [surveyInfo]);
 
   useEffect(() => {
-    if (existingQuestions) {
-      const questions = existingQuestions.map((q: any) => ({
-        id: q.id,
+    if (fetchedQuestions) {
+      const loadedQuestions = fetchedQuestions.map((q: any) => ({
+        id: q.id.toString(),
         text: q.question,
         answerType: q.answer_type,
-        answer: null,
-        position: q.position,
-        session: false
       }));
-      questions.sort((a: { position: number; }, b: { position: number; }) => a.position - b.position);
-      setSubmittedQuestions(questions);
+  
+      setQuestions(loadedQuestions);
     }
-  }, [existingQuestions]);
+  }, [fetchedQuestions])
 
-  const handleSaveAll = async () => {
+  const handleSaveAllQuestions = async () => {
     try {
-      await Promise.all(
-        localQuestions.map(async (question) => {
-          await addQuestion({
-            SurveyId: numericSurveyId,
-            QuestionText: question.text,
-            AnswerType: question.answerType
-          }).unwrap();
-        })
-      );
-      toast.success("Alla frågor har sparats!");
-      setLocalQuestions([]);
-      refetchSurveyQuestions();
+      for (const [index, question] of questions.entries()) {
+        await addQuestion({
+          SurveyId: numericSurveyId,
+          QuestionText: question.text,
+          AnswerType: question.answerType,
+          Position: index + 1
+        }).unwrap();
+      }
+      console.log("Alla frågor sparade!");
     } catch (error) {
-      toast.error("Misslyckades att spara frågor.");
+      console.error("Fel vid sparande:", error);
     }
   };
-
-  const handleAnswerSubmit = (id: number, answer: string) => {
-    setSubmittedQuestions((prev) =>
-      prev.map((q) => (q.id === id ? { ...q, answer } : q))
-    );
-  };
-
-  const handleDeleteFromSession = (id: number) => { setLocalQuestions((prev) => prev.filter((q) => q.id !== id));};
-
-  const handleDragEnd = async (event: DragEndEvent) => {
+  
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    const allQuestions = [...submittedQuestions, ...localQuestions];
-    const oldIndex = allQuestions.findIndex((q) => q.id === active.id);
-    const newIndex = allQuestions.findIndex((q) => q.id === over.id);
-
-    const newOrder = arrayMove(allQuestions, oldIndex, newIndex);
-
-    setSubmittedQuestions(
-      newOrder
-        .filter((q) => submittedQuestions.some((sq) => sq.id === q.id))
-        .map((q, i) => ({
-          ...q,
-          answer: q.answer || null,
-          position: i + 1
-        }))
-    );
-
-    setLocalQuestions(
-      newOrder.filter((q) => localQuestions.some((lq) => lq.id === q.id))
-    );
-
-    try {
-      const updates = newOrder
-        .map((q, i) => ({ ...q, newPos: i + 1 }))
-        .filter((q, i) => q.id !== allQuestions[i].id);
-
-      await Promise.all(
-        updates.map(async (question) => {
-          await updateQuestionPosition({
-            SurveyId: numericSurveyId,
-            QuestionId: question.id,
-            Position: question.newPos
-          }).unwrap();
-        })
-      );
-    } catch (error) {
-      toast.error("Ett fel har inträffat.");
+  
+    if (!over) {
+      setDraggingQuestion(null);
+      return;
     }
+  
+    if (active.data.current?.from === "questionType") {
+      const newQuestion: Question = {
+        id: Date.now().toString(),
+        text: "Ny fråga",
+        answerType: active.id as string,
+      };
+  
+      const overIndex =
+        over.id === "empty-dropzone"
+          ? 0
+          : questions.findIndex((q) => q.id === over.id);
+  
+      const newQuestions = [...questions];
+      if (overIndex >= 0) {
+        newQuestions.splice(overIndex, 0, newQuestion);
+      } else {
+        newQuestions.push(newQuestion);
+      }
+  
+      setQuestions(newQuestions);
+    } else {
+      const oldIndex = questions.findIndex((q) => q.id === active.id);
+      const newIndex =
+        over.id === "empty-dropzone"
+          ? 0
+          : questions.findIndex((q) => q.id === over.id);
+  
+      if (oldIndex !== -1 && newIndex !== -1) {
+        setQuestions((prev) => arrayMove(prev, oldIndex, newIndex));
+      }
+    }
+  
+    setDraggingQuestion(null);
+  };
+  
+  
+  const handleUpdateText = (id: string, newText: string) => {
+    setQuestions((prev) =>
+      prev.map((q) => (q.id === id ? { ...q, text: newText } : q))
+    );
+  };
+  
+  const handleDeleteQuestion = (id: string) => {
+    setQuestions((prev) => prev.filter((q) => q.id !== id));
   };
 
   const handleSaveSurvey = async () => {
@@ -139,18 +145,10 @@ function SurveyQuestionForm() {
       toast.error("Misslyckades att uppdatera formuläret.");
     }
   };
-
-  const handleEditQuestion = (id: number, newText: string) => {
-    setLocalQuestions((prev) =>
-      prev.map((q) => (q.id === id ? { ...q, text: newText } : q))
-    );
-  };
-
+  
   return (
-    <div className="flex h-full mr-2 ml-2 gap-4 rounded-lg">
-      <QuestionContainer setLocalQuestions={setLocalQuestions} />
-      <div className="w-4/5 p-4 border rounded-lg shadow-md h-full bg-slate-50 overflow-auto">
-        <SurveyHeader surveyId={numericSurveyId} surveyName={surveyTitle} />
+    <>
+    <SurveyHeader surveyId={numericSurveyId} surveyName={surveyTitle} />
         <input
           type="text"
           value={surveyTitle}
@@ -165,31 +163,57 @@ function SurveyQuestionForm() {
           onKeyDown={(e) => e.key === "Enter" && handleSaveSurvey()}
           className="text-sm border-b-2 border-gray-300 focus:border-red-500 outline-none w-full"
         />
-        <p className="mt-4">Antal frågor: {submittedQuestions.length}</p>
-        <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+    <DndContext onDragEnd={handleDragEnd}>
+      <div className="flex gap-4 p-4">
+        {/* Vänsterkolumn */}
+        <div className="w-1/4 p-4 border rounded-md bg-gray-100">
+          <h2 className="text-xl mb-4">Frågetyper</h2>
+          {QUESTION_TYPES.map((type) => (
+            <QuestionTypeBox key={type.id} id={type.id} label={type.label} setDraggingQuestion={setDraggingQuestion} />
+          ))}
+        </div>
+
+        {/* Högerkolumn */}
+        <div className="w-3/4 p-4 border rounded-md bg-gray-50 min-h-[500px]">
+          <h2 className="text-xl mb-4">Formulärfrågor</h2>
+
           <SortableContext
-            items={[...submittedQuestions, ...localQuestions]}
-            strategy={verticalListSortingStrategy}
-          >
-            {[...submittedQuestions, ...localQuestions].map((question) => (
-              <QuestionCard
-                key={question.id}
-                question={question}
-                handleAnswerSubmit={handleAnswerSubmit}
-                handleDeleteFromSession={handleDeleteFromSession}
-                handleEditQuestion={handleEditQuestion}
-              />
-            ))}
-          </SortableContext>
-        </DndContext>
-        {localQuestions.length > 0 && (
-          <button onClick={handleSaveAll} className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600">
-            Spara frågorna
-          </button>
-        )}
+  items={questions.map((q) => q.id)}
+  strategy={verticalListSortingStrategy}
+>
+{questions.length === 0 ? (
+  <EmptyDropZone />
+) : (
+  questions.map((q) => (
+    <QuestionCard
+      key={q.id}
+      question={q}
+      onUpdate={handleUpdateText}
+      onDelete={handleDeleteQuestion}
+    />
+  ))
+)}  
+</SortableContext>
+{questions.length > 0 && (
+  <button
+    onClick={handleSaveAllQuestions}
+    className="mt-4 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
+  >
+    Spara formuläret
+  </button>
+)}
+
+        </div>
       </div>
-    </div>
+
+      <DragOverlay>
+        {draggingQuestion ? (
+          <div className="p-2 border bg-white rounded shadow-md">
+            {draggingQuestion.text}
+          </div>
+        ) : null}
+      </DragOverlay>
+    </DndContext>
+    </>
   );
 }
-
-export default SurveyQuestionForm;
