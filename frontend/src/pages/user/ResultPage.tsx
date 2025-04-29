@@ -2,6 +2,8 @@ import { IoArrowBack, IoPeopleOutline, IoShareSocialOutline } from "react-icons/
 import { useGetParticipantsQuery, useGetSurveyAnswersQuery, useSendSurveyResultMutation } from "../../store/api/userApiSlice";
 import { useGetSurveyQuestionsQuery } from "../../store/api/mainApiSlice";
 import { useParams, useNavigate } from "react-router-dom";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import Answers from "./components/Answers";
 import Cookies from "js-cookie";
 import { useState } from "react";
@@ -118,47 +120,63 @@ const ResultPage = () => {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
-            <button className="absolute top-2 right-3 text-gray-600 text-xl" onClick={() => setIsModalOpen(false)}>×</button>
-            <input
-              type="email"
-              placeholder="Skriv in e-postadress"
-              className="w-full border p-2 rounded mb-2"
-              value={emailInput}
-              onChange={(e) => setEmailInput(e.target.value)}
-            />
-            <button
-              className="w-full bg-gray-400 text-white py-2 rounded mb-4"
-              onClick={addEmailToList}
-            >
-              Lägg till e-post
-            </button>
+      <div className="fixed inset-0 bg-black/20 flex justify-center items-center z-50">
+      <div className="bg-white pt-8 px-6 pb-6 rounded-xl shadow-lg w-full max-w-md relative flex flex-col items-center">
+      {/* Stäng-knappen */}
+      <button
+        onClick={() => setIsModalOpen(false)}
+        className="absolute top-0 left-3 text-gray-500 hover:text-black text-2xl"
+      >
+        ×
+      </button>
 
-            <ul className="mb-4 max-h-32 overflow-y-auto">
-              {emailList.map((email, index) => (
-                <li key={index} className="text-sm text-gray-700 flex justify-between items-center">
-                  {email}
-                  <button
-                    onClick={() => removeEmail(email)}
-                    className="text-red-500 text-xs ml-2"
-                  >
-                    Ta bort
-                  </button>
-                </li>
-              ))}
-            </ul>
+      {/* Inputfält för e-post */}
+      <input
+        type="email"
+        placeholder="Skriv in e-postadress"
+        value={emailInput}
+        onChange={(e) => setEmailInput(e.target.value)}
+        className="border border-gray-300 rounded-md p-2 mb-4 w-full focus:outline-none focus:ring-2 focus:ring-red-400"
+      />
 
-            <button
-              className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 w-full"
-              onClick={handleSendSurvey}
-              disabled={isSending}
-            >
-              {isSending ? "Skickar..." : "Skicka"}
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Lägg till e-post-knappen */}
+      <button
+        onClick={addEmailToList}
+        className="w-full bg-gray-400 hover:bg-gray-500 text-white py-2 rounded-md mb-4"
+      >
+        Lägg till e-post
+      </button>
+
+      {/* Lista av tillagda e-postadresser */}
+      <div className="w-full mb-4 max-h-32 overflow-y-auto">
+        {emailList.length > 0 ? (
+          emailList.map((email, index) => (
+            <div key={index} className="flex justify-between items-center text-sm text-gray-700 border-b py-1">
+              {email}
+              <button
+                onClick={() => removeEmail(email)}
+                className="text-red-500 text-xs ml-2 hover:underline"
+              >
+                Ta bort
+              </button>
+            </div>
+          ))
+        ) : (
+          <p className="text-gray-400 text-sm text-center">Ingen e-post tillagd ännu.</p>
+        )}
+      </div>
+
+      {/* Skicka-knappen */}
+      <button
+        onClick={handleSendSurvey}
+        className="bg-red-600 hover:bg-red-700 text-white py-2 rounded-md w-full"
+        disabled={isSending}
+      >
+        {isSending ? "Skickar..." : "Skicka"}
+      </button>
+    </div>
+  </div>
+  )}
     </>
   );
 };
