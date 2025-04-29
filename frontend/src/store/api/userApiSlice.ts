@@ -121,9 +121,9 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["Question"],
         }),
-        getSurveyInformation: builder.query<any, { SurveyId: number; userId: number }>({
-            query: ({ SurveyId, userId }) => ({
-                url: `/api/user/survey/get-survey-information?surveyId=${SurveyId}&userId=${userId}`,
+        getSurveyInformation: builder.query<any, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/get-survey-information?surveyId=${SurveyId}`,
                 method: "GET",
             }),
             providesTags: ["Question"],
@@ -154,9 +154,9 @@ export const mainApi = apiSlice.injectEndpoints({
         }),
         invalidatesTags: ["Question"],
         }),
-        getSurveyAnswers: builder.query<any, { SurveyId: number; userId: number;}>({
-            query: ({ SurveyId, userId }) => ({
-                url: `/api/user/survey/get-survey-answers?surveyId=${SurveyId}&userId=${userId}`,
+        getSurveyAnswers: builder.query<any, { SurveyId: number;}>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/get-survey-answers?surveyId=${SurveyId}`,
                 method: "GET",
                 headers: { "Content-Type": "application/json" }
             }),

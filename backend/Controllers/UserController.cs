@@ -327,13 +327,13 @@ namespace backend.Controllers
 
 
         [HttpGet("survey/get-survey-information")]
-        public IActionResult GetSurveyInformation([FromQuery] int surveyId, [FromQuery] int userId)
+        public IActionResult GetSurveyInformation([FromQuery] int surveyId)
         {
             try
             {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$" SELECT id, title, description, created_at FROM surveys WHERE creator = {userId} AND id = {surveyId}";
+                    var query = @$" SELECT id, title, description, created_at FROM surveys WHERE id = {surveyId}";
                     var result = dbManager.select(db, query);
                     if (result.Count == 0)
                     {
@@ -377,11 +377,11 @@ namespace backend.Controllers
         {
             try
             {
-
                 if (!Request.Headers.TryGetValue("Authorization", out var token))
                 {
                     return Unauthorized("Token is missing.");
                 }
+
                 if (!CheckToken(userId, token))
                 {
                     return Unauthorized("Invalid token.");
@@ -465,11 +465,9 @@ namespace backend.Controllers
                 {
                     var query = @$"SELECT COUNT(DISTINCT anon_id) FROM answers where survey_id = {surveyId};";
                     var result = dbManager.select(db, query);
-                    if (result.Count == 0)
-                    {
-                        return Ok(new List<object>());
-                    }
-                    return Ok(result[0]);
+                    int participants = Convert.ToInt32(result[0]["count"]);
+
+                    return Ok(result[0]["count"]);
                 }
             }
             catch
@@ -482,7 +480,8 @@ namespace backend.Controllers
         [HttpPut("survey/send-result")]
         public async Task<IActionResult> SendResult([FromBody] SurveySenderModel accessModel)
         {
-            try {
+            try
+            {
                 using (var db = dbManager.connect())
                 {
                     for (int i = 0; i < accessModel.Emails.Length; i++)
@@ -506,7 +505,8 @@ namespace backend.Controllers
                 }
                 return Ok(new { message = "Survey result sent successfully!" });
             }
-            catch {
+            catch
+            {
                 _logger.LogError("An error occurred when sending survey result.");
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to send survey result." });
             }

@@ -1,45 +1,37 @@
-import { IoArrowBack, IoPeopleOutline, IoShareSocialOutline } from "react-icons/io5";
-import { useGetParticipantsQuery, useGetSurveyAnswersQuery, useSendSurveyResultMutation } from "../../store/api/userApiSlice";
-import { useGetSurveyQuestionsQuery } from "../../store/api/mainApiSlice";
-import { useParams, useNavigate } from "react-router-dom";
-import { toast, ToastContainer } from "react-toastify";
+
+import { IoArrowBack, IoPeopleOutline, IoShareSocialOutline,IoCloudDownloadOutline} from "react-icons/io5";
+import { useGetParticipantsQuery, useGetSurveyAnswersQuery, useSendSurveyResultMutation, useGetSurveyInformationQuery } from "../../store/api/userApiSlice";
+import { useGetSurveyQuestionsQuery, useSaveAnswersAsExcelMutation} from "../../store/api/mainApiSlice";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+
 import Answers from "./components/Answers";
-import Cookies from "js-cookie";
 import { useState } from "react";
 
 const ResultPage = () => {
-  const navigate = useNavigate();
-  const userId = Cookies.get("userId");
   const { surveyId } = useParams<{ surveyId: string }>();
   const numericSurveyId = parseInt(surveyId || "0", 10);
-
-  const { data: surveyAnswers, error: surveyAnswersError } = useGetSurveyAnswersQuery({
-    SurveyId: numericSurveyId,
-    userId: parseInt(userId || "0", 10),
-  });
-
   const { data: participants, isLoading, isError } = useGetParticipantsQuery({ SurveyId: numericSurveyId });
-  const { data: surveyQuestions } = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
+  const [saveAnswersAsExcel] = useSaveAnswersAsExcelMutation();
+
+  const shouldFetchAnswers = (participants ?? 0) >= 5;
+  const { data: surveyQuestions } = useGetSurveyQuestionsQuery(
+    { SurveyId: numericSurveyId },
+    { skip: !shouldFetchAnswers }
+  );
+  const { data: surveyAnswers } = useGetSurveyAnswersQuery(
+    { SurveyId: numericSurveyId },
+    { skip: !shouldFetchAnswers }
+  );
+ 
   const [sendSurveyResult, { isLoading: isSending }] = useSendSurveyResultMutation();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [emailInput, setEmailInput] = useState("");
   const [emailList, setEmailList] = useState<string[]>([]);
+  const SurveyInformation = useGetSurveyInformationQuery({ SurveyId: numericSurveyId });
 
-  if (
-    surveyAnswersError &&
-    "status" in surveyAnswersError &&
-    surveyAnswersError.status === 401
-  ) {
-    navigate("/error404");
-  }
-
-  const shareButton = () => {
-    const shareUrl = `${window.location.origin}/survey/${surveyId}`;
-    navigator.clipboard.writeText(shareUrl);
-    alert("Länken har kopierats till urklipp!");
-  };
 
   const addEmailToList = () => {
     const trimmed = emailInput.trim();
@@ -62,7 +54,7 @@ const ResultPage = () => {
     try {
       await sendSurveyResult({
         SurveyId: numericSurveyId,
-        SurveyTitle: surveyQuestions?.[0]?.survey_title || "Enkät",
+        SurveyTitle: SurveyInformation.data.title,
         Emails: emailList,
       }).unwrap();
       toast.success("Enkäten har skickats!");
@@ -74,6 +66,7 @@ const ResultPage = () => {
       toast.error("Något gick fel när enkäten skulle skickas.");
     }
   };
+
 
   return (
     <>
@@ -90,6 +83,30 @@ const ResultPage = () => {
 
       <div className="flex m-h-screen mr-2 ml-2 gap-4 rounded-lg justify-center items-center overflow-auto">
         <div className="w-4/5 p-4 border rounded-lg shadow-md h-full bg-slate-100 overflow-auto">
+          <div className="flex justify-end items-center mt-2 ml-2 mb-4">
+          <button
+            onClick={async () => {
+              const result = await saveAnswersAsExcel({ SurveyId: numericSurveyId });
+
+              if ('data' in result && result.data) {
+                const url = window.URL.createObjectURL(new Blob([result.data]));
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `survey_${numericSurveyId}_answers.xlsx`;
+                link.click();
+                window.URL.revokeObjectURL(url);
+              }
+            }}
+            className={`px-4 py-2 flex items-center border border-slate-300 rounded-lg text-sm text-gray-700 hover:bg-slate-200 ${
+              !shouldFetchAnswers ? "opacity-50 cursor-not-allowed" : ""
+            }`}
+            disabled={!shouldFetchAnswers}
+          >
+            <IoCloudDownloadOutline className="mr-2" size={20} />
+            <span>Ladda ner svaren</span>
+          </button>
+
+          </div>
           <div className="p-4 py-8">
             <div className="border-b-2 border-gray-300 pb-4">
               <h2 className="text-lg font-semibold">Antal svar</h2>
@@ -100,20 +117,26 @@ const ResultPage = () => {
                   <p>Fel</p>
                 ) : (
                   <>
-                    <p>{participants?.count || 0} st</p>
+                    <p>{participants} st</p>
                     <IoPeopleOutline size={42} />
                   </>
                 )}
               </div>
             </div>
-            {surveyQuestions?.map((question: any, index: number) => (
-              <Answers
-                key={index}
-                question={question}
-                answers={surveyAnswers?.filter((a: any) => a.question_id === question.id) || []}
-                index={index}
-              />
-            ))}
+            {!shouldFetchAnswers ? (
+              <div className="mt-6 text-center text-red-600 font-semibold">
+                För få svar, kom tillbaka senare.
+              </div>
+            ) : (
+              surveyQuestions?.map((question: any, index: number) => (
+                <Answers
+                  key={index}
+                  question={question}
+                  answers={surveyAnswers?.filter((a: any) => a.question_id === question.id) || []}
+                  index={index}
+                />
+              ))
+            )}
           </div>
         </div>
       </div>
