@@ -55,7 +55,7 @@ const ResultPage = () => {
 
   const handleSendSurvey = async () => {
     if (emailList.length === 0) {
-      alert("Lägg till minst en e-postadress.");
+      toast.error("Lägg till minst en e-postadress.");
       return;
     }
 
@@ -65,13 +65,13 @@ const ResultPage = () => {
         SurveyTitle: surveyQuestions?.[0]?.survey_title || "Enkät",
         Emails: emailList,
       }).unwrap();
-      alert("Enkäten har skickats!");
+      toast.success("Enkäten har skickats!");
       setIsModalOpen(false);
       setEmailList([]);
       setEmailInput("");
     } catch (error) {
       console.error("Enkäten kunde inte skickas", error);
-      alert("Enkäten kunde inte skickas.");
+      toast.error("Något gick fel när enkäten skulle skickas.");
     }
   };
 
