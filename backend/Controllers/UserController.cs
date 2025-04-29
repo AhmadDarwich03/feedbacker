@@ -539,6 +539,34 @@ namespace backend.Controllers
             }
         }
 
+        [HttpGet("survey/get-survey-template/{template}")]
+        public IActionResult GetSurveyTemplate(string template)
+        {
+            try
+            {
+                // Define the path to the Templates folder
+                var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                // Construct the full path to the requested template file
+                var filePath = Path.Combine(folder, $"{template}.json");
+
+                // Check if the file exists
+                if (!System.IO.File.Exists(filePath))
+                {
+                    return NotFound(new { message = "Template not found." });
+                }
+
+                // Return the file as content
+                var fileBytes = System.IO.File.ReadAllBytes(filePath);
+                return File(fileBytes, "application/json", $"{template}.json");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while retrieving the survey template.");
+                return StatusCode(500, new { message = "Failed to retrieve survey template." });
+            }
+        }
+
         public bool CheckToken(int userId, string? token)
         {
             /* Compares if the hashed token is equal to the unhashed token in database */

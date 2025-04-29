@@ -1,0 +1,23 @@
+{
+    "SurveyCreator": 2,
+    "SurveyName": "Medarbetarundersökning",
+    "SurveyDescription": "Medarbetarundersökning",
+    "Questions": [
+        {
+            "QuestionText": "Är du nöjd med din nuvarande arbetssituation?",
+            "AnswerType": "truefalse"
+        },
+        {
+            "QuestionText": "Hur nöjd är du med din nuvarande arbetssituation?",
+            "AnswerType": "scale"
+        },
+        {
+            "QuestionText": "Hur nöjd är du med ditt arbete senaste veckan?",
+            "AnswerType": "trafficlight"
+        },
+        {
+            "QuestionText": "Beskriv en vanlig dag på din arbetsplats",
+            "AnswerType": "freetext"
+        }
+    ]
+}
