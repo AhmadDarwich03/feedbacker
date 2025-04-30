@@ -236,11 +236,7 @@ const SurveyCreation = () => {
   return (
     <>
     <SurveyHeader surveyId={numericSurveyId} surveyName={surveyTitle} />
-    {lastSaved && (
-      <p className="text-xs text-gray-500 mb-2 ml-4">
-        Senast autosparat: {lastSaved.toLocaleTimeString()}
-      </p>
-    )}
+ 
     <DndContext onDragEnd={handleDragEnd}>
       <div className="flex gap-4 p-4">
 
@@ -250,8 +246,12 @@ const SurveyCreation = () => {
             <QuestionTypeBox key={type.id} id={type.id} label={type.label} setDraggingQuestion={setDraggingQuestion} />
           ))}
         </div>
-
         <div className="w-3/4 p-4 border rounded-md bg-gray-50 h-[calc(100vh-5rem)] overflow-y-auto">
+        {lastSaved && (
+          <p className="text-xs text-gray-500 mb-2 ml-4 text-right">
+            Senast autosparat: {lastSaved.toLocaleTimeString()}
+          </p>
+        )}
         <input
           type="text"
           value={surveyTitle}
