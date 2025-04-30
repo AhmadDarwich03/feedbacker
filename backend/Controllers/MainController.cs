@@ -445,6 +445,91 @@ namespace backend.Controllers
         }
 
 
+
+        [HttpPost("survey/{surveyId}/duplicate")]
+        public IActionResult DuplicateSurvey(int surveyId)
+        {
+            // 1. Open connection & begin transaction
+            using var db = dbManager.connect();
+            using var tx = db.BeginTransaction();
+
+            try
+            {
+                int newSurveyId;
+
+                // 2. Clone the survey row, returning its new PK
+                using (var cmd = db.CreateCommand())
+                {
+                    cmd.Transaction = tx;
+                    cmd.CommandText = @"
+                        INSERT INTO surveys (creator, title, description, created_at)
+                        SELECT
+                            creator,                         -- preserve the same owner
+                            'Copy of ' || title,             -- prefix title
+                            description,
+                            NOW()                            -- new timestamp
+                        FROM surveys
+                        WHERE id = @OldId
+                        RETURNING id;                       -- very PostgreSQL
+                    ";
+
+                    var pOld = cmd.CreateParameter();
+                    pOld.ParameterName = "@OldId";
+                    pOld.Value = surveyId;
+                    cmd.Parameters.Add(pOld);
+
+                    // ExecuteScalar returns the single 'id' value
+                    newSurveyId = Convert.ToInt32(cmd.ExecuteScalar());
+                }
+
+                // 3. Bulk-copy questions, including required answer_type
+                using (var cmd = db.CreateCommand())
+                {
+                    cmd.Transaction = tx;
+                    cmd.CommandText = @"
+                        INSERT INTO questions
+                            (survey_id, question, answer_type, position)
+                        SELECT
+                            @NewSurveyId,
+                            question,
+                            answer_type,
+                            position       -- position has a default, but we preserve it
+                        FROM questions
+                        WHERE survey_id = @OldId;
+                    ";
+
+                    var pNew = cmd.CreateParameter();
+                    pNew.ParameterName = "@NewSurveyId";
+                    pNew.Value = newSurveyId;
+                    cmd.Parameters.Add(pNew);
+
+                    var pOld2 = cmd.CreateParameter();
+                    pOld2.ParameterName = "@OldId";
+                    pOld2.Value = surveyId;
+                    cmd.Parameters.Add(pOld2);
+
+                    cmd.ExecuteNonQuery();
+                }
+
+                // 4. Commit all-or-nothing
+                tx.Commit();
+
+                // 5. Return the new survey ID for your frontend
+                return Ok(new { newSurveyId });
+            }
+            catch (Exception ex)
+            {
+                // Roll back on error and return a 500
+                tx.Rollback();
+                return StatusCode(500, $"Could not duplicate survey: {ex.Message}");
+            }
+        }
+
+
+
+
+
+
         public string createToken()
         {
             byte[] tokenBytes = RandomNumberGenerator.GetBytes(32);
