@@ -53,6 +53,9 @@ const SurveyCreation = () => {
   const [surveyTitle, setSurveyTitle] = useState("");
   const [surveyDescription, setSurveyDescription] = useState("");
 
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+
+
   useEffect(() => {
     if (surveyInfo) {
       setSurveyTitle(surveyInfo.title);
@@ -72,6 +75,16 @@ const SurveyCreation = () => {
     }
   }, [fetchedQuestions]);
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      handleSaveAllQuestions(true);
+    }, 60000);
+  
+    return () => clearInterval(interval);
+  }, []);
+  
+
+
   const hasChanges = () => {
     if (questions.length !== originalQuestions.length) return true;
     for (let i = 0; i < questions.length; i++) {
@@ -86,7 +99,7 @@ const SurveyCreation = () => {
   };
   
 
-  const handleSaveAllQuestions = async () => {
+  const handleSaveAllQuestions = async (silent: boolean = false) => {
     try {
       for (const [index, question] of questions.entries()) {
         const position = index + 1;
@@ -99,8 +112,7 @@ const SurveyCreation = () => {
             AnswerType: question.answerType,
             Position: position,
           }).unwrap();
-        }
-        else {
+        } else {
           const positionChanged =
             originalQuestions.findIndex((q) => q.id === question.id) !== index;
           const textChanged = question.text !== original?.text;
@@ -124,11 +136,14 @@ const SurveyCreation = () => {
   
       setQuestions((prev) => prev.map((q) => ({ ...q, isNew: false })));
       setOriginalQuestions([...questions]);
-      toast.success("Sparat formulär!");
+      setLastSaved(new Date());
+  
+      if (!silent) toast.success("Sparat formulär!");
     } catch (error) {
-      toast.error("Ett fel har inträffat. Vänligen försök spara igen.");
+      if (!silent) toast.error("Ett fel har inträffat. Vänligen försök spara igen.");
     }
   };
+  
   
   const handleDeleteQuestion = async (id: string) => {
     const isNew = questions.find((q) => q.id === id)?.isNew;
@@ -223,6 +238,11 @@ const SurveyCreation = () => {
   return (
     <>
     <SurveyHeader surveyId={numericSurveyId} surveyName={surveyTitle} />
+    {lastSaved && (
+      <p className="text-xs text-gray-500 mb-2 ml-4">
+        Senast autosparat: {lastSaved.toLocaleTimeString()}
+      </p>
+    )}
     <DndContext onDragEnd={handleDragEnd}>
       <div className="flex gap-4 p-4">
 
@@ -275,7 +295,7 @@ const SurveyCreation = () => {
 
         {hasChanges() && questions.length > 0 && (
           <button className="mt-4 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
-          onClick={handleSaveAllQuestions}>
+          onClick={() => handleSaveAllQuestions()}>
             Spara formuläret
           </button>
         )}

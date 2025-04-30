@@ -36,8 +36,8 @@ export const QuestionCard = ({ question, onUpdate, onDelete }: Props) => {
           {...listeners}
           {...attributes}
           className="cursor-grab text-gray-400 hover:text-gray-600"
-          title="Dra för att flytta">
-          <IoMove size={20} />
+          title="Flytta frågan">
+          <IoMove size={18} />
         </span>
       </div>
 
