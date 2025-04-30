@@ -16,7 +16,7 @@ const Sidebar = () => {
   };
 
   return (
-    <div className={`h-screen text-gray-800 flex flex-col p-4 transition-all ${collapsed ? "w-20" : "w-60"} border-r border-gray-600`}>
+    <div className={`min-h-screen text-gray-800 flex flex-col p-4 transition-all ${collapsed ? "w-20" : "w-60"} border-r border-gray-600`}>
       <img 
         src={logo} 
         alt="logo" 
