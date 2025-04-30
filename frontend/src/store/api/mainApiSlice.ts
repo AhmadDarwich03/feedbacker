@@ -43,6 +43,12 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["Question"],
         }),
+        CopySurvey: builder.mutation<any, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/main/survey/${SurveyId}/duplicate`,
+                method: "POST",
+            }),
+        }),
     }),
 });
 
@@ -53,4 +59,5 @@ export const {
     useAnswerSurveyMutation,
     useGetSurveyQuestionsQuery,
     useCheckAnswersQuery,
+    useCopySurveyMutation,
 } = mainApi;

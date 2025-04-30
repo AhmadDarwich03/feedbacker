@@ -465,7 +465,7 @@ namespace backend.Controllers
                         INSERT INTO surveys (creator, title, description, created_at)
                         SELECT
                             creator,                         -- preserve the same owner
-                            'Copy of ' || title,             -- prefix title
+                            'KOPIA AV ' || title,             -- prefix title
                             description,
                             NOW()                            -- new timestamp
                         FROM surveys

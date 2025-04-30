@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAddSurveyMutation, useGetSurveysQuery, useDeleteSurveyMutation, useGetAccountInfoQuery } from "../../store/api/userApiSlice";
+import { useCopySurveyMutation } from "../../store/api/mainApiSlice";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
@@ -11,6 +12,7 @@ const UserDashboard = () => {
     const [loading, setLoading] = useState(true);
     const [addSurvey] = useAddSurveyMutation();
     const [deleteSurvey] = useDeleteSurveyMutation();
+    const [copySurvey] = useCopySurveyMutation();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
@@ -111,10 +113,34 @@ const UserDashboard = () => {
         }
     };
 
-    const handleCopySurvey = (surveyId: number) => {
-        // kopiera formulär
+    const handleCopySurvey = async (surveyId: number) => {
+        try {
+            const response = await copySurvey({ SurveyId: surveyId });
+            if (response?.data?.newSurveyId) {
+                toast.success("Formulär kopierat");
+    
+                const original = surveys.find(s => s.surveyId === surveyId);
+                const newSurvey = {
+                    surveyId: response.data.newSurveyId,
+                    title: `KOPIA AV ${original?.title}`,
+                    description: original?.description || "",
+                    created_at: new Date().toISOString(),
+                };
+    
+                const updatedSurveys = [...surveys, newSurvey].sort((a, b) =>
+                    new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+                );
+    
+                setSurveys(updatedSurveys);
+            } else {
+                toast.error("Misslyckades att kopiera formulär");
+            }
+        } catch (error) {
+            toast.error("Ett fel inträffade vid kopiering");
+        }
         setsurveyMenupopup(null);
     };
+    
 
     return (
         <>
