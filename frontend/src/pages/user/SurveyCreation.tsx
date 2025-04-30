@@ -4,10 +4,10 @@ import { DndContext, DragEndEvent, DragOverlay } from "@dnd-kit/core";
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { QuestionCard } from "./components/QuestionCard";
 import { QuestionTypeBox } from "./components/QuestionTypeBox";
-import { EmptyDropZone, EndDropZone } from "./components/EmptyDropZone";
+import { EmptyDropZone, EndDropZone } from "./components/DropZones";
 import SurveyHeader from "./components/SurveyCreationHeader";
-import
-{ useAddQuestionMutation, 
+import {
+  useAddQuestionMutation, 
   useGetSurveyQuestionsQuery,
   useGetSurveyInformationQuery,
   useEditSurveyMutation,
@@ -30,8 +30,6 @@ const QUESTION_TYPES = [
   { id: "trafficlight", label: "Trafikljus" },
   { id: "scale", label: "Skala 1-5" },
 ];
-
-
 
 const SurveyCreation = () => {
 
@@ -254,13 +252,12 @@ const SurveyCreation = () => {
         </div>
 
         <div className="w-3/4 p-4 border rounded-md bg-gray-50 h-[calc(100vh-5rem)] overflow-y-auto">
-        
         <input
           type="text"
           value={surveyTitle}
           onChange={(e) => setSurveyTitle(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSaveSurvey()}
-          className="text-xl font-semibold border-b-2 border-gray-300 focus:border-red-500 outline-none w-full mb-2"
+          className="text-xl font-semibold border-b-2 border-gray-300 focus:border-red-500 outline-none w-full mb-2 px-1"
         />
         <textarea
           value={surveyDescription}
@@ -271,9 +268,10 @@ const SurveyCreation = () => {
               handleSaveSurvey();
             }
           }}
-          className="text-sm border-2 border-gray-300 focus:border-red-500 outline-none w-full mb-4 p-2 rounded-md resize-none"
+          className="text-sm border-2 border-gray-300 focus:border-red-300 outline-none w-full mb-4 py-2 px-1 rounded-md resize-none"
           rows={4}
         />
+        <h2 className="mb-2 text-lg">Antal frågor: {questions.length}</h2>
 
         <SortableContext items={questions.map((q) => q.id)} strategy={verticalListSortingStrategy}>
           {questions.length === 0 ? (
