@@ -1,3 +1,4 @@
+
 import { IoArrowBack, IoPeopleOutline, IoShareSocialOutline,IoCloudDownloadOutline} from "react-icons/io5";
 import { useGetParticipantsQuery, useGetSurveyAnswersQuery, useSendSurveyResultMutation, useGetSurveyInformationQuery } from "../../store/api/userApiSlice";
 import { useGetSurveyQuestionsQuery, useSaveAnswersAsExcelMutation} from "../../store/api/mainApiSlice";
@@ -147,8 +148,10 @@ const ResultPage = () => {
       <div className="fixed inset-0 bg-black/20 flex justify-center items-center z-50">
       <div className="bg-white pt-8 px-6 pb-6 rounded-xl shadow-lg w-full max-w-md relative flex flex-col items-center">
       {/* Stäng-knappen */}
-      <button onClick={() => setIsModalOpen(false)}
-        className="absolute top-0 left-3 text-gray-500 hover:text-black text-2xl">
+      <button
+        onClick={() => setIsModalOpen(false)}
+        className="absolute top-0 left-3 text-gray-500 hover:text-black text-2xl"
+      >
         ×
       </button>
 
@@ -158,17 +161,14 @@ const ResultPage = () => {
         placeholder="Skriv in e-postadress"
         value={emailInput}
         onChange={(e) => setEmailInput(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            addEmailToList();
-          }
-        }}
         className="border border-gray-300 rounded-md p-2 mb-4 w-full focus:outline-none focus:ring-2 focus:ring-red-400"
       />
 
       {/* Lägg till e-post-knappen */}
-      <button onClick={addEmailToList}
-        className="w-full bg-gray-400 hover:bg-gray-500 text-white py-2 rounded-md mb-4">
+      <button
+        onClick={addEmailToList}
+        className="w-full bg-gray-400 hover:bg-gray-500 text-white py-2 rounded-md mb-4"
+      >
         Lägg till e-post
       </button>
 
@@ -178,8 +178,10 @@ const ResultPage = () => {
           emailList.map((email, index) => (
             <div key={index} className="flex justify-between items-center text-sm text-gray-700 border-b py-1">
               {email}
-              <button onClick={() => removeEmail(email)}
-                className="text-red-500 text-xs ml-2 hover:underline">
+              <button
+                onClick={() => removeEmail(email)}
+                className="text-red-500 text-xs ml-2 hover:underline"
+              >
                 Ta bort
               </button>
             </div>
@@ -190,14 +192,16 @@ const ResultPage = () => {
       </div>
 
       {/* Skicka-knappen */}
-        <button onClick={handleSendSurvey}
-          className="bg-red-600 hover:bg-red-700 text-white py-2 rounded-md w-full"
-          disabled={isSending} >
-          {isSending ? "Skickar..." : "Skicka"}
-        </button>
-      </div>
+      <button
+        onClick={handleSendSurvey}
+        className="bg-red-600 hover:bg-red-700 text-white py-2 rounded-md w-full"
+        disabled={isSending}
+      >
+        {isSending ? "Skickar..." : "Skicka"}
+      </button>
     </div>
-    )}
+  </div>
+  )}
     </>
   );
 };
