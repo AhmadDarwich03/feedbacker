@@ -44,9 +44,9 @@ const LoginPage = () => {
             }
             // omdirigera baserat på användarens roll
             if (response.role === 'admin') {
-                navigate("/dashboard"); // dashboard
+                navigate("/dashboard"); // admin dashboard
             } else {
-                navigate("/account"); //Byt rendering ifall behövs
+                navigate("/"); // dashboard
                 window.location.reload();
             }
             window.location.reload();

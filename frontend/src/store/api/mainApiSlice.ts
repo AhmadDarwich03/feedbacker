@@ -49,6 +49,15 @@ export const mainApi = apiSlice.injectEndpoints({
                 method: "POST",
             }),
         }),
+        saveAnswersAsExcel: builder.mutation<Blob, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+              url: `/api/main/survey/save-answers?SurveyId=${SurveyId}`,
+              method: "GET",
+              responseHandler: (response) => response.blob(),
+              responseType: 'blob',
+            }),
+          }),
+          
     }),
 });
 
@@ -60,4 +69,5 @@ export const {
     useGetSurveyQuestionsQuery,
     useCheckAnswersQuery,
     useCopySurveyMutation,
+    useSaveAnswersAsExcelMutation,
 } = mainApi;

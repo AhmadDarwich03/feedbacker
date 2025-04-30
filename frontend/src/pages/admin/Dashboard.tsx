@@ -55,7 +55,7 @@ const AdminDashboard = () => {
                 setIsModalOpen(false);
                 setTitle("");
                 setDescription("");
-                navigate(`/survey-creation/${response.data.surveyId}`);
+                navigate(`/admin/survey-creation/${response.data.surveyId}`);
                 window.location.reload()
             } else {
                 toast.error("Misslyckades att skapa formulär");

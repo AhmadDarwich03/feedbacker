@@ -13,9 +13,6 @@ import QuestionCard from "./components/QuestionCard";
 import SurveyHeader from "./components/SurveyCreationHeader";
 import QuestionContainer from "./components/surveyQuestionContainer";
 import { useParams } from "react-router-dom";
-import Cookies from "js-cookie";
-
-const userId = Cookies.get("userId");
 
 function SurveyQuestionForm() {
   const { surveyId } = useParams<{ surveyId: string }>();
@@ -26,7 +23,7 @@ function SurveyQuestionForm() {
 
   const [addQuestion] = useAddQuestionMutation();
   const { data: existingQuestions, refetch: refetchSurveyQuestions} = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
-  const { data: surveyInfo } = useGetSurveyInformationQuery({ SurveyId: numericSurveyId, userId: parseInt(userId || "0", 10)});
+  const { data: surveyInfo } = useGetSurveyInformationQuery({ SurveyId: numericSurveyId});
 
   const [editSurvey] = useEditSurveyMutation();
   const [updateQuestionPosition] = useUpdateQuestionPositionMutation();
