@@ -27,7 +27,8 @@ const UserDashboard = () => {
     if (!userId || !token) {
         navigate("/login");
     }
-    const { data } = useGetSurveysQuery({ userId: Number(userId) });
+    const { data, refetch } = useGetSurveysQuery({ userId: Number(userId) });
+
     const { data: accountInfo } = useGetAccountInfoQuery(Number(userId));
 
     useEffect(() => {
@@ -118,20 +119,7 @@ const UserDashboard = () => {
             const response = await copySurvey({ SurveyId: surveyId });
             if (response?.data?.newSurveyId) {
                 toast.success("Formulär kopierat");
-    
-                const original = surveys.find(s => s.surveyId === surveyId);
-                const newSurvey = {
-                    surveyId: response.data.newSurveyId,
-                    title: `KOPIA AV ${original?.title}`,
-                    description: original?.description || "",
-                    created_at: new Date().toISOString(),
-                };
-    
-                const updatedSurveys = [...surveys, newSurvey].sort((a, b) =>
-                    new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-                );
-    
-                setSurveys(updatedSurveys);
+                await refetch();
             } else {
                 toast.error("Misslyckades att kopiera formulär");
             }
