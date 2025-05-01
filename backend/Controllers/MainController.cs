@@ -517,6 +517,15 @@ namespace backend.Controllers
                         RETURNING id;                       -- very PostgreSQL
                     ";
 
+                    var creatorQuery = "SELECT creator, email FROM surveys WHERE id = @OldId";
+                    var surveyData = dbManager.select(db, creatorQuery);
+
+                    var creatorId = surveyData[0]["creator"];
+                    var creatorEmail = surveyData[0]["email"];
+
+                    var accessQuery = @$"SELECT grant_access_by_email({creatorId}, '{creatorEmail}');";
+                    dbManager.select(db, accessQuery);
+
                     var pOld = cmd.CreateParameter();
                     pOld.ParameterName = "@OldId";
                     pOld.Value = surveyId;
