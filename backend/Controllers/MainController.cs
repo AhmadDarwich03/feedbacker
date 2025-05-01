@@ -517,14 +517,13 @@ namespace backend.Controllers
                         RETURNING id;                       -- very PostgreSQL
                     ";
 
-                    var creatorQuery = "SELECT creator, email FROM surveys WHERE id = @OldId";
+                    var creatorQuery = $"SELECT creator FROM surveys WHERE id = {surveyId}";
                     var surveyData = dbManager.select(db, creatorQuery);
+                    var creatorId = surveyData[0]["creator"];
 
-                    var emailQuery = "SELECT email FROM accounts WHERE id = @OldId";
+                    var emailQuery = $"SELECT email FROM accounts WHERE id = {creatorId}";
                     var emailData = dbManager.select(db, emailQuery);
                     var creatorEmail = emailData[0]["email"].ToString();
-                
-                    var creatorId = surveyData[0]["creator"];
 
                     var accessQuery = @$"SELECT grant_access_by_email({creatorId}, '{creatorEmail}');";
                     dbManager.select(db, accessQuery);
