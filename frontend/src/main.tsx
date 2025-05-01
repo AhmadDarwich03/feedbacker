@@ -24,6 +24,7 @@ import ThanksPage from "./pages/ThanksPage.tsx";
 import ResultPage from "./pages/user/ResultPage.tsx";
 import Preview from "./pages/user/Preview.tsx";
 import AlreadyAnswered from "./pages/AlreadyAnswered.tsx";
+import TemplateListPage from "./pages/user/TemplateListPage.tsx";
 
 import UserDashboard from "./pages/user/dashboard.tsx";
 import AdminDashboard from "./pages/admin/Dashboard.tsx";
@@ -45,6 +46,7 @@ const router = createBrowserRouter(
       <Route path="survey/:surveyId/:surveyName/:anonId" element={<AnswerSurvey />} />
       <Route path="thankyou" element={<ThanksPage />} />
       <Route path="already-answered" element={<AlreadyAnswered />} />
+      <Route path="/survey-template" element={<TemplateListPage />} />
       <Route element={<AdminRoutes />}>
         <Route path="/dashboard" element={< AdminDashboard />} />
         <Route path="/admin/survey-creation/:surveyId" element={<SurveyCreation />} />
