@@ -520,8 +520,11 @@ namespace backend.Controllers
                     var creatorQuery = "SELECT creator, email FROM surveys WHERE id = @OldId";
                     var surveyData = dbManager.select(db, creatorQuery);
 
+                    var emailQuery = "SELECT email FROM accounts WHERE id = @OldId";
+                    var emailData = dbManager.select(db, emailQuery);
+                    var creatorEmail = emailData[0]["email"].ToString();
+                
                     var creatorId = surveyData[0]["creator"];
-                    var creatorEmail = surveyData[0]["email"];
 
                     var accessQuery = @$"SELECT grant_access_by_email({creatorId}, '{creatorEmail}');";
                     dbManager.select(db, accessQuery);
