@@ -176,6 +176,9 @@ namespace backend.Controllers
                     var surveyIdQuery = @$"SELECT id FROM surveys WHERE title = '{surveyModel.SurveyName}';";
                     var surveyData = dbManager.select(db, surveyIdQuery);
 
+                    var accessQuery = @$"INSERT INTO answer_access (survey_id, account_id) VALUES ({surveyData[0]["id"]}, {surveyModel.SurveyCreator});";
+                    dbManager.insert(db, accessQuery);
+
                     _logger.LogInformation($"Survey {surveyModel.SurveyName} created successfully.");
 
                     return Ok(new
@@ -255,7 +258,7 @@ namespace backend.Controllers
         public IActionResult AddQuestion([FromBody] QuestionModel questionCreationModel)
         {
             var db = dbManager.connect();
-            var query = @$"CALL add_question('{questionCreationModel.SurveyId}', '{questionCreationModel.QuestionText}', '{questionCreationModel.AnswerType}');";
+            var query = @$"CALL add_question('{questionCreationModel.SurveyId}', '{questionCreationModel.QuestionText}','{questionCreationModel.Position}', '{questionCreationModel.AnswerType}');";
             if (dbManager.insert(db, query))
             {
                 _logger.LogInformation($"Question added successfully.");
@@ -425,10 +428,16 @@ namespace backend.Controllers
         }
 
         [HttpGet("survey/get-survey-answers")]
-        public IActionResult GetSurveyAnswers([FromQuery] int surveyId)
+        public IActionResult GetSurveyAnswers([FromQuery] int surveyId, int userId)
         {
             try
             {
+
+                if (!CheckAccess(userId, surveyId))
+                {
+                    return StatusCode(StatusCodes.Status401Unauthorized, new { message = "You do not have access to this survey." });
+                }
+
                 using (var db = dbManager.connect())
                 {
                     var query = @$"SELECT * FROM answers WHERE survey_id = '{surveyId}';";
@@ -468,10 +477,45 @@ namespace backend.Controllers
             }
         }
 
+        [HttpPut("survey/send-result")]
+        public async Task<IActionResult> SendResult([FromBody] SurveySenderModel accessModel)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    for (int i = 0; i < accessModel.Emails.Length; i++)
+                    {
+
+                        var accessQuery = @$"SELECT grant_access_by_email({accessModel.SurveyId}, '{accessModel.Emails[i]}');";
+                        dbManager.insert(db, accessQuery);
+
+                        var emailBody = @$"
+                        <p>Hej!<br>Du har fått tillgång till svaren för enkäten '{accessModel.SurveyTitle}'.<br>
+                        Klicka på länken nedan för att komma till enkätens svar.<br>
+                        <a href=""http://localhost:5173/result/{accessModel.SurveyId}/{accessModel.SurveyTitle}"">Enkätens svar</a>
+                        </p>";
+                        var emailSent = await emailService.SendEmail(accessModel.Emails[i].ToLower(), $"Enkätens svar: {accessModel.SurveyTitle}", emailBody);
+                        if (!emailSent)
+                        {
+                            _logger.LogError("Failed to send email.");
+                            return StatusCode(500, new { message = "Failed to send email." });
+                        }
+                    }
+                }
+                return Ok(new { message = "Survey result sent successfully!" });
+            }
+            catch
+            {
+                _logger.LogError("An error occurred when sending survey result.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to send survey result." });
+            }
+
+        }
+
         [HttpPut("survey/send-survey")]
         public async Task<IActionResult> SendSurvey([FromBody] SurveySenderModel senderModel)
         {
-            System.Console.WriteLine(senderModel.Emails[0]);
             for (int i = 0; i < senderModel?.Emails?.Length; i++)
             {
                 string? anon_id = ShortId.Generate();
@@ -485,11 +529,26 @@ namespace backend.Controllers
                 var emailSent = await emailService.SendEmail(senderModel.Emails[i].ToLower(), $"Formulär att svara på: {senderModel.SurveyTitle}", emailBody);
                 if (!emailSent)
                 {
-                    _logger.LogError("Failed to send verification email.");
-                    return StatusCode(500, new { message = "Failed to send verification email." });
+                    _logger.LogError("Failed to send email.");
+                    return StatusCode(500, new { message = "Failed to send email." });
                 }
             }
             return Ok(new { message = "Survey sent successfully!" });
+        }
+
+        public bool CheckAccess(int userId, int surveyId)
+        {
+            System.Console.WriteLine($"Checking access for user {userId} to survey {surveyId}");
+            bool viewerOk = false;
+            using (var db = dbManager.connect())
+            {
+                var query = @$"SELECT check_access({surveyId}, {userId}) AS is_valid;";
+                var result = dbManager.select(db, query);
+
+                if (result.Count > 0)
+                    viewerOk = Convert.ToBoolean(result[0]["is_valid"]);
+            }
+            return viewerOk;
         }
 
         public bool CheckToken(int userId, string? token)

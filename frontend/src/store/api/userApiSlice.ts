@@ -80,7 +80,7 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
         invalidatesTags: ["User"],
         }),
-        addQuestion: builder.mutation<any, { SurveyId: number; QuestionText: string; AnswerType: string }>({
+        addQuestion: builder.mutation<any, { SurveyId: number; QuestionText: string; AnswerType: string; Position: number; }>({
             query: (surveyData) => ({
                 url: "/api/user/survey/add-question",
                 method: "POST",
@@ -154,10 +154,11 @@ export const mainApi = apiSlice.injectEndpoints({
         }),
         invalidatesTags: ["Question"],
         }),
-        getSurveyAnswers: builder.query<any, { SurveyId: number; }>({
-            query: ({ SurveyId }) => ({
-                url: `/api/user/survey/get-survey-answers?surveyId=${SurveyId}`,
+        getSurveyAnswers: builder.query<any, { SurveyId: number; userId: number;}>({
+            query: ({ SurveyId, userId }) => ({
+                url: `/api/user/survey/get-survey-answers?surveyId=${SurveyId}&userId=${userId}`,
                 method: "GET",
+                headers: { "Content-Type": "application/json" }
             }),
             providesTags: ["Question"],
         }),
@@ -177,8 +178,16 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ["Question"],
         }),
+        sendSurveyResult: builder.mutation<any, { SurveyId: number; SurveyTitle: string; Emails: string[] }>({
+            query: (data) => ({
+                url: "/api/user/survey/send-result", // Backend endpoint
+                method: "PUT", // HTTP method
+                body: data, // data sent to the backend
+                headers: { "Content-type": "application/json" }, // Specify that the data is in JSON format
+            }),
+        }),
     }),
- });
+});
 
 export const {
     useGetUsersQuery,
@@ -202,4 +211,5 @@ export const {
     useGetSurveyAnswersQuery,
     useGetParticipantsQuery,
     useSendSurveyMutation,
+    useSendSurveyResultMutation,
 } = mainApi;
