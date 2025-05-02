@@ -234,6 +234,9 @@ namespace backend.Controllers
                     var query = @$"DELETE FROM questions WHERE survey_id = '{surveyModel.SurveyId}';";
                     dbManager.delete(db, query);
 
+                    query = @$"DELETE FROM answer_access WHERE survey_id = '{surveyModel.SurveyId}';";
+                    dbManager.delete(db, query);
+
                     query = @$"DELETE FROM surveys WHERE id = '{surveyModel.SurveyId}';";
                     int affectedRows = dbManager.delete(db, query);
                     dbManager.close(db);
