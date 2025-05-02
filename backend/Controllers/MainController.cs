@@ -517,17 +517,6 @@ namespace backend.Controllers
                         RETURNING id;                       -- very PostgreSQL
                     ";
 
-                    var creatorQuery = $"SELECT creator FROM surveys WHERE id = {surveyId}";
-                    var surveyData = dbManager.select(db, creatorQuery);
-                    var creatorId = surveyData[0]["creator"];
-
-                    var emailQuery = $"SELECT email FROM accounts WHERE id = {creatorId}";
-                    var emailData = dbManager.select(db, emailQuery);
-                    var creatorEmail = emailData[0]["email"].ToString();
-
-                    var accessQuery = @$"SELECT grant_access_by_email({creatorId}, '{creatorEmail}');";
-                    dbManager.select(db, accessQuery);
-
                     var pOld = cmd.CreateParameter();
                     pOld.ParameterName = "@OldId";
                     pOld.Value = surveyId;
@@ -562,6 +551,17 @@ namespace backend.Controllers
                     pOld2.ParameterName = "@OldId";
                     pOld2.Value = surveyId;
                     cmd.Parameters.Add(pOld2);
+
+                    var creatorQuery = $@"SELECT creator FROM surveys WHERE id = {newSurveyId};";
+                    var creatorResult = dbManager.select(db, creatorQuery);
+                    var creatorId = creatorResult[0]["creator"];
+
+                    var emailQuery = $@"SELECT email FROM accounts WHERE id = {creatorId};";
+                    var emailResult = dbManager.select(db, emailQuery);
+                    var email = emailResult[0]["email"];
+
+                    var accessQuery = $@"SELECT grant_access_by_email({newSurveyId}, '{email}');";
+                    dbManager.select(db, accessQuery);
 
                     cmd.ExecuteNonQuery();
                 }
