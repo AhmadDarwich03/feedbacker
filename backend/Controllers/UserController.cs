@@ -567,6 +567,51 @@ namespace backend.Controllers
             }
         }
 
+        [HttpGet("survey/get-all-templates")]
+        public IActionResult GetAllTemplates()
+        {
+            try
+            {
+                // Define the path to the Templates folder
+                var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                // Check if the folder exists
+                if (!Directory.Exists(folder))
+                {
+                    return NotFound(new { message = "Templates folder not found." });
+                }
+
+                // Get all files in the Templates folder
+                var files = Directory.GetFiles(folder, "*.json");
+
+                // Create a dictionary to store file names and their SurveyName values
+                var templates = new Dictionary<string, string>();
+
+                foreach (var file in files)
+                {
+                    // Read the content of the file
+                    var content = System.IO.File.ReadAllText(file);
+
+                    // Parse the JSON content
+                    var jsonData = System.Text.Json.JsonDocument.Parse(content);
+
+                    // Extract the SurveyName property
+                    if (jsonData.RootElement.TryGetProperty("SurveyName", out var surveyName))
+                    {
+                        // Add the file name (without extension) and SurveyName to the dictionary
+                        templates[Path.GetFileNameWithoutExtension(file)] = surveyName.GetString();
+                    }
+                }
+
+                return Ok(templates);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while retrieving the list of templates.");
+                return StatusCode(500, new { message = "Failed to retrieve templates." });
+            }
+        }
+
         public bool CheckToken(int userId, string? token)
         {
             /* Compares if the hashed token is equal to the unhashed token in database */
