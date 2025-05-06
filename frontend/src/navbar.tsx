@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IoChevronBackOutline,IoChevronForwardOutline, IoHomeOutline, IoLogInOutline, IoPersonOutline} from "react-icons/io5";
+import { IoChevronBackOutline,IoChevronForwardOutline, IoHomeOutline, IoLogInOutline, IoPersonOutline, IoPeopleOutline } from "react-icons/io5";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "/TV_logo_symbol_rgb_rod.png";
 import Cookies from "js-cookie";
@@ -31,6 +31,10 @@ const Sidebar = () => {
         <Link to="/" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
           <IoHomeOutline size={28} />
           {!collapsed && <p>Hem</p>}
+        </Link>
+        <Link to="/shared-results" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
+          <IoPeopleOutline size={28} />
+          {!collapsed && <p>Delade resultat</p>}
         </Link>
         <Link to="/account" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
           <IoPersonOutline size={28} />
