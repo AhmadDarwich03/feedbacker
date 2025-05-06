@@ -407,6 +407,30 @@ namespace backend.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve surveys." });
             }
         }
+
+        [HttpGet("survey/get-survey-access")]
+        public IActionResult GetSurveyAccess([FromQuery] int userId)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT survey_id FROM answer_access WHERE account_id = {userId};";
+                    var result = dbManager.select(db, query);
+                    if (result.Count == 0)
+                    {
+                        return Ok(new List<object>());
+                    }
+                    return Ok(result);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred when retrieving survey access.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey access." });
+            }
+        }
+
         [HttpPut("survey/update-question-position")]
         public IActionResult UpdateQuestionPosition([FromBody] QuestionModel updateQuestionPositionModel)
         {
