@@ -19,8 +19,8 @@ const PieAnswer = ({ answers }: PieAnswerProps) => {
   ).length;
 
   const pieData = [
-    { name: "Sant", value: trueCount },
-    { name: "Falskt", value: falseCount },
+    { name: "Ja", value: trueCount },
+    { name: "Nej", value: falseCount },
   ];
 
   const COLORS = ["green", "red"];
@@ -63,7 +63,7 @@ const PieAnswer = ({ answers }: PieAnswerProps) => {
               {pieData.map((entry, index) => (
                 <Cell
                   key={index}
-                  fill={entry.name === "Falskt" ? "red" : "green"}
+                  fill={entry.name === "Nej" ? "red" : "green"}
                 />
               ))}
             </Bar>
