@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 
-const UserDashboard = () => {
+const SharedResults = () => {
     const [surveys, setSurveys] = useState<{ surveyId: number; title: string; description: string; created_at: string }[]>([]);
     const [loading, setLoading] = useState(true);
     const [name, setName] = useState("");
@@ -73,4 +73,4 @@ const UserDashboard = () => {
     );
 };
 
-export default UserDashboard;
+export default SharedResults;
