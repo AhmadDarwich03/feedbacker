@@ -420,11 +420,13 @@ namespace backend.Controllers
                             s.title,
                             s.description,
                             s.created_at,
-                            s.creator
+                            CONCAT(a.firstname, ' ', a.lastname) AS creator_name
                         FROM
                             answer_access AS aa
                         JOIN
                             surveys AS s ON aa.survey_id = s.id
+                        JOIN
+                            accounts AS a ON s.creator = a.id
                         WHERE
                             aa.account_id = {userId}
                             AND aa.account_id != s.creator;";
