@@ -415,7 +415,15 @@ namespace backend.Controllers
             {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$"SELECT survey_id FROM answer_access WHERE account_id = {userId};";
+                    var query = @$"SELECT
+                                aa.survey_id,
+                                s.title,
+                                s.description,
+                                s.created_at
+                            FROM
+                                answer_access AS aa
+                            JOIN
+                                surveys AS s ON aa.survey_id = s.id WHERE account_id = {userId};";
                     var result = dbManager.select(db, query);
                     if (result.Count == 0)
                     {
