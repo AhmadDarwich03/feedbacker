@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
 import { useGetSurveyAccessQuery, useGetAccountInfoQuery } from "../../store/api/userApiSlice";
-import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 
 const SharedResults = () => {
-    const [surveys, setSurveys] = useState<{ surveyId: number; title: string; description: string; created_at: string }[]>([]);
+    const [surveys, setSurveys] = useState<{ surveyId: number; title: string; creator_name: string; description: string; created_at: string }[]>([]);
     const [loading, setLoading] = useState(true);
     const [name, setName] = useState("");
     const navigate = useNavigate();
@@ -26,7 +25,8 @@ const SharedResults = () => {
                 surveyId: survey.id,
                 title: survey.title,
                 description: survey.description,
-                created_at: survey.created_at
+                created_at: survey.created_at,
+                creator_name: survey.creator_name,
             })));
             setLoading(false);
         } else {
@@ -62,6 +62,7 @@ const SharedResults = () => {
                                         </h2>
                                         <p className="text-sm text-gray-500">{new Date(survey.created_at).toLocaleDateString()}</p>
                                     </div>
+                                    <p className="text-sm text-gray-500 pl-4">Skapad av: {survey.creator_name}</p>
                                 </div>
                                 <div className="relative flex justify-end p-2">
                                 </div>
