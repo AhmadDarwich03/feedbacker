@@ -419,7 +419,8 @@ namespace backend.Controllers
                             aa.survey_id,
                             s.title,
                             s.description,
-                            s.created_at
+                            s.created_at,
+                            s.creator
                         FROM
                             answer_access AS aa
                         JOIN
