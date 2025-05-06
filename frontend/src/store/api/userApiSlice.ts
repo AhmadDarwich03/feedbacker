@@ -180,11 +180,18 @@ export const mainApi = apiSlice.injectEndpoints({
         }),
         sendSurveyResult: builder.mutation<any, { SurveyId: number; SurveyTitle: string; Emails: string[] }>({
             query: (data) => ({
-                url: "/api/user/survey/send-result", // Backend endpoint
-                method: "PUT", // HTTP method
-                body: data, // data sent to the backend
-                headers: { "Content-type": "application/json" }, // Specify that the data is in JSON format
+                url: "/api/user/survey/send-result",
+                method: "PUT",
+                body: data,
+                headers: { "Content-type": "application/json" },
             }),
+        }),
+        getSurveyAccess: builder.query<any, { userId: number; }>({
+            query: ({ userId }) => ({
+                url: `/api/user/survey/get-survey-access?userId=${userId}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
         }),
     }),
 });
@@ -212,4 +219,5 @@ export const {
     useGetParticipantsQuery,
     useSendSurveyMutation,
     useSendSurveyResultMutation,
+    useGetSurveyAccessQuery,
 } = mainApi;
