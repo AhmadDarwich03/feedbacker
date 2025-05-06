@@ -426,7 +426,7 @@ namespace backend.Controllers
                             surveys AS s ON aa.survey_id = s.id
                         WHERE
                             aa.account_id = {userId}
-                            AND aa.account_id != s.creator_id;";
+                            AND aa.account_id != s.creator;";
                     var result = dbManager.select(db, query);
                     if (result.Count == 0)
                     {
