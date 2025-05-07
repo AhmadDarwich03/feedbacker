@@ -60,13 +60,15 @@ $$;
 CREATE PROCEDURE add_question(
     survey_id INT,
     question TEXT,
+    question_position INT,
     answer_type ANSWER_TYPES
 )
 LANGUAGE SQL
 AS $$
-    INSERT INTO questions (survey_id, question, answer_type)
-    VALUES (survey_id, question, answer_type);
+    INSERT INTO questions (survey_id, question, answer_type, position)
+    VALUES (survey_id, question, answer_type, question_position);
 $$;
+
 
 CREATE PROCEDURE answer_question(
     question_id INT,

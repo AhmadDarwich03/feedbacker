@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useState } from "react";
-import { useGetSurveyQuery } from "../../store/api/mainApiSlice";
-import { useGetSurveyQuestionsQuery } from "../../store/api/userApiSlice";
+
+import { useGetSurveyQuestionsQuery , useGetSurveyInformationQuery} from "../../store/api/userApiSlice";
 import QuestionCard from "../../components/QuestionCard";
 import { IoArrowBack } from "react-icons/io5";
 import "react-toastify/dist/ReactToastify.css";
@@ -13,7 +13,7 @@ const Preview = () => {
   const numericSurveyId = parseInt(surveyId || "0", 10);
 
   const { data: questions } = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
-  const { data: surveyInfo, isLoading: isSurveyLoading, error: surveyError } = useGetSurveyQuery({ SurveyId: numericSurveyId });
+  const { data: surveyInfo, isLoading: isSurveyLoading, error: surveyError } = useGetSurveyInformationQuery({ SurveyId: numericSurveyId });
 
   const [answers, setAnswers] = useState<{ [key: number]: string }>({});
   const [email, setEmail] = useState("");

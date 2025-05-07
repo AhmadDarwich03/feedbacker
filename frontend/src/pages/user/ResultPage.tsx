@@ -2,7 +2,7 @@
 import { IoArrowBack, IoPeopleOutline, IoShareSocialOutline,IoCloudDownloadOutline} from "react-icons/io5";
 import { useGetParticipantsQuery, useGetSurveyAnswersQuery, useSendSurveyResultMutation, useGetSurveyInformationQuery } from "../../store/api/userApiSlice";
 import { useGetSurveyQuestionsQuery, useSaveAnswersAsExcelMutation} from "../../store/api/mainApiSlice";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Cookies from "js-cookie";
@@ -33,7 +33,7 @@ const ResultPage = () => {
   const [emailInput, setEmailInput] = useState("");
   const [emailList, setEmailList] = useState<string[]>([]);
   const SurveyInformation = useGetSurveyInformationQuery({ SurveyId: numericSurveyId });
-
+  const navigate = useNavigate();
 
   const addEmailToList = () => {
     const trimmed = emailInput.trim();
@@ -73,7 +73,7 @@ const ResultPage = () => {
   return (
     <>
       <div className="flex justify-start items-center mt-2 ml-2 mb-4">
-        <button className="px-4 py-2 text-white text-sm flex items-center hover:text-gray-900 group" onClick={() => window.history.back()}>
+        <button className="px-4 py-2 text-white text-sm flex items-center hover:text-gray-900 group" onClick={() => navigate("/")}>
           <IoArrowBack className="mr-2 text-2xl" />
           <span>Tillbaka</span>
         </button>

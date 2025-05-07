@@ -234,6 +234,9 @@ namespace backend.Controllers
                     var query = @$"DELETE FROM questions WHERE survey_id = '{surveyModel.SurveyId}';";
                     dbManager.delete(db, query);
 
+                    query = @$"DELETE FROM answer_access WHERE survey_id = '{surveyModel.SurveyId}';";
+                    dbManager.delete(db, query);
+
                     query = @$"DELETE FROM surveys WHERE id = '{surveyModel.SurveyId}';";
                     int affectedRows = dbManager.delete(db, query);
                     dbManager.close(db);
@@ -258,7 +261,7 @@ namespace backend.Controllers
         public IActionResult AddQuestion([FromBody] QuestionModel questionCreationModel)
         {
             var db = dbManager.connect();
-            var query = @$"CALL add_question('{questionCreationModel.SurveyId}', '{questionCreationModel.QuestionText}', '{questionCreationModel.AnswerType}');";
+            var query = @$"CALL add_question('{questionCreationModel.SurveyId}', '{questionCreationModel.QuestionText}','{questionCreationModel.Position}', '{questionCreationModel.AnswerType}');";
             if (dbManager.insert(db, query))
             {
                 _logger.LogInformation($"Question added successfully.");
