@@ -612,6 +612,91 @@ namespace backend.Controllers
             }
         }
 
+        [HttpGet("survey/save-survey-as-template")]
+        public IActionResult SaveSurveyAsTemplate([FromQuery] int surveyId)
+        {
+        try
+        {
+            using (var db = dbManager.connect())
+            {
+                // Query the survey details
+                var surveyQuery = @$"SELECT id, title, description, creator FROM surveys WHERE id = {surveyId};";
+                var surveyResult = dbManager.select(db, surveyQuery);
+                if (surveyResult.Count == 0)
+                {
+                    return NotFound(new { message = "Survey not found." });
+                }
+
+                // Query the questions for the survey
+                var questionsQuery = @$"SELECT question AS QuestionText, answer_type AS AnswerType FROM questions WHERE survey_id = {surveyId};";
+                var questionsResult = dbManager.select(db, questionsQuery);
+
+                // Map the results to the JSON structure
+                var surveyData = new
+                {
+                    SurveyCreator = surveyResult[0]["creator"],
+                    SurveyName = surveyResult[0]["title"]?.ToString(),
+                    SurveyDescription = surveyResult[0]["description"]?.ToString(),
+                    Questions = questionsResult.Select(row => new
+                    {
+                        QuestionText = row["questiontext"]?.ToString(),
+                        AnswerType = row["answertype"]?.ToString()
+                    }).ToList()
+                };
+
+                // Sanitize the survey title for the file name
+                string surveyTitle = surveyResult[0]["title"]?.ToString() ?? "untitled";
+                surveyTitle = SanitizeFileName(surveyTitle);
+
+                // Define the path to the Templates folder
+                var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                // Create the Templates folder if it doesn't exist
+                if (!Directory.Exists(folder))
+                {
+                    Directory.CreateDirectory(folder);
+                }
+
+                // Create the file name
+                string fileName = $"{surveyTitle}.json";
+                string filePath = Path.Combine(folder, fileName);
+
+                // Serialize the survey data to JSON and write it to the file
+                var json = System.Text.Json.JsonSerializer.Serialize(
+                    surveyData,
+                    new System.Text.Json.JsonSerializerOptions
+                    {
+                        WriteIndented = true,
+                        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+                    }
+                );
+                System.IO.File.WriteAllText(filePath, json);
+
+                return Ok(new { message = "Survey saved as template successfully.", fileName });
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "An error occurred while saving the survey as a template.");
+            return StatusCode(500, new { message = "Failed to save survey as template." });
+        }
+        }
+
+        private string SanitizeFileName(string input)
+        {
+            // Remove special characters
+            var invalidChars = Path.GetInvalidFileNameChars();
+            string sanitized = new string(input.Where(c => !invalidChars.Contains(c)).ToArray());
+
+            // Replace å, ä, ö with empty strings
+            sanitized = sanitized.Replace("å", "a")
+                                .Replace("ä", "a")
+                                .Replace("ö", "o");
+
+            // Replace spaces with underscores and convert to lowercase
+            return sanitized.Replace(" ", "_").ToLower();
+        }
+
         public bool CheckToken(int userId, string? token)
         {
             /* Compares if the hashed token is equal to the unhashed token in database */
