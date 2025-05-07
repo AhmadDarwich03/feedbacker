@@ -16,6 +16,13 @@ const ResultPage = () => {
   const numericSurveyId = parseInt(surveyId || "0", 10);
   const { data: participants, isLoading, isError } = useGetParticipantsQuery({ SurveyId: numericSurveyId });
   const [saveAnswersAsExcel] = useSaveAnswersAsExcelMutation();
+  const navigate = useNavigate();
+
+  if (!userId) {
+    toast.error("Du måste vara inloggad för att se resultaten.");
+    navigate("/login");
+    return;
+  }
 
   const shouldFetchAnswers = (participants ?? 0) >= 5;
   const { data: surveyQuestions } = useGetSurveyQuestionsQuery(
@@ -33,7 +40,6 @@ const ResultPage = () => {
   const [emailInput, setEmailInput] = useState("");
   const [emailList, setEmailList] = useState<string[]>([]);
   const SurveyInformation = useGetSurveyInformationQuery({ SurveyId: numericSurveyId });
-  const navigate = useNavigate();
 
   const addEmailToList = () => {
     const trimmed = emailInput.trim();
