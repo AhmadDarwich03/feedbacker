@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import Cookies from "js-cookie";
 
 const TemplateListPage = () => {
   const navigate = useNavigate();
@@ -8,21 +9,34 @@ const TemplateListPage = () => {
   const templates = [
     { id: "medarbetarundersokning", title: "Medarbetarundersökning" },
   ];
-
+  // Hämtar mallar från servern när användaren klickar på en mall
   const handleUseTemplate = async (templateId: string) => {
-    try {
-      const res = await fetch(`/api/user/survey/get-survey-template/${templateId}`);
+    try { //Hämtar mall-filen via API-anrop
+      const res = await fetch(`http://localhost:5172/api/user/survey/get-survey-template/${templateId}`);
+      //const res = await fetch(`/api/user/survey/get-survey-template/${templateId}`);
       
       if (!res.ok) throw new Error("Kunde inte hämta mallen");
-  
+      // Kollar om svaret är JSON
       const contentType = res.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
         throw new Error("Svar är inte JSON – servern kanske skickar HTML?");
       }
-  
-      const json = await res.json();
-      console.log(json);
-      toast.success("Mallen har laddats in!");
+      //Läser in mallen som ett JSON-objekt
+      const template = await res.json();
+      console.log("Mallen:", template);
+
+      //Hämtar user-id från cookies och omvandlar det till ett heltal
+      const userId =parseInt(Cookies.get("userId") || "0", 10);
+      //Om talet är giltigt så sätts det i SurveyCreator-mallen
+      if (userId > 0) {
+        template.SurveyCreator = userId;
+      } else {
+        console.error("Ogiltigt userId:", userId);
+        toast.error("Ogiltigt användar-ID");
+        return;
+      }
+      //Visar mallen i SurveyCreator
+      console.log("Mallen med userId:", template);
   
     } catch (error) {
       console.error("Error fetching template:", error);
