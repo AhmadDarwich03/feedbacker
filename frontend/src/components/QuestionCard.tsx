@@ -7,13 +7,13 @@ const QuestionCard = ({
 }) => {
   return (
     <div className="relative mt-2 p-4 bg-gray-100">
-      <p>{question.text}</p>
+      <p className="text-xl sm:text-lg font-medium break-words">{question.text}</p>
 
       {question.answerType === "truefalse" ? (
-        <div className="flex gap-4 mt-2">
+        <div className="flex flex-wrap gap-4 mt-2">
           <button
             onClick={() => handleAnswerSubmit(question.id, "true")}
-            className={`px-4 py-2 rounded-md ${
+            className={`px-6 py-4 sm:px-4 sm:py-2 rounded-md ${
               question.answer === "true"
                 ? "bg-green-600 text-white"
                 : "bg-green-500 text-white hover:bg-green-600 opacity-60 hover:opacity-100"
@@ -23,7 +23,7 @@ const QuestionCard = ({
           </button>
           <button
             onClick={() => handleAnswerSubmit(question.id, "false")}
-            className={`px-4 py-2 rounded-md ${
+            className={`px-6 py-4 sm:px-4 sm:py-2 rounded-md ${
               question.answer === "false"
                 ? "bg-red-600 text-white"
                 : "bg-red-500 text-white hover:bg-red-600 opacity-60 hover:opacity-100"
@@ -33,7 +33,7 @@ const QuestionCard = ({
           </button>
         </div>
       ) : question.answerType === "trafficlight" ? (
-        <div className="flex gap-4 mt-2">
+        <div className="flex flex-wrap gap-4 mt-2">
           {["Röd", "Gul", "Grön"].map((color, index) => (
             <label key={color} className="flex items-center gap-2 cursor-pointer">
               <input
@@ -44,7 +44,7 @@ const QuestionCard = ({
                 className="hidden"
               />
               <span
-                className={`px-4 py-2 rounded-md ${
+                className={`px-6 py-4 sm:px-4 sm:py-2 rounded-md ${
                   ["red", "yellow", "green"][index] === "red"
                     ? "bg-red-500"
                     : ["red", "yellow", "green"][index] === "yellow"
@@ -62,12 +62,12 @@ const QuestionCard = ({
           <textarea
             value={question.answer || ""}
             onChange={(e) => handleAnswerSubmit(question.id, e.target.value)}
-            className="w-9/10 p-2 border rounded-md"
+            className="w-full p-4 sm:p-2 text-lg sm:text-base border rounded-md"
             placeholder="Skriv ditt svar här..."
           />
         </div>
       ) : question.answerType === "scale" ? (
-        <div className="flex gap-4 mt-2">
+        <div className="flex flex-wrap gap-2 mt-2">
           {[1, 2, 3, 4, 5].map((num) => (
             <label key={num} className="flex items-center gap-2 cursor-pointer">
               <input
@@ -78,7 +78,7 @@ const QuestionCard = ({
                 className="hidden"
               />
               <span
-                className={`px-4 py-2 rounded-md ${
+                className={`px-5 py-3 sm:px-4 sm:py-2 rounded-md ${
                   question.answer === num.toString()
                     ? "bg-red-600 text-white"
                     : "bg-red-500 text-white hover:bg-red-600 opacity-60 hover:opacity-100"
