@@ -18,12 +18,6 @@ const ResultPage = () => {
   const [saveAnswersAsExcel] = useSaveAnswersAsExcelMutation();
   const navigate = useNavigate();
 
-  if (!userId) {
-    toast.error("Du måste vara inloggad för att se resultaten.");
-    navigate("/login");
-    return;
-  }
-
   const shouldFetchAnswers = (participants ?? 0) >= 5;
   const { data: surveyQuestions } = useGetSurveyQuestionsQuery(
     { SurveyId: numericSurveyId },
