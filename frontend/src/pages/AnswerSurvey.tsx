@@ -71,9 +71,9 @@ const AnswerSurvey = () => {
   }
 
   return (
-    <div className="flex mr-2 mt-4 ml-2 gap-4 rounded-lg justify-center items-center overflow-auto">
-      <div className="w-3/5 p-4 border rounded-lg shadow-md h-full bg-slate-100 overflow-auto">
-        <h1 className="text-2xl font-bold mb-2">{surveyInfo?.title}</h1>
+    <div className="flex flex-col md:flex-row mr-2 mt-4 ml-2 gap-4 rounded-lg justify-center items-center overflow-auto">
+      <div className="w-full md:w-3/5 p-4 border rounded-lg shadow-md h-full bg-slate-100 overflow-auto">
+        <h1 className="text-xl md:text-2xl font-bold mb-2">{surveyInfo?.title}</h1>
         <p className="text-sm text-gray-600 mb-4">{surveyInfo?.description}</p>
         {questions?.map((question: any, index: number) => (
           <QuestionCard
@@ -87,7 +87,7 @@ const AnswerSurvey = () => {
             handleAnswerSubmit={handleAnswerSubmit}
           />
         ))}
-        <form className="mt-4 p-4 w-9/10">
+        <form className="mt-4 p-4 w-full">
           <label className="block mb-2 text-sm font-medium text-gray-700">
             Vill du ha en kopia av dina svar?
           </label>
@@ -100,7 +100,8 @@ const AnswerSurvey = () => {
           />
         </form>
 
-        <button onClick={handleSubmitAnswers} className="mt-8 ml-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 disabled:opacity-50" 
+        <button onClick={handleSubmitAnswers}
+          className="mt-8 w-full md:w-auto px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 disabled:opacity-50"
           disabled={isLoading}>
           Skicka in svar
           {isLoading && <Spinner className="ms-2" />}
