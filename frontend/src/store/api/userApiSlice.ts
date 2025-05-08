@@ -184,6 +184,12 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["Question"],
         }),
+        saveSurveyAsTemplate: builder.mutation<any, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/save-survey-as-template?surveyId=${SurveyId}`,
+                method: "GET",
+            }),
+        }),
     }),
  });
 
@@ -209,5 +215,6 @@ export const {
     useGetSurveyAnswersQuery,
     useGetParticipantsQuery,
     useSendSurveyMutation,
-    useGetSurveyTemplateQuery
+    useGetSurveyTemplateQuery,
+    useSaveSurveyAsTemplateMutation
 } = mainApi;
