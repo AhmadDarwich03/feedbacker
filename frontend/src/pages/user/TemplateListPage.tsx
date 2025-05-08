@@ -9,17 +9,18 @@ const TemplateListPage = () => {
   const templates = [
     { id: "medarbetarundersokning", title: "Medarbetarundersökning" },
   ];
+
   // Hämtar mallar från servern när användaren klickar på en mall
   const handleUseTemplate = async (templateId: string) => {
     try { //Hämtar mall-filen via API-anrop
       const res = await fetch(`http://localhost:5172/api/user/survey/get-survey-template/${templateId}`);
       //const res = await fetch(`/api/user/survey/get-survey-template/${templateId}`);
-      
       if (!res.ok) throw new Error("Kunde inte hämta mallen");
+
       // Kollar om svaret är JSON
       const contentType = res.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
-        throw new Error("Svar är inte JSON – servern kanske skickar HTML?");
+        throw new Error("Svaret är inte JSON");
       }
       //Läser in mallen som ett JSON-objekt
       const template = await res.json();
@@ -35,9 +36,10 @@ const TemplateListPage = () => {
         toast.error("Ogiltigt användar-ID");
         return;
       }
-      //Visar mallen i SurveyCreator
+      toast.success("Mallen har laddats in!");
+      navigate("/survey-creation", { state: { template } });
+      
       console.log("Mallen med userId:", template);
-  
     } catch (error) {
       console.error("Error fetching template:", error);
       toast.error("Kunde inte hämta mallen");
@@ -48,7 +50,7 @@ const TemplateListPage = () => {
     <div className="p-8">
       <h1 className="text-2xl font-semibold mb-4">Välj en mall</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mx-4">
-        {templates.map((template: any) => (
+        {templates.map((template) => (
           <div
             key={template.id}
             className="bg-white rounded-md shadow-lg overflow-hidden cursor-pointer"
@@ -66,7 +68,6 @@ const TemplateListPage = () => {
       </div>
     </div>
   );
-}
-  
+};
 
 export default TemplateListPage;
