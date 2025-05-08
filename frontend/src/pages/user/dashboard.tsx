@@ -101,10 +101,18 @@ const UserDashboard = () => {
                 <h1 className="text-sm text-gray-800">{name}</h1>
             </div>
             <div className="w-full">
-                <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-500 text-white rounded-md mt-4 ml-4 hover:bg-red-600">
+            <div className="w-full flex gap-4 mt-4 ml-4">
+            <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-500 text-white rounded-md mt-4 ml-4 hover:bg-red-600">
                     Skapa formulär
                 </button>
-
+            <button
+                onClick={() => navigate("/survey-template")}
+                className="px-4 py-2 bg-red-500 text-white rounded-md mt-4 ml-4 hover:bg-red-600"
+            >
+                Skapa från mall
+            </button>
+            </div>
+                
                 {isModalOpen && (
                     <div className="fixed inset-0 flex items-center justify-center bg-slate-100 bg-opacity-50">
                         <div className="bg-white p-6 rounded-lg shadow-lg w-96">
