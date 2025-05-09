@@ -190,6 +190,13 @@ export const mainApi = apiSlice.injectEndpoints({
                 method: "GET",
             }),
         }),
+        createSurveyFromTemplate: builder.mutation<any, any>({
+            query: (templateData) => ({
+                url: `/api/user/survey/create-from-template`,
+                method: "PUT",
+                body: templateData,
+            }),
+        }),
     }),
  });
 
@@ -216,5 +223,6 @@ export const {
     useGetParticipantsQuery,
     useSendSurveyMutation,
     useGetSurveyTemplateQuery,
-    useSaveSurveyAsTemplateMutation
+    useSaveSurveyAsTemplateMutation,
+    useCreateSurveyFromTemplateMutation
 } = mainApi;

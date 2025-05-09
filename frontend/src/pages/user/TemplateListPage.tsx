@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { useCreateSurveyFromTemplateMutation } from "../../store/api/userApiSlice";
 import Cookies from "js-cookie";
 
 const TemplateListPage = () => {
   const navigate = useNavigate();
+  const [createSurveyFromTemplate] = useCreateSurveyFromTemplateMutation();
 
   const templates = [
     { id: "medarbetarundersokning", title: "Medarbetarundersökning" },
@@ -12,9 +14,8 @@ const TemplateListPage = () => {
 
   // Hämtar mallar från servern när användaren klickar på en mall
   const handleUseTemplate = async (templateId: string) => {
-    try { //Hämtar mall-filen via API-anrop
+    try {
       const res = await fetch(`http://localhost:5172/api/user/survey/get-survey-template/${templateId}`);
-      //const res = await fetch(`/api/user/survey/get-survey-template/${templateId}`);
       if (!res.ok) throw new Error("Kunde inte hämta mallen");
 
       // Kollar om svaret är JSON
@@ -29,17 +30,16 @@ const TemplateListPage = () => {
       //Hämtar user-id från cookies och omvandlar det till ett heltal
       const userId =parseInt(Cookies.get("userId") || "0", 10);
       //Om talet är giltigt så sätts det i SurveyCreator-mallen
-      if (userId > 0) {
-        template.SurveyCreator = userId;
-      } else {
-        console.error("Ogiltigt userId:", userId);
+      if (userId <= 0) {
         toast.error("Ogiltigt användar-ID");
         return;
       }
-      toast.success("Mallen har laddats in!");
-      navigate("/survey-creation", { state: { template } });
+      template.SurveyCreator = userId
+      const response = await createSurveyFromTemplate(template).unwrap();
       
-      console.log("Mallen med userId:", template);
+      //Navigera till formuläret.
+      toast.success("Mallen har laddats in!");
+      navigate(`/survey-creation/${response.surveyId}`);
     } catch (error) {
       console.error("Error fetching template:", error);
       toast.error("Kunde inte hämta mallen");
