@@ -10,6 +10,12 @@ DROP FUNCTION IF EXISTS check_token;
 DROP FUNCTION IF EXISTS get_user_surveys;
 DROP FUNCTION IF EXISTS get_user_survey;
 DROP FUNCTION IF EXISTS get_all_surveys;
+DROP FUNCTION IF EXISTS check_access;
+DROP FUNCTION IF EXISTS get_all_users;
+DROP FUNCTION IF EXISTS update_question_position;
+DROP FUNCTION IF EXISTS grant_access_by_email;
+DROP FUNCTION IF EXISTS answer_question;
+DROP FUNCTION IF EXISTS admin_create_account;
 
 
 /* procedures */
@@ -54,13 +60,15 @@ $$;
 CREATE PROCEDURE add_question(
     survey_id INT,
     question TEXT,
+    question_position INT,
     answer_type ANSWER_TYPES
 )
 LANGUAGE SQL
 AS $$
-    INSERT INTO questions (survey_id, question, answer_type)
-    VALUES (survey_id, question, answer_type);
+    INSERT INTO questions (survey_id, question, answer_type, position)
+    VALUES (survey_id, question, answer_type, question_position);
 $$;
+
 
 CREATE PROCEDURE answer_question(
     question_id INT,
@@ -176,4 +184,40 @@ AS $$
     UPDATE questions
     SET position = new_position
     WHERE survey_id = survey_id_param AND id = question_id_param;
+$$;
+
+CREATE FUNCTION check_access(
+    survey_id_param INT,
+    user_id_param INT
+)
+RETURNS BOOLEAN
+LANGUAGE SQL
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+        FROM answer_access
+        WHERE survey_id = survey_id_param AND account_id = user_id_param
+    );
+$$;
+
+CREATE FUNCTION grant_access_by_email(survey_id INT, email_param VARCHAR)
+RETURNS VOID
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    account_id INT;
+BEGIN
+    -- Retrieve the account_id based on the email
+    SELECT id INTO account_id FROM accounts WHERE email = email_param;
+
+    -- Check if the account exists
+    IF account_id IS NULL THEN
+        RAISE EXCEPTION 'Account with email % does not exist', email_param;
+    END IF;
+
+    -- Insert into answer_access table
+    INSERT INTO answer_access (survey_id, account_id)
+    VALUES (survey_id, account_id)
+    ON CONFLICT DO NOTHING; -- Avoid duplicate entries
+END;
 $$;

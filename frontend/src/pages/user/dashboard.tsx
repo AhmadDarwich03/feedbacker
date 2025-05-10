@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { useAddSurveyMutation, useGetSurveysQuery, useDeleteSurveyMutation, useGetAccountInfoQuery } from "../../store/api/userApiSlice";
+import { useCopySurveyMutation } from "../../store/api/mainApiSlice";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
-import { IoTrashOutline, IoClose, IoWarning} from "react-icons/io5";
+import {IoClose, IoWarning, IoEllipsisHorizontal } from "react-icons/io5";
 
 
 const UserDashboard = () => {
@@ -11,12 +12,14 @@ const UserDashboard = () => {
     const [loading, setLoading] = useState(true);
     const [addSurvey] = useAddSurveyMutation();
     const [deleteSurvey] = useDeleteSurveyMutation();
+    const [copySurvey] = useCopySurveyMutation();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [name, setName] = useState("");
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [surveyToDelete, setSurveyToDelete] = useState<number | null>(null);
+    const [surveyMenupopup, setsurveyMenupopup] = useState<number | null>(null);
     const navigate = useNavigate();
 
     const userId = Cookies.get("userId");
@@ -24,7 +27,8 @@ const UserDashboard = () => {
     if (!userId || !token) {
         navigate("/login");
     }
-    const { data } = useGetSurveysQuery({ userId: Number(userId) });
+    const { data, refetch } = useGetSurveysQuery({ userId: Number(userId) });
+
     const { data: accountInfo } = useGetAccountInfoQuery(Number(userId));
 
     useEffect(() => {
@@ -46,6 +50,20 @@ const UserDashboard = () => {
             setName(accountInfo[0].firstname + " " + accountInfo[0].lastname || "Error");
         }
     }, [accountInfo]);
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            const target = event.target as HTMLElement;
+            if (!target.closest(".popup-menu") && !target.closest(".popup-button")) {
+                setsurveyMenupopup(null);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
 
     const handleCreateSurvey = async () => {
         if (title && description) {
@@ -85,6 +103,7 @@ const UserDashboard = () => {
     const confirmDeleteSurvey = (surveyId: number) => {
         setSurveyToDelete(surveyId);
         setIsDeleteModalOpen(true);
+        setsurveyMenupopup(null);
     };
 
     const handleConfirmDelete = async () => {
@@ -95,24 +114,32 @@ const UserDashboard = () => {
         }
     };
 
+    const handleCopySurvey = async (surveyId: number) => {
+        try {
+            const response = await copySurvey({ SurveyId: surveyId });
+            if (response?.data?.newSurveyId) {
+                toast.success("Formulär kopierat");
+                await refetch();
+            } else {
+                toast.error("Misslyckades att kopiera formulär");
+            }
+        } catch (error) {
+            toast.error("Ett fel inträffade vid kopiering");
+        }
+        setsurveyMenupopup(null);
+    };
+    
+
     return (
         <>
             <div className="flex justify-end bg-slate-100 p-4">
                 <h1 className="text-sm text-gray-800">{name}</h1>
             </div>
             <div className="w-full">
-            <div className="w-full flex gap-4 mt-4 ml-4">
-            <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-500 text-white rounded-md mt-4 ml-4 hover:bg-red-600">
+                <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-500 text-white rounded-md mt-4 ml-4 hover:bg-red-600 cursor-pointer">
                     Skapa formulär
                 </button>
-            <button
-                onClick={() => navigate("/survey-template")}
-                className="px-4 py-2 bg-red-500 text-white rounded-md mt-4 ml-4 hover:bg-red-600"
-            >
-                Skapa från mall
-            </button>
-            </div>
-                
+
                 {isModalOpen && (
                     <div className="fixed inset-0 flex items-center justify-center bg-slate-100 bg-opacity-50">
                         <div className="bg-white p-6 rounded-lg shadow-lg w-96">
@@ -145,20 +172,37 @@ const UserDashboard = () => {
                     {loading ? (
                         <p className="ml-4">Laddar formulär...</p>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mx-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mx-4">
                             {surveys.map((survey, index) => (
-                                <div key={index} className="bg-white rounded-md shadow-lg overflow-hidden">
-                                    <a href={`/survey-creation/${survey.surveyId}`} className="block">
-                                        <div className="h-24 bg-red-600"></div>
+                                <div key={index} className="bg-white rounded-md shadow-lg cursor-pointer flex flex-col justify-between min-h-[170px]">
+                                    <div onClick={() => navigate(`/survey-creation/${survey.surveyId}`)}>
+                                        <div className="h-24 bg-red-600 rounded-t-md"></div>
                                         <div className="flex justify-between items-center py-2 px-4">
-                                            <h2 className="text-lg">{survey.title}</h2>
+                                            <h2 className="text-base text-wrap text-gray-700" title={survey.title}>
+                                                {survey.title.length > 20 ? `${survey.title.substring(0, 15)}...` : survey.title}
+                                            </h2>
                                             <p className="text-sm text-gray-500">{new Date(survey.created_at).toLocaleDateString()}</p>
                                         </div>
-                                    </a>
-                                    <div className="flex justify-end p-2">
-                                        <button onClick={() => confirmDeleteSurvey(survey.surveyId)} className="text-gray-700 hover:text-red-600 flex items-center pr-2">
-                                            <IoTrashOutline size={20} />
-                                        </button>
+                                    </div>
+                                    <div className="relative flex justify-end p-2">
+                                        {!isModalOpen && (
+                                            <button onClick={() => setsurveyMenupopup(surveyMenupopup === survey.surveyId ? null : survey.surveyId)}
+                                                className="popup-button text-gray-700 hover:text-gray-800 pr-2 cursor-pointer">
+                                                <IoEllipsisHorizontal size={20} />
+                                            </button>
+                                        )}
+                                        {!isModalOpen && surveyMenupopup === survey.surveyId && (
+                                            <div className="popup-menu absolute right-0 mt-7 bg-white border border-slate-200 rounded shadow-sm z-10">
+                                                <button onClick={() => handleCopySurvey(survey.surveyId)}
+                                                    className="block px-8 py-4 text-sm text-gray-700 hover:bg-gray-100 w-full text-let">
+                                                    Kopiera
+                                                </button>
+                                                <button onClick={() => confirmDeleteSurvey(survey.surveyId)}
+                                                    className="block px-8 py-4 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
+                                                    Radera
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             ))}

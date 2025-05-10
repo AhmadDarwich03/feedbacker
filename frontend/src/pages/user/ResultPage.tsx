@@ -1,13 +1,20 @@
-import { IoArrowBack, IoPeopleOutline } from "react-icons/io5";
-import { useGetParticipantsQuery, useGetSurveyAnswersQuery } from "../../store/api/userApiSlice";
-import { useGetSurveyQuestionsQuery } from "../../store/api/mainApiSlice";
-import { useParams } from "react-router-dom";
+import { IoArrowBack, IoPeopleOutline, IoShareSocialOutline,IoCloudDownloadOutline} from "react-icons/io5";
+import { useGetParticipantsQuery, useGetSurveyAnswersQuery, useSendSurveyResultMutation, useGetSurveyInformationQuery } from "../../store/api/userApiSlice";
+import { useGetSurveyQuestionsQuery, useSaveAnswersAsExcelMutation} from "../../store/api/mainApiSlice";
+import { useParams, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import Cookies from "js-cookie";
 import Answers from "./components/Answers";
+import { useState } from "react";
 
 const ResultPage = () => {
+  const userId = Cookies.get("userId");
+  const userIdNumber = parseInt(userId || "0", 10);
   const { surveyId } = useParams<{ surveyId: string }>();
   const numericSurveyId = parseInt(surveyId || "0", 10);
   const { data: participants, isLoading, isError } = useGetParticipantsQuery({ SurveyId: numericSurveyId });
+  const [saveAnswersAsExcel] = useSaveAnswersAsExcelMutation();
 
   const shouldFetchAnswers = (participants ?? 0) >= 5;
   const { data: surveyQuestions } = useGetSurveyQuestionsQuery(
@@ -15,27 +22,92 @@ const ResultPage = () => {
     { skip: !shouldFetchAnswers }
   );
   const { data: surveyAnswers } = useGetSurveyAnswersQuery(
-    { SurveyId: numericSurveyId },
+    { SurveyId: numericSurveyId, userId: userIdNumber },  
     { skip: !shouldFetchAnswers }
   );
+ 
+  const [sendSurveyResult, { isLoading: isSending }] = useSendSurveyResultMutation();
 
-  console.log("Participants: " + participants);
-  //const { data: surveyQuestions } = useGetSurveyQuestionsQuery({ SurveyId: numericSurveyId });
-  //const { data: surveyAnswers } = useGetSurveyAnswersQuery({ SurveyId: numericSurveyId });
-  //console.log("Participants: ", participants);
-  //console.log(surveyAnswers);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [emailInput, setEmailInput] = useState("");
+  const [emailList, setEmailList] = useState<string[]>([]);
+  const SurveyInformation = useGetSurveyInformationQuery({ SurveyId: numericSurveyId });
+  const navigate = useNavigate();
+
+  const addEmailToList = () => {
+    const trimmed = emailInput.trim();
+    if (trimmed && !emailList.includes(trimmed)) {
+      setEmailList([...emailList, trimmed]);
+      setEmailInput("");
+    }
+  };
+
+  const removeEmail = (emailToRemove: string) => {
+    setEmailList(emailList.filter(email => email !== emailToRemove));
+  };
+
+  const handleSendSurvey = async () => {
+    if (emailList.length === 0) {
+      toast.error("Lägg till minst en e-postadress.");
+      return;
+    }
+
+    try {
+      await sendSurveyResult({
+        SurveyId: numericSurveyId,
+        SurveyTitle: SurveyInformation.data.title,
+        Emails: emailList,
+      }).unwrap();
+      toast.success("Enkäten har skickats!");
+      setIsModalOpen(false);
+      setEmailList([]);
+      setEmailInput("");
+    } catch (error) {
+      console.error("Enkäten kunde inte skickas", error);
+      toast.error("Något gick fel när enkäten skulle skickas.");
+    }
+  };
+
 
   return (
     <>
       <div className="flex justify-start items-center mt-2 ml-2 mb-4">
-        <button className="px-4 py-2 text-white text-sm flex items-center hover:text-gray-900 group" onClick={() => window.history.back()}>
+        <button className="px-4 py-2 text-white text-sm flex items-center hover:text-gray-900 group" onClick={() => navigate("/")}>
           <IoArrowBack className="mr-2 text-2xl" />
           <span>Tillbaka</span>
+        </button>
+        <button className="mr-4 px-4 py-2 text-white bg-green-600 rounded flex items-center hover:bg-green-700" onClick={() => setIsModalOpen(true)}>
+          <IoShareSocialOutline className="mr-2 text-2xl" />
+          <span>Skicka via e-post</span>
         </button>
       </div>
 
       <div className="flex m-h-screen mr-2 ml-2 gap-4 rounded-lg justify-center items-center overflow-auto">
         <div className="w-4/5 p-4 border rounded-lg shadow-md h-full bg-slate-100 overflow-auto">
+          <div className="flex justify-end items-center mt-2 ml-2 mb-4">
+          <button
+            onClick={async () => {
+              const result = await saveAnswersAsExcel({ SurveyId: numericSurveyId });
+
+              if ('data' in result && result.data) {
+                const url = window.URL.createObjectURL(new Blob([result.data]));
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `survey_${numericSurveyId}_answers.xlsx`;
+                link.click();
+                window.URL.revokeObjectURL(url);
+              }
+            }}
+            className={`px-4 py-2 flex items-center border border-slate-300 rounded-lg text-sm text-gray-700 hover:bg-slate-200 ${
+              !shouldFetchAnswers ? "opacity-50 cursor-not-allowed" : ""
+            }`}
+            disabled={!shouldFetchAnswers}
+          >
+            <IoCloudDownloadOutline className="mr-2" size={20} />
+            <span>Ladda ner svaren</span>
+          </button>
+
+          </div>
           <div className="p-4 py-8">
             <div className="border-b-2 border-gray-300 pb-4">
               <h2 className="text-lg font-semibold">Antal svar</h2>
@@ -69,6 +141,63 @@ const ResultPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Modal */}
+      {isModalOpen && (
+      <div className="fixed inset-0 bg-black/20 flex justify-center items-center z-50">
+      <div className="bg-white pt-8 px-6 pb-6 rounded-xl shadow-lg w-full max-w-md relative flex flex-col items-center">
+      {/* Stäng-knappen */}
+      <button onClick={() => setIsModalOpen(false)}
+        className="absolute top-0 left-3 text-gray-500 hover:text-black text-2xl">
+        ×
+      </button>
+
+      {/* Inputfält för e-post */}
+      <input
+        type="email"
+        placeholder="Skriv in e-postadress"
+        value={emailInput}
+        onChange={(e) => setEmailInput(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            addEmailToList();
+          }
+        }}
+        className="border border-gray-300 rounded-md p-2 mb-4 w-full focus:outline-none focus:ring-2 focus:ring-red-400"
+      />
+
+      {/* Lägg till e-post-knappen */}
+      <button onClick={addEmailToList}
+        className="w-full bg-gray-400 hover:bg-gray-500 text-white py-2 rounded-md mb-4">
+        Lägg till e-post
+      </button>
+
+      {/* Lista av tillagda e-postadresser */}
+      <div className="w-full mb-4 max-h-32 overflow-y-auto">
+        {emailList.length > 0 ? (
+          emailList.map((email, index) => (
+            <div key={index} className="flex justify-between items-center text-sm text-gray-700 border-b py-1">
+              {email}
+              <button onClick={() => removeEmail(email)}
+                className="text-red-500 text-xs ml-2 hover:underline">
+                Ta bort
+              </button>
+            </div>
+          ))
+        ) : (
+          <p className="text-gray-400 text-sm text-center">Ingen e-post tillagd ännu.</p>
+        )}
+      </div>
+
+      {/* Skicka-knappen */}
+        <button onClick={handleSendSurvey}
+          className="bg-red-600 hover:bg-red-700 text-white py-2 rounded-md w-full"
+          disabled={isSending} >
+          {isSending ? "Skickar..." : "Skicka"}
+        </button>
+      </div>
+    </div>
+    )}
     </>
   );
 };

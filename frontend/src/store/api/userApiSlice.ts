@@ -80,7 +80,7 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
         invalidatesTags: ["User"],
         }),
-        addQuestion: builder.mutation<any, { SurveyId: number; QuestionText: string; AnswerType: string }>({
+        addQuestion: builder.mutation<any, { SurveyId: number; QuestionText: string; AnswerType: string; Position: number; }>({
             query: (surveyData) => ({
                 url: "/api/user/survey/add-question",
                 method: "POST",
@@ -154,10 +154,11 @@ export const mainApi = apiSlice.injectEndpoints({
         }),
         invalidatesTags: ["Question"],
         }),
-        getSurveyAnswers: builder.query<any, { SurveyId: number; }>({
-            query: ({ SurveyId }) => ({
-                url: `/api/user/survey/get-survey-answers?surveyId=${SurveyId}`,
+        getSurveyAnswers: builder.query<any, { SurveyId: number; userId: number;}>({
+            query: ({ SurveyId, userId }) => ({
+                url: `/api/user/survey/get-survey-answers?surveyId=${SurveyId}&userId=${userId}`,
                 method: "GET",
+                headers: { "Content-Type": "application/json" }
             }),
             providesTags: ["Question"],
         }),
@@ -204,8 +205,23 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["Question"],
         }),
+        sendSurveyResult: builder.mutation<any, { SurveyId: number; SurveyTitle: string; Emails: string[] }>({
+            query: (data) => ({
+                url: "/api/user/survey/send-result",
+                method: "PUT",
+                body: data,
+                headers: { "Content-type": "application/json" },
+            }),
+        }),
+        getSurveyAccess: builder.query<any, { userId: number; }>({
+            query: ({ userId }) => ({
+                url: `/api/user/survey/get-survey-access?userId=${userId}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
     }),
- });
+});
 
 export const {
     useGetUsersQuery,
@@ -233,4 +249,6 @@ export const {
     useSaveSurveyAsTemplateMutation,
     useCreateSurveyFromTemplateMutation,
     useGetAllSurveysQuery,
+    useSendSurveyResultMutation,
+    useGetSurveyAccessQuery,
 } = mainApi;

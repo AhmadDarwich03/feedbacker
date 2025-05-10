@@ -26,6 +26,7 @@ import Preview from "./pages/user/Preview.tsx";
 import AlreadyAnswered from "./pages/AlreadyAnswered.tsx";
 import TemplateListPage from "./pages/user/TemplateListPage.tsx";
 
+import SharedResults from "./pages/user/SharedResults.tsx";
 import UserDashboard from "./pages/user/dashboard.tsx";
 import AdminDashboard from "./pages/admin/Dashboard.tsx";
 const router = createBrowserRouter(
@@ -59,6 +60,7 @@ const router = createBrowserRouter(
         <Route path="result/:surveyId/:surveyName" element={<ResultPage />} />
         <Route path="survey-creation" element={<SurveyCreation />} />
         <Route path="preview/:surveyId/:surveyName" element={<Preview />} />
+        <Route path="shared-results" element={<SharedResults />} />
       </Route>
     </Route>,
   ),

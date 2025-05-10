@@ -10,6 +10,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Linq.Expressions;
 using shortid;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+
 
 namespace backend.Controllers
 {
@@ -330,6 +333,70 @@ namespace backend.Controllers
             }
         }
 
+        [HttpGet("survey/save-answers")]
+        public IActionResult ExportSurveyToExcel([FromQuery] int surveyId)
+        {
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+            using var db = dbManager.connect();
+
+            var query = @$"
+                SELECT q.question, a.answer_type,
+                    a.traffic_light_answer, a.yes_no_answer,
+                    a.scale_answer, a.text_answer
+                FROM answers a
+                JOIN questions q ON q.id = a.question_id
+                WHERE a.survey_id = {surveyId}
+                ORDER BY q.position;
+            ";
+
+            var result = dbManager.select(db, query);
+
+            using var stream = new MemoryStream();
+            using (var package = new ExcelPackage(stream))
+            {
+                var worksheet = package.Workbook.Worksheets.Add("Survey Answers");
+
+                worksheet.Cells[1, 1].Value = "Fråga";
+                worksheet.Cells[1, 2].Value = "Svarstyp";
+                worksheet.Cells[1, 3].Value = "Svar";
+
+                int row = 2;
+                foreach (var r in result)
+                {
+                    string question = r["question"]?.ToString()     ?? "Unknown question";
+                    string type     = r["answer_type"]?.ToString()  ?? "Unknown type";
+
+                    string answer = type switch
+                    {
+                        "freetext"    => r["text_answer"]?.ToString()       ?? "",
+                        "truefalse"   => ((bool?)r["yes_no_answer"]) == true ? "Yes" : "No",
+                        "scale"       => r["scale_answer"]?.ToString()      ?? "",
+                        "trafficlight"=> r["traffic_light_answer"]?.ToString() ?? "",
+                        _             => "N/A"
+                    };
+
+                    worksheet.Cells[row, 1].Value = question;
+                    worksheet.Cells[row, 2].Value = type;
+                    worksheet.Cells[row, 3].Value = answer;
+                    row+=2;
+                }
+
+                worksheet.Cells[1, 1, row - 1, 3].AutoFitColumns();
+                worksheet.Row(1).Style.Font.Bold = true;
+
+                package.Save();
+            }
+
+            stream.Position = 0;
+
+            return File(
+                stream.ToArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"survey_{surveyId}_answers.xlsx"
+            );
+        }
+
         [HttpPost("survey/submit-questions")]
         public async Task<IActionResult> SubmitAnswers([FromBody] SurveySubmission submission)
         {
@@ -420,6 +487,102 @@ namespace backend.Controllers
                 return Ok(exists);
             }
         }
+
+
+
+        [HttpPost("survey/{surveyId}/duplicate")]
+        public IActionResult DuplicateSurvey(int surveyId)
+        {
+            // 1. Open connection & begin transaction
+            using var db = dbManager.connect();
+            using var tx = db.BeginTransaction();
+
+            try
+            {
+                int newSurveyId;
+
+                // 2. Clone the survey row, returning its new PK
+                using (var cmd = db.CreateCommand())
+                {
+                    cmd.Transaction = tx;
+                    cmd.CommandText = @"
+                        INSERT INTO surveys (creator, title, description, created_at)
+                        SELECT
+                            creator,                         -- preserve the same owner
+                            'KOPIA AV ' || title,             -- prefix title
+                            description,
+                            NOW()                            -- new timestamp
+                        FROM surveys
+                        WHERE id = @OldId
+                        RETURNING id;                       -- very PostgreSQL
+                    ";
+
+                    var pOld = cmd.CreateParameter();
+                    pOld.ParameterName = "@OldId";
+                    pOld.Value = surveyId;
+                    cmd.Parameters.Add(pOld);
+
+                    // ExecuteScalar returns the single 'id' value
+                    newSurveyId = Convert.ToInt32(cmd.ExecuteScalar());
+                }
+
+                // 3. Bulk-copy questions, including required answer_type
+                using (var cmd = db.CreateCommand())
+                {
+                    cmd.Transaction = tx;
+                    cmd.CommandText = @"
+                        INSERT INTO questions
+                            (survey_id, question, answer_type, position)
+                        SELECT
+                            @NewSurveyId,
+                            question,
+                            answer_type,
+                            position       -- position has a default, but we preserve it
+                        FROM questions
+                        WHERE survey_id = @OldId;
+                    ";
+
+                    var pNew = cmd.CreateParameter();
+                    pNew.ParameterName = "@NewSurveyId";
+                    pNew.Value = newSurveyId;
+                    cmd.Parameters.Add(pNew);
+
+                    var pOld2 = cmd.CreateParameter();
+                    pOld2.ParameterName = "@OldId";
+                    pOld2.Value = surveyId;
+                    cmd.Parameters.Add(pOld2);
+
+                    var creatorQuery = $@"SELECT creator FROM surveys WHERE id = {newSurveyId};";
+                    var creatorResult = dbManager.select(db, creatorQuery);
+                    var creatorId = creatorResult[0]["creator"];
+
+                    var emailQuery = $@"SELECT email FROM accounts WHERE id = {creatorId};";
+                    var emailResult = dbManager.select(db, emailQuery);
+                    var email = emailResult[0]["email"];
+
+                    var accessQuery = $@"SELECT grant_access_by_email({newSurveyId}, '{email}');";
+                    dbManager.select(db, accessQuery);
+
+                    cmd.ExecuteNonQuery();
+                }
+
+                // 4. Commit all-or-nothing
+                tx.Commit();
+
+                // 5. Return the new survey ID for your frontend
+                return Ok(new { newSurveyId });
+            }
+            catch (Exception ex)
+            {
+                // Roll back on error and return a 500
+                tx.Rollback();
+                return StatusCode(500, $"Could not duplicate survey: {ex.Message}");
+            }
+        }
+
+
+
+
 
 
         public string createToken()
