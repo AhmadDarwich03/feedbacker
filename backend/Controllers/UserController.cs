@@ -599,10 +599,12 @@ namespace backend.Controllers
                     var surveyIdQuery = @$"SELECT id FROM surveys WHERE title = '{surveyTemplate.SurveyName}';";
                     var surveyData = dbManager.select(db, surveyIdQuery);
 
+                    int position = 1;
                     foreach (var question in surveyTemplate.Questions)
                     {
-                        var questionQuery = @$"CALL add_question('{surveyData[0]["id"]}', '{question.QuestionText}', '{question.AnswerType}');";
+                        var questionQuery = @$"CALL add_question('{surveyData[0]["id"]}', '{question.QuestionText}', {position}, '{question.AnswerType}');";
                         dbManager.insert(db, questionQuery);
+                        position++;
                     }
 
                     var accessQuery = @$"INSERT INTO answer_access (survey_id, account_id) VALUES ({surveyData[0]["id"]}, {surveyTemplate.SurveyCreator});";

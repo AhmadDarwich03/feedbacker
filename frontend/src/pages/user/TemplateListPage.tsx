@@ -20,12 +20,12 @@ const TemplateListPage = () => {
           SurveyDescription: surveyTemplate.SurveyDescription,
           Questions: surveyTemplate.Questions,
         };
+        console.log("Template data to be sent:", templateData);
 
         const response = await createSurveyFromTemplate(templateData).unwrap();
         console.log("Response from createSurveyFromTemplate:", response);
         toast.success("Enkäten skapades från mallen!");
         navigate(`/`);
-        navigate(0);
       } catch (error) {
         toast.error("Ett fel har inträffat. Försök igen senare.");
       } finally {
