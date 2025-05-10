@@ -721,7 +721,6 @@ namespace backend.Controllers
                     // Map the results to the JSON structure
                     var surveyData = new
                     {
-                        SurveyCreator = surveyResult[0]["creator"],
                         SurveyName = surveyResult[0]["title"]?.ToString(),
                         SurveyDescription = surveyResult[0]["description"]?.ToString(),
                         Questions = questionsResult.Select(row => new
