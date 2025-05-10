@@ -197,6 +197,13 @@ export const mainApi = apiSlice.injectEndpoints({
                 body: templateData,
             }),
         }),
+        getAllSurveys: builder.query<any, void>({
+            query: () => ({
+                url: "/api/user/survey/get-all-templates",
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
     }),
  });
 
@@ -224,5 +231,6 @@ export const {
     useSendSurveyMutation,
     useGetSurveyTemplateQuery,
     useSaveSurveyAsTemplateMutation,
-    useCreateSurveyFromTemplateMutation
+    useCreateSurveyFromTemplateMutation,
+    useGetAllSurveysQuery,
 } = mainApi;
