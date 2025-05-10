@@ -596,7 +596,7 @@ namespace backend.Controllers
                     var query = @$"CALL create_survey('{surveyTemplate.SurveyCreator}', '{surveyTemplate.SurveyName}', '{surveyTemplate.SurveyDescription}');";
                     dbManager.insert(db, query);
 
-                    var surveyIdQuery = @$"SELECT id FROM surveys WHERE title = '{surveyTemplate.SurveyName}';";
+                    var surveyIdQuery = @$"SELECT id FROM surveys WHERE title = '{surveyTemplate.SurveyName}' ORDER BY created_at DESC LIMIT 1;";
                     var surveyData = dbManager.select(db, surveyIdQuery);
 
                     int position = 1;
