@@ -2,20 +2,21 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useGetAllSurveysQuery, useGetSurveyTemplateQuery, useCreateSurveyFromTemplateMutation } from "../../store/api/userApiSlice";
 import {toast} from "react-toastify";
+import cookies from "js-cookie";
 const TemplateListPage = () => {
   const { data: templates, isLoading, isError } = useGetAllSurveysQuery();
   const [createSurveyFromTemplate] = useCreateSurveyFromTemplateMutation();
   const navigate = useNavigate();
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const { data: surveyTemplate } = useGetSurveyTemplateQuery({ Template: selectedTemplateId! },{ skip: !selectedTemplateId });
-
+  const userId = cookies.get("userId");
   useEffect(() => {
     const createSurvey = async () => {
       if (!surveyTemplate) return;
 
       try {
         const templateData = {
-          SurveyCreator: surveyTemplate.SurveyCreator,
+          SurveyCreator: userId,
           SurveyName: surveyTemplate.SurveyName,
           SurveyDescription: surveyTemplate.SurveyDescription,
           Questions: surveyTemplate.Questions,
