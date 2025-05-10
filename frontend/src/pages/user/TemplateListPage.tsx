@@ -10,6 +10,9 @@ const TemplateListPage = () => {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const { data: surveyTemplate } = useGetSurveyTemplateQuery({ Template: selectedTemplateId! },{ skip: !selectedTemplateId });
   const userId = cookies.get("userId");
+  if (!userId) {
+    navigate("/login");
+  }
   useEffect(() => {
     const createSurvey = async () => {
       if (!surveyTemplate) return;
