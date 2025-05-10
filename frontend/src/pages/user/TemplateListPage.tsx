@@ -25,6 +25,7 @@ const TemplateListPage = () => {
         console.log("Response from createSurveyFromTemplate:", response);
         toast.success("Enkäten skapades från mallen!");
         navigate(`/`);
+        navigate(0);
       } catch (error) {
         toast.error("Ett fel har inträffat. Försök igen senare.");
       } finally {
