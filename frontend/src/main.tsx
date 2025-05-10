@@ -47,7 +47,6 @@ const router = createBrowserRouter(
       <Route path="survey/:surveyId/:surveyName/:anonId" element={<AnswerSurvey />} />
       <Route path="thankyou" element={<ThanksPage />} />
       <Route path="already-answered" element={<AlreadyAnswered />} />
-      <Route path="/survey-template" element={<TemplateListPage />} />
       <Route element={<AdminRoutes />}>
         <Route path="/dashboard" element={< AdminDashboard />} />
         <Route path="/admin/survey-creation/:surveyId" element={<SurveyCreation />} />
@@ -61,6 +60,7 @@ const router = createBrowserRouter(
         <Route path="survey-creation" element={<SurveyCreation />} />
         <Route path="preview/:surveyId/:surveyName" element={<Preview />} />
         <Route path="shared-results" element={<SharedResults />} />
+        <Route path="/survey-template" element={<TemplateListPage />} />
       </Route>
     </Route>,
   ),
