@@ -545,7 +545,7 @@ namespace backend.Controllers
             bool viewerOk = false;
             using (var db = dbManager.connect())
             {
-                var query = @$"SELECT check_access({surveyId}, {userId}) AS is_valid;";
+                var query = @$"SELECT check_access({surveyId}, {userId}) AS is_valid;"; // valid user or if its admin
                 var result = dbManager.select(db, query);
 
                 if (result.Count > 0)
