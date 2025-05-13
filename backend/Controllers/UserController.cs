@@ -658,6 +658,35 @@ namespace backend.Controllers
             }
         }
 
+        [HttpPut("survey/delete-survey-template/{template}")]
+        public IActionResult DeleteSurveyTemplate(string template)
+        {
+            try
+            {
+                // Define the path to the Templates folder
+                var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                // Construct the full path to the requested template file
+                var filePath = Path.Combine(folder, $"{template}.json");
+
+                // Check if the file exists
+                if (!System.IO.File.Exists(filePath))
+                {
+                    return NotFound(new { message = "Template not found." });
+                }
+
+                // Delete the file
+                System.IO.File.Delete(filePath);
+
+                return Ok(new { message = "Template deleted successfully." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while deleting the survey template.");
+                return StatusCode(500, new { message = "Failed to delete survey template." });
+            }
+        }
+
         [HttpGet("survey/get-all-templates")]
         public IActionResult GetAllTemplates()
         {
@@ -725,7 +754,6 @@ namespace backend.Controllers
                     // Map the results to the JSON structure
                     var surveyData = new
                     {
-                        SurveyCreator = surveyResult[0]["creator"],
                         SurveyName = surveyResult[0]["title"]?.ToString(),
                         SurveyDescription = surveyResult[0]["description"]?.ToString(),
                         Questions = questionsResult.Select(row => new
