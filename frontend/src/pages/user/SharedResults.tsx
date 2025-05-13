@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
-import { useGetSurveyAccessQuery, useGetAccountInfoQuery } from "../../store/api/userApiSlice";
+import { useGetSurveyAccessQuery } from "../../store/api/userApiSlice";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
-
+import Header from "../../components/header";
 const SharedResults = () => {
     const [surveys, setSurveys] = useState<{ surveyId: number; title: string; creator_name: string; description: string; created_at: string }[]>([]);
     const [loading, setLoading] = useState(true);
-    const [name, setName] = useState("");
     const navigate = useNavigate();
 
     const userId = Cookies.get("userId");
@@ -15,9 +14,6 @@ const SharedResults = () => {
         navigate("/login");
     }
     const { data } = useGetSurveyAccessQuery({ userId: Number(userId) });
-    console.log("data", data);
-
-    const { data: accountInfo } = useGetAccountInfoQuery(Number(userId));
 
     useEffect(() => {
         if (Array.isArray(data)) { 
@@ -33,19 +29,11 @@ const SharedResults = () => {
             setSurveys([]);
         }
     }, [data]);
-    
-    useEffect(() => {
-        if (accountInfo) {
-            setName(accountInfo[0].firstname + " " + accountInfo[0].lastname || "Error");
-        }
-    }, [accountInfo]);
 
 
     return (
         <>
-            <div className="flex justify-end bg-slate-100 p-4">
-                <h1 className="text-sm text-gray-800">{name}</h1>
-            </div>
+           < Header />
             <div className="mt-4">
                 <h1 className="text-2xl font-bold text-center mb-4">Delade resultat</h1>
                 {loading ? (

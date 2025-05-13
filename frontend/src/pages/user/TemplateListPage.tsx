@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { IoCloseOutline } from "react-icons/io5";
 import { IoWarning, IoClose } from "react-icons/io5";
-import { useGetAllTemplatesQuery, useGetSurveyTemplateQuery, useCreateSurveyFromTemplateMutation, useGetAccountInfoQuery, useDeleteSurveyTemplateMutation } from "../../store/api/userApiSlice";
+import { useGetAllTemplatesQuery, useGetSurveyTemplateQuery, useCreateSurveyFromTemplateMutation, useDeleteSurveyTemplateMutation } from "../../store/api/userApiSlice";
 import {toast} from "react-toastify";
 import cookies from "js-cookie";
+import Header from "../../components/header";
 const TemplateListPage = () => {
   const { data: templates, isLoading, isError, refetch } = useGetAllTemplatesQuery();
   const [createSurveyFromTemplate] = useCreateSurveyFromTemplateMutation();
@@ -18,17 +19,9 @@ const TemplateListPage = () => {
     navigate("/login");
   }
 
-  const [name, setName] = useState("");
-  const { data: accountInfo } = useGetAccountInfoQuery(Number(userId));
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState<string | null>(null);
-
-  useEffect(() => {
-        if (accountInfo) {
-            setName(accountInfo[0].firstname + " " + accountInfo[0].lastname || "Error");
-        }
-    }, [accountInfo]);
 
   useEffect(() => {
     const createSurvey = async () => {
@@ -87,9 +80,7 @@ const TemplateListPage = () => {
 
   return (
     <>
-    <div className="flex justify-end bg-slate-100 p-4">
-      <h1 className="text-sm text-gray-800">{name}</h1>
-    </div>
+    <Header />
         <h1 className="text-2xl font-bold text-center mb-4 mt-4">Tillgängliga mallar</h1>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mx-4">
           {Object.entries(templates).map(([templateId, templateTitle]) => (

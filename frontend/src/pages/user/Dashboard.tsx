@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { useAddSurveyMutation, useGetSurveysQuery, useDeleteSurveyMutation, useGetAccountInfoQuery } from "../../store/api/userApiSlice";
+import { useAddSurveyMutation, useGetSurveysQuery, useDeleteSurveyMutation } from "../../store/api/userApiSlice";
 import { useCopySurveyMutation } from "../../store/api/mainApiSlice";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import {IoClose, IoWarning, IoEllipsisHorizontal } from "react-icons/io5";
-
+import Header from "../../components/header";
 
 const UserDashboard = () => {
     const [surveys, setSurveys] = useState<{ surveyId: number; title: string; description: string; created_at: string }[]>([]);
@@ -16,7 +16,6 @@ const UserDashboard = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
-    const [name, setName] = useState("");
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [surveyToDelete, setSurveyToDelete] = useState<number | null>(null);
     const [surveyMenupopup, setsurveyMenupopup] = useState<number | null>(null);
@@ -28,8 +27,6 @@ const UserDashboard = () => {
         navigate("/login");
     }
     const { data, refetch } = useGetSurveysQuery({ userId: Number(userId) });
-
-    const { data: accountInfo } = useGetAccountInfoQuery(Number(userId));
 
     useEffect(() => {
         if (Array.isArray(data)) { 
@@ -44,12 +41,7 @@ const UserDashboard = () => {
             setSurveys([]);
         }
     }, [data]);
-    
-    useEffect(() => {
-        if (accountInfo) {
-            setName(accountInfo[0].firstname + " " + accountInfo[0].lastname || "Error");
-        }
-    }, [accountInfo]);
+
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -132,9 +124,7 @@ const UserDashboard = () => {
 
     return (
         <>
-            <div className="flex justify-end bg-slate-100 p-4">
-                <h1 className="text-sm text-gray-800">{name}</h1>
-            </div>
+          < Header />  
             <div className="w-full">
                 <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-500 text-white rounded-md mt-4 ml-4 hover:bg-red-600 cursor-pointer">
                     Skapa formulär

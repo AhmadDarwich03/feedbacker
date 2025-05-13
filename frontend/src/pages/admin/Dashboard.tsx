@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import { LuTrash } from "react-icons/lu";
+import Header from "../../components/header";
 
 const AdminDashboard = () => {
     const [surveys, setSurveys] = useState<{ surveyId: number; title: string; creator_name: string; created_at: string; description?: string; }[]>([]);
@@ -112,9 +113,7 @@ const AdminDashboard = () => {
 
     return (
         <>
-            <div className="flex justify-end bg-slate-100 p-4">
-                <h1 className="text-sm text-gray-800">{"Admin"}</h1>
-            </div>
+            <Header/>
             <div className="w-full h-min-screen">
                 <div className="flex justify-between items-center flex-wrap px-4 mt-4">
                     {/* Vänster: Skapa formulär-knapp */}

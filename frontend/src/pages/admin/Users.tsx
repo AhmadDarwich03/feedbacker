@@ -8,7 +8,7 @@ import {
   useDeleteUserMutation,
   useCreateUserMutation,
 } from "../../store/api/adminUserlistApiSlice";
-
+import Header from "../../components/header";
 import { IoPencilOutline, IoTrashOutline, IoWarningOutline } from "react-icons/io5";
 import { useState } from "react";
 import {toast} from "react-toastify";
@@ -108,8 +108,10 @@ const MembersPage = () => {
 
 
   return (
+    <>
+    <Header />
     <div className="max-w-6xl mx-auto mt-10">
-      <h1 className="text-2xl font-bold mb-4">Användare</h1>
+      <h1 className="text-2xl font-bold mb-4 text-center">Användare</h1>
 
       <div className="flex justify-end space-x-2 mb-4">
         <button onClick={() => setShowRegisterForm(!showRegisterForm)} className="bg-red-700 text-white px-4 py-2 rounded hover:bg-red-900">
@@ -286,6 +288,7 @@ const MembersPage = () => {
         </div>
       )}
     </div>
+    </>
   );
 };
 
