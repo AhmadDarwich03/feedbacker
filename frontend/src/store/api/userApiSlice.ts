@@ -220,6 +220,14 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["Question"],
         }),
+        deleteSurveyTemplate: builder.mutation<any, { template: string }>({
+            query: ({ template }) => ({
+                url: `/api/user/survey/delete-survey-template/${template}`,
+                method: "PUT",
+                headers: { "Content-Type": "application/json" }
+            }),
+            invalidatesTags: ["Question"],
+        }),
     }),
 });
 
@@ -251,4 +259,5 @@ export const {
     useGetAllSurveysQuery,
     useSendSurveyResultMutation,
     useGetSurveyAccessQuery,
+    useDeleteSurveyTemplateMutation,
 } = mainApi;

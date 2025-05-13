@@ -27,7 +27,7 @@ import AlreadyAnswered from "./pages/AlreadyAnswered.tsx";
 import TemplateListPage from "./pages/user/TemplateListPage.tsx";
 
 import SharedResults from "./pages/user/SharedResults.tsx";
-import UserDashboard from "./pages/user/dashboard.tsx";
+import UserDashboard from "./pages/user/Dashboard.tsx";
 import AdminDashboard from "./pages/admin/Dashboard.tsx";
 const router = createBrowserRouter(
   createRoutesFromElements(
