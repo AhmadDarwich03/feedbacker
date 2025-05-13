@@ -31,10 +31,12 @@ const Sidebar = () => {
       </button>
 
       <nav className="flex flex-col gap-6 flex-grow">
-        <Link to="/" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
+        <Link to={userRole === "admin" ? "/dashboard" : "/"}
+          className="p-2 rounded hover:bg-gray-300 flex items-center gap-2"
+        >
           <IoHomeOutline size={28} />
           {!collapsed && <p>Hem</p>}
-        </Link>
+      </Link>
         <Link to="/shared-results" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
           <IoPeopleOutline size={28} />
           {!collapsed && <p>Delade resultat</p>}
