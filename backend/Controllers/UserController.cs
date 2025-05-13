@@ -581,6 +581,241 @@ namespace backend.Controllers
             return Ok(new { message = "Survey sent successfully!" });
         }
 
+        [HttpPut("survey/create-from-template")]
+        public IActionResult CreateSurveyFromTemplate([FromBody] SurveyTemplateModel surveyTemplate)
+        {
+            if (surveyTemplate.Questions == null ||
+                surveyTemplate.Questions.Count == 0 ||
+                    surveyTemplate.SurveyCreator < 0 ||
+                        surveyTemplate.SurveyName == null ||
+                            surveyTemplate.SurveyDescription == null)
+            {
+                _logger.LogError("Survey template is missing required fields.");
+                return BadRequest(new { message = "Survey template is missing required fields." });
+            }
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"CALL create_survey('{surveyTemplate.SurveyCreator}', '{surveyTemplate.SurveyName}', '{surveyTemplate.SurveyDescription}');";
+                    dbManager.insert(db, query);
+
+                    var surveyIdQuery = @$"SELECT id FROM surveys WHERE title = '{surveyTemplate.SurveyName}' ORDER BY created_at DESC LIMIT 1;";
+                    var surveyData = dbManager.select(db, surveyIdQuery);
+
+                    int position = 1;
+                    foreach (var question in surveyTemplate.Questions)
+                    {
+                        var questionQuery = @$"CALL add_question('{surveyData[0]["id"]}', '{question.QuestionText}', {position}, '{question.AnswerType}');";
+                        dbManager.insert(db, questionQuery);
+                        position++;
+                    }
+
+                    var accessQuery = @$"INSERT INTO answer_access (survey_id, account_id) VALUES ({surveyData[0]["id"]}, {surveyTemplate.SurveyCreator});";
+                    dbManager.insert(db, accessQuery);
+
+                    _logger.LogInformation($"Survey {surveyTemplate.SurveyName} created successfully from template.");
+
+                    return Ok(new
+                    {
+                        message = "Survey created successfully from template.",
+                        surveyId = surveyData[0]["id"]
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred when creating survey from template.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to create survey from template." });
+            }
+        }
+
+        [HttpGet("survey/get-survey-template/{template}")]
+        public IActionResult GetSurveyTemplate(string template)
+        {
+            try
+            {
+                // Define the path to the Templates folder
+                var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                // Construct the full path to the requested template file
+                var filePath = Path.Combine(folder, $"{template}.json");
+
+                // Check if the file exists
+                if (!System.IO.File.Exists(filePath))
+                {
+                    return NotFound(new { message = "Template not found." });
+                }
+
+                // Return the file as content
+                var content = System.IO.File.ReadAllBytes(filePath);
+                return File(content, "application/json", $"{template}.json");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while retrieving the survey template.");
+                return StatusCode(500, new { message = "Failed to retrieve survey template." });
+            }
+        }
+
+        [HttpPut("survey/delete-survey-template/{template}")]
+        public IActionResult DeleteSurveyTemplate(string template)
+        {
+            try
+            {
+                // Define the path to the Templates folder
+                var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                // Construct the full path to the requested template file
+                var filePath = Path.Combine(folder, $"{template}.json");
+
+                // Check if the file exists
+                if (!System.IO.File.Exists(filePath))
+                {
+                    return NotFound(new { message = "Template not found." });
+                }
+
+                // Delete the file
+                System.IO.File.Delete(filePath);
+
+                return Ok(new { message = "Template deleted successfully." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while deleting the survey template.");
+                return StatusCode(500, new { message = "Failed to delete survey template." });
+            }
+        }
+
+        [HttpGet("survey/get-all-templates")]
+        public IActionResult GetAllTemplates()
+        {
+            try
+            {
+                // Define the path to the Templates folder
+                var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                // Check if the folder exists
+                if (!Directory.Exists(folder))
+                {
+                    return NotFound(new { message = "Templates folder not found." });
+                }
+
+                // Get all files in the Templates folder
+                var files = Directory.GetFiles(folder, "*.json");
+
+                // Create a dictionary to store file names and their SurveyName values
+                var templates = new Dictionary<string, string>();
+
+                foreach (var file in files)
+                {
+                    // Read the content of the file
+                    var content = System.IO.File.ReadAllText(file);
+
+                    // Parse the JSON content
+                    var jsonData = System.Text.Json.JsonDocument.Parse(content);
+
+                    // Extract the SurveyName property
+                    if (jsonData.RootElement.TryGetProperty("SurveyName", out var surveyName))
+                    {
+                        // Add the file name (without extension) and SurveyName to the dictionary
+                        templates[Path.GetFileNameWithoutExtension(file)] = surveyName.GetString();
+                    }
+                }
+
+                return Ok(templates);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while retrieving the list of templates.");
+                return StatusCode(500, new { message = "Failed to retrieve templates." });
+            }
+        }
+
+        [HttpGet("survey/save-survey-as-template")]
+        public IActionResult SaveSurveyAsTemplate([FromQuery] int surveyId)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    // Query the survey details
+                    var surveyQuery = @$"SELECT id, title, description, creator FROM surveys WHERE id = {surveyId};";
+                    var surveyResult = dbManager.select(db, surveyQuery);
+                    if (surveyResult.Count == 0)
+                    {
+                        return NotFound(new { message = "Survey not found." });
+                    }
+
+                    // Query the questions for the survey
+                    var questionsQuery = @$"SELECT question AS QuestionText, answer_type AS AnswerType FROM questions WHERE survey_id = {surveyId};";
+                    var questionsResult = dbManager.select(db, questionsQuery);
+
+                    // Map the results to the JSON structure
+                    var surveyData = new
+                    {
+                        SurveyName = surveyResult[0]["title"]?.ToString(),
+                        SurveyDescription = surveyResult[0]["description"]?.ToString(),
+                        Questions = questionsResult.Select(row => new
+                        {
+                            QuestionText = row["questiontext"]?.ToString(),
+                            AnswerType = row["answertype"]?.ToString()
+                        }).ToList()
+                    };
+
+                    // Sanitize the survey title for the file name
+                    string surveyTitle = surveyResult[0]["title"]?.ToString() ?? "untitled";
+                    surveyTitle = SanitizeFileName(surveyTitle);
+
+                    // Define the path to the Templates folder
+                    var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                    // Create the Templates folder if it doesn't exist
+                    if (!Directory.Exists(folder))
+                    {
+                        Directory.CreateDirectory(folder);
+                    }
+
+                    // Create the file name
+                    string fileName = $"{surveyTitle}.json";
+                    string filePath = Path.Combine(folder, fileName);
+
+                    // Serialize the survey data to JSON and write it to the file
+                    var json = System.Text.Json.JsonSerializer.Serialize(
+                        surveyData,
+                        new System.Text.Json.JsonSerializerOptions
+                        {
+                            WriteIndented = true,
+                            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+                        }
+                    );
+                    System.IO.File.WriteAllText(filePath, json);
+
+                    return Ok(new { message = "Survey saved as template successfully.", fileName });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while saving the survey as a template.");
+                return StatusCode(500, new { message = "Failed to save survey as template." });
+            }
+        }
+
+        private string SanitizeFileName(string input)
+        {
+            // Remove special characters
+            var invalidChars = Path.GetInvalidFileNameChars();
+            string sanitized = new string(input.Where(c => !invalidChars.Contains(c)).ToArray());
+
+            // Replace å, ä, ö with empty strings
+            sanitized = sanitized.Replace("å", "a")
+                                .Replace("ä", "a")
+                                .Replace("ö", "o");
+
+            // Replace spaces with underscores and convert to lowercase
+            return sanitized.Replace(" ", "_").ToLower();
+        }
+
         public bool CheckAccess(int userId, int surveyId)
         {
             System.Console.WriteLine($"Checking access for user {userId} to survey {surveyId}");

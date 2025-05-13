@@ -178,6 +178,33 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ["Question"],
         }),
+        getSurveyTemplate: builder.query<any, { Template: string; }>({
+            query: ({ Template }) => ({
+                url: `/api/user/survey/get-survey-template/${Template}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
+        saveSurveyAsTemplate: builder.mutation<any, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/save-survey-as-template?surveyId=${SurveyId}`,
+                method: "GET",
+            }),
+        }),
+        createSurveyFromTemplate: builder.mutation<any, any>({
+            query: (templateData) => ({
+                url: `/api/user/survey/create-from-template`,
+                method: "PUT",
+                body: templateData,
+            }),
+        }),
+        getAllTemplates: builder.query<any, void>({
+            query: () => ({
+                url: "/api/user/survey/get-all-templates",
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
         sendSurveyResult: builder.mutation<any, { SurveyId: number; SurveyTitle: string; Emails: string[] }>({
             query: (data) => ({
                 url: "/api/user/survey/send-result",
@@ -192,6 +219,14 @@ export const mainApi = apiSlice.injectEndpoints({
                 method: "GET",
             }),
             providesTags: ["Question"],
+        }),
+        deleteSurveyTemplate: builder.mutation<any, { template: string }>({
+            query: ({ template }) => ({
+                url: `/api/user/survey/delete-survey-template/${template}`,
+                method: "PUT",
+                headers: { "Content-Type": "application/json" }
+            }),
+            invalidatesTags: ["Question"],
         }),
     }),
 });
@@ -218,6 +253,11 @@ export const {
     useGetSurveyAnswersQuery,
     useGetParticipantsQuery,
     useSendSurveyMutation,
+    useGetSurveyTemplateQuery,
+    useSaveSurveyAsTemplateMutation,
+    useCreateSurveyFromTemplateMutation,
+    useGetAllTemplatesQuery,
     useSendSurveyResultMutation,
     useGetSurveyAccessQuery,
+    useDeleteSurveyTemplateMutation,
 } = mainApi;

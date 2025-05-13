@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import { LuTrash } from "react-icons/lu";
+import Header from "../../components/header";
 
 const AdminDashboard = () => {
     const [surveys, setSurveys] = useState<{ surveyId: number; title: string; creator_name: string; created_at: string; description?: string; }[]>([]);
@@ -22,11 +23,14 @@ const AdminDashboard = () => {
 
     const userId = Cookies.get("userId");
     const token = Cookies.get("token");
+    const userRole = Cookies.get("userRole");
+    console.log(userRole);
     if (!userId || !token) {
         navigate("/login");
     }
     const { data } = useGetAllSurveysQuery({ userId: Number(userId) });
 
+    console.log(data);
     useEffect(() => {
         if (Array.isArray(data)) { 
             setSurveys(data.map(survey => ({
@@ -109,17 +113,14 @@ const AdminDashboard = () => {
 
     return (
         <>
-            <div className="flex justify-end bg-slate-100 p-4">
-                <h1 className="text-sm text-gray-800">{"Admin"}</h1>
-            </div>
-            <div className="w-full h-full">
+            <Header/>
+            <div className="w-full h-min-screen">
                 <div className="flex justify-between items-center flex-wrap px-4 mt-4">
                     {/* Vänster: Skapa formulär-knapp */}
                     <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600">
                         Skapa formulär
                     </button>
 
-                    {/* Höger: Sortering + sök */}
                     <div className="flex items-center gap-2 flex-wrap mt-2 sm:mt-0">
                         <button
                             onClick={sortByTitle}

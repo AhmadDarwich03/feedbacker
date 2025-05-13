@@ -24,8 +24,10 @@ import ThanksPage from "./pages/ThanksPage.tsx";
 import ResultPage from "./pages/user/ResultPage.tsx";
 import Preview from "./pages/user/Preview.tsx";
 import AlreadyAnswered from "./pages/AlreadyAnswered.tsx";
+import TemplateListPage from "./pages/user/TemplateListPage.tsx";
+
 import SharedResults from "./pages/user/SharedResults.tsx";
-import UserDashboard from "./pages/user/dashboard.tsx";
+import UserDashboard from "./pages/user/Dashboard.tsx";
 import AdminDashboard from "./pages/admin/Dashboard.tsx";
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -58,6 +60,7 @@ const router = createBrowserRouter(
         <Route path="survey-creation" element={<SurveyCreation />} />
         <Route path="preview/:surveyId/:surveyName" element={<Preview />} />
         <Route path="shared-results" element={<SharedResults />} />
+        <Route path="/survey-template" element={<TemplateListPage />} />
       </Route>
     </Route>,
   ),

@@ -1,15 +1,15 @@
-import { IoPieChartOutline , IoPaperPlaneOutline , IoEyeOutline, IoEyeSharp, IoClose } from "react-icons/io5";
+import { IoPieChartOutline , IoPaperPlaneOutline , IoEyeOutline, IoEyeSharp, IoClose, IoAlbumsOutline } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { toast } from "react-toastify";
-
-import { useSendSurveyMutation } from "../../../store/api/userApiSlice";
+import { useSendSurveyMutation, useSaveSurveyAsTemplateMutation } from "../../../store/api/userApiSlice";
 
 const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: string }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [emailInput, setEmailInput] = useState<string>("");
   const [emailList, setEmailList] = useState<string[]>([]);
   const [sendSurvey] = useSendSurveyMutation();
+  const [saveSurveyAsTemplate] = useSaveSurveyAsTemplateMutation();
 
   const handleAddEmail = () => {
     if (emailInput.trim() !== "") {
@@ -30,6 +30,15 @@ const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: 
     }
   };
 
+  const handleSaveAsTemplate = async () => {
+    try {
+      await saveSurveyAsTemplate({ SurveyId: surveyId }).unwrap();
+      toast.success("Enkäten har sparats som en mall.");
+    } catch (error: any) {
+      toast.error("Ett fel har inträffat.");
+    }
+  };
+
   const navigate = useNavigate();
   return (
     <div className="flex justify-end gap-6 mt-2 mr-6">
@@ -40,11 +49,17 @@ const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: 
         Förhandsvisning
       </button>
 
+      <button className="px-4 py-2 bg-red-500 text-white text-sm rounded-full flex items-center hover:bg-red-600"
+          onClick={handleSaveAsTemplate}>
+          <IoAlbumsOutline className="mr-2" />
+          Spara som mall
+      </button>
+
       <div className="relative inline-block">
         <button className="px-4 py-2 bg-red-500 text-white text-sm rounded-full flex items-center hover:bg-red-600"
           onClick={() => setIsModalOpen(true)}>
           <IoPaperPlaneOutline className="mr-2" />
-          Dela
+          Skicka
         </button>
         {isModalOpen && (
           <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
