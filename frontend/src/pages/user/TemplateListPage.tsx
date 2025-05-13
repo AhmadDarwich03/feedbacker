@@ -2,11 +2,11 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { IoCloseOutline } from "react-icons/io5";
 import { IoWarning, IoClose } from "react-icons/io5";
-import { useGetAllSurveysQuery, useGetSurveyTemplateQuery, useCreateSurveyFromTemplateMutation, useGetAccountInfoQuery, useDeleteSurveyTemplateMutation } from "../../store/api/userApiSlice";
+import { useGetAllTemplatesQuery, useGetSurveyTemplateQuery, useCreateSurveyFromTemplateMutation, useGetAccountInfoQuery, useDeleteSurveyTemplateMutation } from "../../store/api/userApiSlice";
 import {toast} from "react-toastify";
 import cookies from "js-cookie";
 const TemplateListPage = () => {
-  const { data: templates, isLoading, isError, refetch } = useGetAllSurveysQuery();
+  const { data: templates, isLoading, isError, refetch } = useGetAllTemplatesQuery();
   const [createSurveyFromTemplate] = useCreateSurveyFromTemplateMutation();
   const [deleteSurveyTemplate, { isLoading: isDeleting }] = useDeleteSurveyTemplateMutation();
   const navigate = useNavigate();
