@@ -19,7 +19,7 @@ const Sidebar = () => {
   
   return (
     <div className={`min-h-screen text-gray-800 flex flex-col p-4 transition-all ${collapsed ? "w-20" : "w-60"} border-r border-gray-600`}>
-      <Link to="/">
+      <Link to= {userRole === "admin" ? "/dashboard" : "/"} className="flex items-center justify-center mb-2">
         <img 
           src={logo} 
           alt="logo" 

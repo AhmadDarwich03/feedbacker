@@ -22,11 +22,14 @@ const AdminDashboard = () => {
 
     const userId = Cookies.get("userId");
     const token = Cookies.get("token");
+    const userRole = Cookies.get("userRole");
+    console.log(userRole);
     if (!userId || !token) {
         navigate("/login");
     }
     const { data } = useGetAllSurveysQuery({ userId: Number(userId) });
 
+    console.log(data);
     useEffect(() => {
         if (Array.isArray(data)) { 
             setSurveys(data.map(survey => ({
