@@ -3,26 +3,29 @@ import { IoChevronBackOutline,IoChevronForwardOutline, IoHomeOutline, IoLogInOut
 import { Link, useNavigate } from "react-router-dom";
 import logo from "/TV_logo_symbol_rgb_rod.png";
 import Cookies from "js-cookie";
+import {LiaUsersSolid } from "react-icons/lia";
 
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(true);
   const navigate = useNavigate();
+  const userRole = Cookies.get("userRole");
 
   const handleLogout = () => {
-
     Cookies.remove("userId");
     Cookies.remove("token");
+    Cookies.remove("role");
     navigate("/login");
   };
-
+  
   return (
     <div className={`min-h-screen text-gray-800 flex flex-col p-4 transition-all ${collapsed ? "w-20" : "w-60"} border-r border-gray-600`}>
-      <img 
-        src={logo} 
-        alt="logo" 
-        className={`transition-all duration-300 w-20 mb-4 p-2 rounded`} 
-      />
-      
+      <Link to="/">
+        <img 
+          src={logo} 
+          alt="logo" 
+          className={`transition-all duration-300 w-20 mb-4 p-2 rounded`} 
+        />
+      </Link>
       <button onClick={() => setCollapsed(!collapsed)} className="mb-4 p-2 rounded hover:bg-gray-300">
         {collapsed ? <IoChevronForwardOutline size={28} /> : <IoChevronBackOutline size={28} />}
       </button>
@@ -40,6 +43,12 @@ const Sidebar = () => {
           <IoDocumentsOutline size={28} />
           {!collapsed && <p>Mallar</p>}
         </Link>
+        {userRole === "admin" && (
+          <Link to="/users" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
+            <LiaUsersSolid size={28} />
+            {!collapsed && <p>Användarpanel</p>}
+          </Link>
+        )}
         <Link to="/account" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
           <IoPersonOutline size={28} />
           {!collapsed && <p>Konto</p>}

@@ -231,7 +231,10 @@ namespace backend.Controllers
             {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$"DELETE FROM questions WHERE survey_id = '{surveyModel.SurveyId}';";
+                    var query = @$"DELETE FROM answers WHERE survey_id = '{surveyModel.SurveyId}';";
+                    dbManager.delete(db, query);
+
+                    query = @$"DELETE FROM questions WHERE survey_id = '{surveyModel.SurveyId}';";
                     dbManager.delete(db, query);
 
                     query = @$"DELETE FROM answer_access WHERE survey_id = '{surveyModel.SurveyId}';";
@@ -256,6 +259,7 @@ namespace backend.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to delete survey." });
             }
         }
+
 
         [HttpPost("survey/add-question")]
         public IActionResult AddQuestion([FromBody] QuestionModel questionCreationModel)
