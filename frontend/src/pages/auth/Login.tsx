@@ -54,7 +54,12 @@ const LoginPage = () => {
             className="flex justify-center items-center h-screen bg-gray-900 bg-[url('./highway.jpg')] bg-cover bg-center"
         >
             <div className="bg-white shadow-lg rounded-lg p-8 w-full max-w-md">
-                <h2 className="text-2xl font-bold text-red-600 text-center mb-4">Logga in</h2>
+                <img
+                    src="/TV_logo_Horisontal_rod_RGB.png"
+                    alt="logo"
+                    className="w-80 mx-auto mb-8"
+                />
+                <h2 className="text-2xl font-bold text-gray-800 text-center mb-4">Logga in</h2>
                 <form onSubmit={handleLogin} className="flex flex-col">
                     <label className="text-gray-700 font-medium mb-1">Email</label>
                     <input
