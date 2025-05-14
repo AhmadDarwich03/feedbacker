@@ -91,7 +91,7 @@ const Registration = () => {
           </button>
           <p className="text-gray-700 text-sm mt-4 text-center">
             Har du redan ett konto? {" "}
-            <a href="/login" className="text-red-600 hover:underline">
+            <a href="/login" className="text-red-600 underline hover:text-red-800">
               Logga in här
             </a>
           </p>
