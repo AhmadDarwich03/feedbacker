@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
-import { useAddSurveyMutation, useDeleteSurveyMutation } from "../../store/api/userApiSlice";
+import { useAddSurveyMutation, useDeleteSurveyMutation, useCopySurveyMutation  } from "../../store/api/userApiSlice";
 import { useGetAllSurveysQuery } from "../../store/api/adminApiSlice";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import { LuTrash } from "react-icons/lu";
 import Header from "../../components/header";
-
+import { IoEllipsisHorizontal, IoWarning, IoClose } from "react-icons/io5";
 const AdminDashboard = () => {
     const [surveys, setSurveys] = useState<{ surveyId: number; title: string; creator_name: string; created_at: string; description?: string; }[]>([]);
     const [loading, setLoading] = useState(true);
@@ -20,6 +20,10 @@ const AdminDashboard = () => {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const navigate = useNavigate();
+    const [surveyMenupopup, setSurveyMenupopup] = useState<number | null>(null);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [surveyToDelete, setSurveyToDelete] = useState<number | null>(null);
+    const [copySurvey] = useCopySurveyMutation();
 
     const userId = Cookies.get("userId");
     const token = Cookies.get("token");
@@ -107,6 +111,48 @@ const AdminDashboard = () => {
         setSortCreatorAsc(!sortCreatorAsc);
     };
 
+    useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+        const target = event.target as HTMLElement;
+        if (!target.closest(".popup-menu") && !target.closest(".popup-button")) {
+            setSurveyMenupopup(null);
+        }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
+
+    const confirmDeleteSurvey = (surveyId: number) => {
+        setSurveyToDelete(surveyId);
+        setIsDeleteModalOpen(true);
+        setSurveyMenupopup(null);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (surveyToDelete !== null) {
+            await handleDeleteSurvey(surveyToDelete);
+            setIsDeleteModalOpen(false);
+            setSurveyToDelete(null);
+        }
+    };
+
+    const handleCopySurvey = async (surveyId: number) => {
+        try {
+            const response = await copySurvey({ SurveyId: surveyId });
+            if (response?.data?.newSurveyId) {
+                toast.success("Formulär kopierat");
+                window.location.reload();
+            } else {
+                toast.error("Misslyckades att kopiera formulär");
+            }
+        } catch (error) {
+            toast.error("Ett fel inträffade vid kopiering");
+        }
+        setSurveyMenupopup(null);
+    };
+
     return (
         <>
             <Header/>
@@ -188,43 +234,62 @@ const AdminDashboard = () => {
                                   new Date(survey.created_at).toLocaleDateString().includes(term)
                                 );
                               }).map((survey, index) => (
-                                <div key={index} className="bg-white rounded-md shadow-lg overflow-hidden">
-                                <a href={`/admin/survey-creation/${survey.surveyId}`} className="block">
-                                    <div className="h-24 bg-red-600"></div>
-                                    <div className="flex flex-col justify-between h-full p-4 gap-2">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex-1 min-w-0">
-                                        <h2 className="font-semibold text-gray-900 text-base">
-                                            {survey.title}
+                                <div key={index} className="bg-white rounded-md shadow-lg overflow-visable flex flex-col justify-between min-h-[170px] cursor-pointer">
+                                <div>
+                                    <div className="h-24 bg-red-600 cursor-pointer" onClick={() => navigate(`/admin/survey-creation/${survey.surveyId}`)}></div>
+                                    <div className="flex items-center justify-between py-2 px-4 cursor-pointer" onClick={() => navigate(`/admin/survey-creation/${survey.surveyId}`)}>
+                                        <h2 className="text-base text-wrap text-gray-700" title={survey.title}>
+                                        {survey.title.length > 20 ? `${survey.title.substring(0, 15)}...` : survey.title}
                                         </h2>
-                                        </div>
-
-                                        <div className="text-sm text-gray-600 text-right ml-4 w-24 shrink-0">
-                                        {new Date(survey.created_at).toLocaleDateString()}
-                                        </div>
+                                        <p className="text-sm text-gray-500">{new Date(survey.created_at).toLocaleDateString()}</p>
                                     </div>
-
-                                    <div className="flex justify-between items-end">
-                                        <div className="text-sm text-gray-600">
-                                        <span className="italic">Skapare:</span><br />
-                                        <span>{survey.creator_name}</span>
-                                        </div>
-
-                                        <button
-                                        onClick={() => handleDeleteSurvey(survey.surveyId)}
-                                        className="text-gray-700 hover:text-red-600"
+                                </div>
+                                <div className="relative flex justify-end p-2">
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setSurveyMenupopup(surveyMenupopup === survey.surveyId ? null : survey.surveyId);
+                                        }}
+                                        className="popup-button text-gray-700 hover:text-gray-800 pr-2 cursor-pointer"
                                         >
-                                        <LuTrash size={20} />
+                                        <IoEllipsisHorizontal size={24} title="Meny val" />
+                                    </button>
+                                    {surveyMenupopup === survey.surveyId && (
+                                    <div className="popup-menu absolute right-0 mt-7 bg-white border border-slate-200 rounded shadow-sm z-50">
+
+                                        <button onClick={() => handleCopySurvey(survey.surveyId)}
+                                        className="block px-8 py-4 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
+                                        Kopiera
+                                        </button>
+                                        <button onClick={() => confirmDeleteSurvey(survey.surveyId)}
+                                        className="block px-8 py-4 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
+                                        Radera
                                         </button>
                                     </div>
-                                    </div>
-                                </a>
+                                    )}
+                                </div>
                                 </div>
                             ))}
                         </div>
                     )}
                 </div>
             </div>
+            {isDeleteModalOpen && (
+                <div className="fixed inset-0 flex items-center justify-center bg-slate-100 bg-opacity-50">
+                    <div className="bg-white p-6 rounded-lg shadow-lg w-96 relative">
+                    <button onClick={() => setIsDeleteModalOpen(false)} className="absolute top-2 left-2 text-gray-500 hover:text-gray-700">
+                        <IoClose size={20} />
+                    </button>
+                    <IoWarning size={40} className="text-amber-400 mx-auto mb-4" />
+                    <h2 className="text-xl font-semibold mb-4 text-center">Vill du verkligen radera detta formulär?</h2>
+                    <div className="flex justify-end gap-2">
+                        <button onClick={handleConfirmDelete} className="px-4 py-2 bg-red-500 text-white rounded-md mt-2 hover:bg-red-600">
+                        Radera
+                        </button>
+                    </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 };
