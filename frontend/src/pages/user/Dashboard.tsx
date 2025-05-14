@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { useAddSurveyMutation, useGetSurveysQuery, useDeleteSurveyMutation } from "../../store/api/userApiSlice";
-import { useCopySurveyMutation } from "../../store/api/mainApiSlice";
+import { useAddSurveyMutation, useGetSurveysQuery, useDeleteSurveyMutation, useCopySurveyMutation } from "../../store/api/userApiSlice";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";

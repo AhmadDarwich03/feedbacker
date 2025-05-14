@@ -1,5 +1,5 @@
 using backend.Services;
-using backend.UserDataAccess;
+using backend.Utils;
 using backend.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,10 +20,8 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddLogging();
-builder.Services.AddSingleton<DBManager>();
+builder.Services.AddSingleton<DataAccessObject>();
 builder.Services.AddSingleton<EmailService>();
-builder.Services.AddHttpClient<RecaptchaService>();
-builder.Services.AddSingleton<RecaptchaService>();
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 
 var app = builder.Build();

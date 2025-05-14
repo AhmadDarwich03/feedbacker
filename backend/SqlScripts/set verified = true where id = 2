@@ -1,6 +1,0 @@
- id | firstname | lastname |         email         |                           password                           |   role   | verified |          verification_token          | reset_token | token 
-----+-----------+----------+-----------------------+--------------------------------------------------------------+----------+----------+--------------------------------------+-------------+-------
-  1 | Admin     |          | admin@trafikverket.se | $2a$06$XobtnrR3oZ3qmYp8agOv1uAH13CyelcZnOPskCym7G.Ypx7ya0p0. | admin    | t        |                                      |             | 
-  2 | linn      | linn     | linn@gmail.com        | $2a$06$AJMKzvVDj2.cJSfceBo4OOMYkQS.d75n8RvXe1Ig3k8Jbqabd8JWu | operator | f        | 6ebe321f-268e-4fa2-8115-7980075b5d97 |             | 
-(2 rows)
-
