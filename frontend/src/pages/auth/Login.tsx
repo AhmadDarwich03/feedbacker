@@ -1,10 +1,10 @@
-import { useState,useRef } from "react";
+import { useState} from "react";
 import { useNavigate, Link  } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "../../store/authSlice";
 import { useLoginMutation } from "../../store/api/userApiSlice";
 import { toast } from "react-toastify";
-import Cookies from "js-cookie"; // import till cookies
+import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 
 const LoginPage = () => {
