@@ -178,6 +178,21 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ["Question"],
         }),
+        CopySurvey: builder.mutation<any, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/${SurveyId}/duplicate`,
+                method: "POST",
+            }),
+        }),
+        saveAnswersAsExcel: builder.mutation<Blob, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+              url: `/api/user/survey/save-answers?SurveyId=${SurveyId}`,
+              method: "GET",
+              responseHandler: (response) => response.blob(),
+              responseType: 'blob',
+            }),
+          }),
+          
         getSurveyTemplate: builder.query<any, { Template: string; }>({
             query: ({ Template }) => ({
                 url: `/api/user/survey/get-survey-template/${Template}`,
@@ -260,4 +275,6 @@ export const {
     useSendSurveyResultMutation,
     useGetSurveyAccessQuery,
     useDeleteSurveyTemplateMutation,
+    useCopySurveyMutation,
+    useSaveAnswersAsExcelMutation,
 } = mainApi;

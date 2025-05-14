@@ -5,13 +5,13 @@ using System.Threading.Tasks;
 using Npgsql;
 using Microsoft.Extensions.Configuration;
 
-namespace backend.UserDataAccess
+namespace backend.Utils
 {
-    public class DBManager
+    public class DataAccessObject
     {
         private static NpgsqlConnectionStringBuilder? settings;
 
-        public DBManager()
+        public DataAccessObject()
         {
             settings = new NpgsqlConnectionStringBuilder();
             settings.Host = "localhost";
