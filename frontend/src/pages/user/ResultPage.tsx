@@ -10,6 +10,7 @@ import { useState } from "react";
 
 const ResultPage = () => {
   const userId = Cookies.get("userId");
+  const userRole = Cookies.get("userRole");
   const userIdNumber = parseInt(userId || "0", 10);
   const { surveyId } = useParams<{ surveyId: string }>();
   const numericSurveyId = parseInt(surveyId || "0", 10);
@@ -72,7 +73,15 @@ const ResultPage = () => {
   return (
     <>
       <div className="flex justify-start items-center mt-2 ml-2 mb-4">
-        <button className="px-4 py-2 text-white text-sm flex items-center hover:text-gray-900 group" onClick={() => navigate("/")}>
+        <button className="px-4 py-2 text-white text-sm flex items-center hover:text-gray-900 group"
+          onClick={() => {
+            if (userRole === "admin") {
+              navigate("/dashboard");
+            } else {
+              navigate("/");
+            }
+          }}
+        >
           <IoArrowBack className="mr-2 text-2xl" />
           <span>Tillbaka</span>
         </button>
