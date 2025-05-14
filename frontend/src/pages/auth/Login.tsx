@@ -79,7 +79,7 @@ const LoginPage = () => {
                         required
                         className="border border-gray-300 rounded-lg p-2 mb-4 w-full focus:ring-2 focus:ring-red-400"
                     />
-                    <div>
+                    <div className="mb-2">
                         <Link to="/forgot-password" className="text-gray-700 hover:underline text-sm mb-4">
                             Glömt lösenord?
                         </Link>
@@ -91,7 +91,7 @@ const LoginPage = () => {
                     >
                         {isLoading ? "Loggar in..." : "Logga in"}
                     </button>
-                    <div className="flex items-center text-gray-700 text-sm gap-1 mt-2">
+                    <div className="flex items-center text-gray-700 text-sm gap-1 mt-4">
                         <p>Har du inget konto? </p>
                         <Link to="/register" className="text-red-500 hover:underline text-sm">
                             Registrera dig här
