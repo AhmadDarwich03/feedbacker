@@ -258,10 +258,10 @@ const MembersPage = () => {
               <td className="p-2">{member.email}</td>
               <td className="p-2">{member.role}</td>
               <td className="p-2 flex space-x-2">
-              <button onClick={() => openEditForm(member)} className="text-blue-600 hover:text-blue-800">
+              <button onClick={() => openEditForm(member)} className="text-blue-600 hover:text-blue-800 mr-2" title="Redigera användare">
                   <IoPencilOutline size={20} />
                 </button>
-                <button onClick={() => openDeleteModal(member)} className="text-red-600 hover:text-red-800">
+                <button onClick={() => openDeleteModal(member)} className="text-red-600 hover:text-red-800 ml-4" title="Ta bort användare">
                   <IoTrashOutline size={20} />
                 </button>
               </td>

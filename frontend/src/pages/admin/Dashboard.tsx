@@ -4,7 +4,6 @@ import { useGetAllSurveysQuery } from "../../store/api/adminApiSlice";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
-import { LuTrash } from "react-icons/lu";
 import Header from "../../components/header";
 import { IoEllipsisHorizontal, IoWarning, IoClose } from "react-icons/io5";
 const AdminDashboard = () => {
@@ -159,28 +158,28 @@ const AdminDashboard = () => {
             <div className="w-full h-min-screen">
                 <div className="flex justify-between items-center flex-wrap px-4 mt-4">
                     {/* Vänster: Skapa formulär-knapp */}
-                    <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600">
+                    <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">
                         Skapa formulär
                     </button>
 
                     <div className="flex items-center gap-2 flex-wrap mt-2 sm:mt-0">
                         <button
                             onClick={sortByTitle}
-                            className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
+                            className="px-4 py-2 bg-slate-500 text-white rounded-md hover:bg-slate-600"
                         >
-                            Titel ({sortTitleAsc ? "A–Ö" : "Ö–A"})
+                            Titel ({sortTitleAsc ? "A-Ö" : "Ö-A"})
                         </button>
                         <button
                             onClick={sortByDate}
-                            className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
+                            className="px-4 py-2 bg-slate-500 text-white rounded-md hover:bg-slate-600"
                         >
                             Datum ({sortDateAsc ? "Äldst" : "Nyast"})
                         </button>
                         <button
                             onClick={sortByCreator}
-                            className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
+                            className="px-4 py-2 bg-slate-500 text-white rounded-md hover:bg-slate-600"
                         >
-                            Skapare ({sortCreatorAsc ? "A–Ö" : "Ö–A"})
+                            Skapare ({sortCreatorAsc ? "A-Ö" : "Ö-A"})
                         </button>
                         <input
                             type="text"
@@ -213,7 +212,7 @@ const AdminDashboard = () => {
                                 <button onClick={() => setIsModalOpen(false)} className="px-4 py-2 bg-gray-300 rounded-md">
                                     Avbryt
                                 </button>
-                                <button onClick={handleCreateSurvey} className="px-4 py-2 bg-red-500 text-white rounded-md">
+                                <button onClick={handleCreateSurvey} className="px-4 py-2 bg-red-600 text-white rounded-md">
                                     Skapa
                                 </button>
                             </div>
@@ -283,7 +282,7 @@ const AdminDashboard = () => {
                     <IoWarning size={40} className="text-amber-400 mx-auto mb-4" />
                     <h2 className="text-xl font-semibold mb-4 text-center">Vill du verkligen radera detta formulär?</h2>
                     <div className="flex justify-end gap-2">
-                        <button onClick={handleConfirmDelete} className="px-4 py-2 bg-red-500 text-white rounded-md mt-2 hover:bg-red-600">
+                        <button onClick={handleConfirmDelete} className="px-4 py-2 bg-red-600 text-white rounded-md mt-2 hover:bg-red-600">
                         Radera
                         </button>
                     </div>
