@@ -258,10 +258,12 @@ const SurveyCreation = () => {
           onChange={(e) => setSurveyTitle(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSaveSurvey()}
           className="text-xl font-semibold border-b-2 border-gray-300 focus:border-red-500 outline-none w-full mb-2 px-1"
+          title="Formulärtitel"
         />
         <textarea
           value={surveyDescription}
           onChange={(e) => setSurveyDescription(e.target.value)}
+          title="Formulärbeskrivning"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
@@ -292,7 +294,7 @@ const SurveyCreation = () => {
         {questions.length > 0 && <EndDropZone />}
 
         {hasChanges() && questions.length > 0 && (
-          <button className="mt-4 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
+          <button className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-600"
           onClick={() => handleSaveAllQuestions()}>
             Spara formuläret
           </button>

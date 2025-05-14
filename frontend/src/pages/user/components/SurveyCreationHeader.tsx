@@ -49,14 +49,14 @@ const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: 
         Förhandsvisning
       </button>
 
-      <button className="px-4 py-2 bg-red-500 text-white text-sm rounded-full flex items-center hover:bg-red-600"
+      <button className="px-4 py-2 bg-red-600 text-white text-sm rounded-full flex items-center hover:bg-red-700"
           onClick={handleSaveAsTemplate}>
           <IoAlbumsOutline className="mr-2" />
           Spara som mall
       </button>
 
       <div className="relative inline-block">
-        <button className="px-4 py-2 bg-red-500 text-white text-sm rounded-full flex items-center hover:bg-red-600"
+        <button className="px-4 py-2 bg-red-600 text-white text-sm rounded-full flex items-center hover:bg-red-700"
           onClick={() => setIsModalOpen(true)}>
           <IoPaperPlaneOutline className="mr-2" />
           Skicka
@@ -64,7 +64,7 @@ const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: 
         {isModalOpen && (
           <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
             <div className="bg-white px-4 py-8 rounded-lg shadow-lg w-96 relative z-50">
-              <button className="absolute top-2 left-2 text-gray-500 hover:text-gray-700"
+              <button className="absolute top-2 left-2 text-gray-500 hover:text-gray-700" title="Stäng"
                 onClick={() => setIsModalOpen(false)}>
                 <IoClose size={20} />
               </button>
@@ -81,7 +81,7 @@ const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: 
                     }
                   }}
                 />
-                <button className="mt-2 w-full bg-slate-400 text-white text-sm py-2 rounded hover:bg-slate-500"
+                <button className="mt-2 w-full bg-slate-600 text-white text-sm py-2 rounded hover:bg-slate-700"
                   onClick={handleAddEmail}>
                   Lägg till e-post
                 </button>
@@ -99,7 +99,7 @@ const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: 
                 </div>
               )}
               <div className="flex justify-end">
-                <button className="px-4 py-2 bg-red-500 text-white text-sm rounded hover:bg-red-600" onClick={handleSend}>
+                <button className="px-4 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700" onClick={handleSend}>
                   Skicka
                 </button>
               </div>
@@ -108,7 +108,7 @@ const SurveyHeader = ({ surveyId, surveyName }: { surveyId: number; surveyName: 
         )}
       </div>
 
-      <button className="px-4 py-2 bg-red-500 text-white text-sm rounded-full flex items-center hover:bg-red-600"
+      <button className="px-4 py-2 bg-red-600 text-white text-sm rounded-full flex items-center hover:bg-red-700"
         onClick={() => navigate(`/result/${surveyId}/${encodeURIComponent(surveyName)}`)}>
         <IoPieChartOutline className="mr-2" />
         Resultat
