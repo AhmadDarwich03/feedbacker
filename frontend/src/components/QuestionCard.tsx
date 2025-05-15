@@ -16,25 +16,25 @@ const QuestionCard = ({
             className={`px-6 py-4 sm:px-4 sm:py-2 rounded-md ${
               question.answer === "true"
                 ? "bg-green-600 text-white"
-                : "bg-green-500 text-white hover:bg-green-600 opacity-60 hover:opacity-100"
+                : "bg-green-600 text-white hover:bg-green-600 opacity-60 hover:opacity-100"
             }`}
           >
-            Ja
+            JA
           </button>
           <button
             onClick={() => handleAnswerSubmit(question.id, "false")}
             className={`px-6 py-4 sm:px-4 sm:py-2 rounded-md ${
               question.answer === "false"
                 ? "bg-red-600 text-white"
-                : "bg-red-500 text-white hover:bg-red-600 opacity-60 hover:opacity-100"
+                : "bg-red-600 text-white hover:bg-red-600 opacity-60 hover:opacity-100"
             }`}
           >
-            Nej
+            NEJ
           </button>
         </div>
       ) : question.answerType === "trafficlight" ? (
         <div className="flex flex-wrap gap-4 mt-2">
-          {["Röd", "Gul", "Grön"].map((color, index) => (
+          {["RÖD", "GUL", "GRÖN"].map((color, index) => (
             <label key={color} className="flex items-center gap-2 cursor-pointer">
               <input
                 type="radio"
@@ -44,12 +44,12 @@ const QuestionCard = ({
                 className="hidden"
               />
               <span
-                className={`px-6 py-4 sm:px-4 sm:py-2 rounded-md ${
+                className={`px-6 py-4 sm:px-4 sm:py-2 rounded-md text-white ${
                   ["red", "yellow", "green"][index] === "red"
-                    ? "bg-red-500"
+                    ? "bg-red-600"
                     : ["red", "yellow", "green"][index] === "yellow"
                     ? "bg-yellow-500"
-                    : "bg-green-500"
+                    : "bg-green-600"
                 } ${question.answer === ["red", "yellow", "green"][index] ? "opacity-100" : "opacity-60 hover:opacity-100"}`}
               >
                 {color}
@@ -81,7 +81,7 @@ const QuestionCard = ({
                 className={`px-5 py-3 sm:px-4 sm:py-2 rounded-md ${
                   question.answer === num.toString()
                     ? "bg-red-600 text-white"
-                    : "bg-red-500 text-white hover:bg-red-600 opacity-60 hover:opacity-100"
+                    : "bg-red-600 text-white hover:bg-red-600 opacity-60 hover:opacity-100"
                 }`}
               >
                 {num}

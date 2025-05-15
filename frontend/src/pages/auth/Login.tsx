@@ -1,10 +1,10 @@
-import { useState,useRef } from "react";
+import { useState} from "react";
 import { useNavigate, Link  } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "../../store/authSlice";
 import { useLoginMutation } from "../../store/api/userApiSlice";
 import { toast } from "react-toastify";
-import Cookies from "js-cookie"; // import till cookies
+import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 
 const LoginPage = () => {
@@ -54,7 +54,12 @@ const LoginPage = () => {
             className="flex justify-center items-center h-screen bg-gray-900 bg-[url('./highway.jpg')] bg-cover bg-center"
         >
             <div className="bg-white shadow-lg rounded-lg p-8 w-full max-w-md">
-                <h2 className="text-2xl font-bold text-red-600 text-center mb-4">Logga in</h2>
+                <img
+                    src="/TV_logo_Horisontal_rod_RGB.png"
+                    alt="logo"
+                    className="w-80 mx-auto mb-8"
+                />
+                <h2 className="text-2xl font-bold text-gray-800 text-center mb-4">Logga in</h2>
                 <form onSubmit={handleLogin} className="flex flex-col">
                     <label className="text-gray-700 font-medium mb-1">Email</label>
                     <input
@@ -74,21 +79,21 @@ const LoginPage = () => {
                         required
                         className="border border-gray-300 rounded-lg p-2 mb-4 w-full focus:ring-2 focus:ring-red-400"
                     />
-                    <div>
+                    <div className="mb-2">
                         <Link to="/forgot-password" className="text-gray-700 hover:underline text-sm mb-4">
                             Glömt lösenord?
                         </Link>
                     </div>
                     <button
                         type="submit"
-                        className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition"
+                        className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition"
                         disabled={isLoading}
                     >
                         {isLoading ? "Loggar in..." : "Logga in"}
                     </button>
-                    <div className="flex items-center text-gray-700 text-sm gap-1 mt-2">
+                    <div className="flex items-center text-gray-700 text-sm gap-1 mt-4">
                         <p>Har du inget konto? </p>
-                        <Link to="/register" className="text-red-500 hover:underline text-sm">
+                        <Link to="/register" className="text-red-600 underline hover:text-red-700 text-sm">
                             Registrera dig här
                         </Link>
                     </div>

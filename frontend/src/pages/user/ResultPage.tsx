@@ -1,4 +1,4 @@
-import { IoArrowBack, IoPeopleOutline, IoShareSocialOutline,IoCloudDownloadOutline} from "react-icons/io5";
+import { IoArrowBack, IoPeopleOutline, IoShareSocialOutline,IoCloudDownloadOutline, IoClose} from "react-icons/io5";
 import { useGetParticipantsQuery, useGetSurveyAnswersQuery, useSendSurveyResultMutation, useGetSurveyInformationQuery, useSaveAnswersAsExcelMutation } from "../../store/api/userApiSlice";
 import { useGetSurveyQuestionsQuery, } from "../../store/api/mainApiSlice";
 import { useParams, useNavigate } from "react-router-dom";
@@ -10,6 +10,7 @@ import { useState } from "react";
 
 const ResultPage = () => {
   const userId = Cookies.get("userId");
+  const userRole = Cookies.get("userRole");
   const userIdNumber = parseInt(userId || "0", 10);
   const { surveyId } = useParams<{ surveyId: string }>();
   const numericSurveyId = parseInt(surveyId || "0", 10);
@@ -72,14 +73,27 @@ const ResultPage = () => {
   return (
     <>
       <div className="flex justify-start items-center mt-2 ml-2 mb-4">
-        <button className="px-4 py-2 text-white text-sm flex items-center hover:text-gray-900 group" onClick={() => navigate("/")}>
+        <button className="px-4 py-2 text-white text-sm flex items-center hover:text-gray-900 group"
+          onClick={() => {
+            if (userRole === "admin") {
+              navigate("/dashboard");
+            } else {
+              navigate("/");
+            }
+          }}
+        >
           <IoArrowBack className="mr-2 text-2xl" />
           <span>Tillbaka</span>
         </button>
-        <button className="mr-4 px-4 py-2 text-white bg-green-600 rounded flex items-center hover:bg-green-700" onClick={() => setIsModalOpen(true)}>
-          <IoShareSocialOutline className="mr-2 text-2xl" />
-          <span>Skicka via e-post</span>
-        </button>
+        <div className="flex-1 flex justify-end">
+          <button
+            className="mr-4 px-4 py-2 text-white bg-red-600 rounded flex items-center hover:bg-red-700"
+            onClick={() => setIsModalOpen(true)}
+          >
+            <IoShareSocialOutline className="mr-2 text-2xl" />
+            <span>Dela svar via e-post</span>
+          </button>
+        </div>
       </div>
 
       <div className="flex m-h-screen mr-2 ml-2 gap-4 rounded-lg justify-center items-center overflow-auto">
@@ -125,7 +139,7 @@ const ResultPage = () => {
               </div>
             </div>
             {!shouldFetchAnswers ? (
-              <div className="mt-6 text-center text-red-600 font-semibold">
+              <div className="mt-6 text-center text-gray-800 text-xl font-semibold">
                 För få svar, kom tillbaka senare.
               </div>
             ) : (
@@ -142,17 +156,14 @@ const ResultPage = () => {
         </div>
       </div>
 
-      {/* Modal */}
       {isModalOpen && (
       <div className="fixed inset-0 bg-black/20 flex justify-center items-center z-50">
       <div className="bg-white pt-8 px-6 pb-6 rounded-xl shadow-lg w-full max-w-md relative flex flex-col items-center">
-      {/* Stäng-knappen */}
       <button onClick={() => setIsModalOpen(false)}
-        className="absolute top-0 left-3 text-gray-500 hover:text-black text-2xl">
-        ×
+        className="absolute top-0 left-1 text-slate-600 hover:text-slate-700 text-2xl mt-1" title="Stäng">
+        <IoClose  size={28}/>
       </button>
 
-      {/* Inputfält för e-post */}
       <input
         type="email"
         placeholder="Skriv in e-postadress"
@@ -163,33 +174,30 @@ const ResultPage = () => {
             addEmailToList();
           }
         }}
-        className="border border-gray-300 rounded-md p-2 mb-4 w-full focus:outline-none focus:ring-2 focus:ring-red-400"
+        className="border border-gray-300 rounded-md p-2 mt-4 mb-4 w-full focus:outline-none focus:ring-2 focus:ring-red-400"
       />
 
-      {/* Lägg till e-post-knappen */}
       <button onClick={addEmailToList}
-        className="w-full bg-gray-400 hover:bg-gray-500 text-white py-2 rounded-md mb-4">
+        className="w-full bg-slate-600 hover:bg-slate-700 text-white py-2 rounded-md mb-4">
         Lägg till e-post
       </button>
 
-      {/* Lista av tillagda e-postadresser */}
       <div className="w-full mb-4 max-h-32 overflow-y-auto">
         {emailList.length > 0 ? (
           emailList.map((email, index) => (
             <div key={index} className="flex justify-between items-center text-sm text-gray-700 border-b py-1">
               {email}
               <button onClick={() => removeEmail(email)}
-                className="text-red-500 text-xs ml-2 hover:underline">
+                className="text-red-600 text-xs ml-2 hover:underline">
                 Ta bort
               </button>
             </div>
           ))
         ) : (
-          <p className="text-gray-400 text-sm text-center">Ingen e-post tillagd ännu.</p>
+          <p className="text-gray-500 text-sm text-center">Ingen e-post tillagd ännu.</p>
         )}
       </div>
 
-      {/* Skicka-knappen */}
         <button onClick={handleSendSurvey}
           className="bg-red-600 hover:bg-red-700 text-white py-2 rounded-md w-full"
           disabled={isSending} >

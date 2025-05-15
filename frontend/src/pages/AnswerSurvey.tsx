@@ -102,7 +102,7 @@ const AnswerSurvey = () => {
         </form>
 
         <button onClick={handleSubmitAnswers}
-          className="mt-8 w-full md:w-auto py-4 md:px-4 md:py-2 bg-red-500 text-white md:text-lg text-xl rounded-md hover:bg-red-600 disabled:opacity-50"
+          className="mt-8 w-full md:w-auto py-4 md:px-4 md:py-2 bg-red-600 text-white md:text-lg text-xl rounded-md hover:bg-red-700 disabled:opacity-50"
           disabled={isLoading}>
           Skicka in svar
           {isLoading && <Spinner className="ms-2" />}

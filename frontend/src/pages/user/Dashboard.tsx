@@ -125,7 +125,7 @@ const UserDashboard = () => {
         <>
           < Header />  
             <div className="w-full">
-                <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-500 text-white rounded-md mt-4 ml-4 hover:bg-red-600 cursor-pointer">
+                <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-600 text-white rounded-md mt-4 ml-4 hover:bg-red-600 cursor-pointer">
                     Skapa formulär
                 </button>
 
@@ -177,7 +177,7 @@ const UserDashboard = () => {
                                         {!isModalOpen && (
                                             <button onClick={() => setsurveyMenupopup(surveyMenupopup === survey.surveyId ? null : survey.surveyId)}
                                                 className="popup-button text-gray-700 hover:text-gray-800 pr-2 cursor-pointer">
-                                                <IoEllipsisHorizontal size={20} />
+                                                <IoEllipsisHorizontal size={20} title="Meny val" />
                                             </button>
                                         )}
                                         {!isModalOpen && surveyMenupopup === survey.surveyId && (
@@ -202,8 +202,8 @@ const UserDashboard = () => {
             {isDeleteModalOpen && (
                 <div className="fixed inset-0 flex items-center justify-center bg-slate-100 bg-opacity-50">
                     <div className="bg-white p-6 rounded-lg shadow-lg w-96 relative">
-                        <button onClick={() => setIsDeleteModalOpen(false)} className="absolute top-2 right-2 text-gray-500 hover:text-gray-700">
-                            <IoClose size={20} />
+                        <button onClick={() => setIsDeleteModalOpen(false)} className="absolute top-2 left-2 text-gray-500 hover:text-gray-700">
+                            <IoClose size={24} />
                         </button>
                         <IoWarning size={40} className="text-amber-400 mx-auto mb-4" />
                         <h2 className="text-xl font-semibold mb-4 text-center">Vill du verkligen radera detta formulär?</h2>

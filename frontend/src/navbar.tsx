@@ -26,37 +26,38 @@ const Sidebar = () => {
           className={`transition-all duration-300 w-20 mb-4 p-2 rounded`} 
         />
       </Link>
-      <button onClick={() => setCollapsed(!collapsed)} className="mb-4 p-2 rounded hover:bg-gray-300">
+      <button onClick={() => setCollapsed(!collapsed)} className="mb-4 p-2 rounded hover:bg-gray-300" title="Kollapsa">
         {collapsed ? <IoChevronForwardOutline size={28} /> : <IoChevronBackOutline size={28} />}
       </button>
 
       <nav className="flex flex-col gap-6 flex-grow">
         <Link to={userRole === "admin" ? "/dashboard" : "/"}
           className="p-2 rounded hover:bg-gray-300 flex items-center gap-2"
+          title="Hem"
         >
           <IoHomeOutline size={28} />
           {!collapsed && <p>Hem</p>}
       </Link>
-        <Link to="/shared-results" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
+        <Link to="/shared-results" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2" title="Delade resultat">
           <IoPeopleOutline size={28} />
           {!collapsed && <p>Delade resultat</p>}
         </Link>
-        <Link to="/survey-template" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
+        <Link to="/survey-template" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2" title="Mallar">
           <IoDocumentsOutline size={28} />
           {!collapsed && <p>Mallar</p>}
         </Link>
         {userRole === "admin" && (
-          <Link to="/users" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
+          <Link to="/users" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2" title="Användarpanel">
             <LiaUsersSolid size={28} />
             {!collapsed && <p>Användarpanel</p>}
           </Link>
         )}
-        <Link to="/account" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2">
+        <Link to="/account" className="p-2 rounded hover:bg-gray-300 flex items-center gap-2" title="Konto">
           <IoPersonOutline size={28} />
           {!collapsed && <p>Konto</p>}
         </Link>
       </nav>
-      <button onClick={handleLogout} className="p-2 rounded hover:bg-gray-300 flex items-center gap-2 mt-auto">
+      <button onClick={handleLogout} className="p-2 rounded hover:bg-gray-300 flex items-center gap-2 mt-auto" title="Logga ut">
         <IoLogInOutline size={28} />
         {!collapsed && <p>Logga ut</p>}
       </button>
