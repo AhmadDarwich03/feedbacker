@@ -38,20 +38,27 @@ const AnswerSurvey = () => {
     setAnswers((prev) => ({ ...prev, [questionId]: answer }));
   };
 
+  const allAnswered = questions && questions.length > 0 && questions.every((q: any) => answers[q.id] && answers[q.id].trim() !== "");
+
   const handleSubmitAnswers = async () => {
     if (!questions) return;
+
+    const unAnswered = questions.filter((q: any) => !answers[q.id] || answers[q.id].trim() === "");
+    if (unAnswered.length > 0) {
+      toast.error("Vänligen svara på alla frågor.");
+      return;
+    }
 
     try {
       const submission = {
         anonId,
         SurveyId: numericSurveyId,
-        Answers: Object.entries(answers).map(([questionId, answer]) => {
-          const parsedId = parseInt(questionId, 10);
-          const answerType = questions.find((q: any) => q.id === parsedId)?.answer_type;
+        Answers: questions.map((q: any) => {
+          const answer = answers[q.id];
           return {
-            QuestionId: parsedId,
+            QuestionId: q.id,
             Answer: answer,
-            AnswerType: answerType,
+            AnswerType: q.answer_type,
           };
         }),
         Email: email || undefined,
@@ -103,7 +110,7 @@ const AnswerSurvey = () => {
 
         <button onClick={handleSubmitAnswers}
           className="mt-8 w-full md:w-auto py-4 md:px-4 md:py-2 bg-red-600 text-white md:text-lg text-xl rounded-md hover:bg-red-700 disabled:opacity-50"
-          disabled={isLoading}>
+          disabled={isLoading || !allAnswered}>
           Skicka in svar
           {isLoading && <Spinner className="ms-2" />}
         </button>
