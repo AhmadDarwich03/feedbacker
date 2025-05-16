@@ -80,6 +80,14 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
         invalidatesTags: ["User"],
         }),
+        checkOwner: builder.query<any, { userId: number; surveyId: number }>({
+            query: ({ userId, surveyId }) => ({
+                url: `/api/user/survey/check-owner?userId=${userId}&surveyId=${surveyId}`,
+                method: "GET",
+                headers: { Authorization: token },
+            }),
+            providesTags: ["Question"],
+        }),
         addQuestion: builder.mutation<any, { SurveyId: number; QuestionText: string; AnswerType: string; Position: number; }>({
             query: (surveyData) => ({
                 url: "/api/user/survey/add-question",
@@ -256,6 +264,7 @@ export const {
     useUpdateLastNameMutation,
     useLoginMutation,
     useAddSurveyMutation,
+    useCheckOwnerQuery,
     useAddQuestionMutation,
     useDeleteQuestionMutation,
     useGetSurveyQuestionsQuery,

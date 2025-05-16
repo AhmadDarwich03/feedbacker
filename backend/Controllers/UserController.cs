@@ -264,6 +264,22 @@ namespace backend.Controllers
             }
         }
 
+        [HttpGet("survey/check-owner")]
+        public IActionResult CheckOwner([FromQuery] int userId, int surveyId)
+        {
+            using(var db = dbManager.connect())
+            {
+                var query = @$"SELECT check_owner({userId}, {surveyId});";
+                var result = dbManager.select(db, query);
+
+                if (result.Count > 0 && result[0].Values.First() is bool isOwner)
+                {
+                    System.Console.WriteLine("Result.count = " + result.Count);
+                    return Ok(new { isOwner });
+                }
+                return Ok(new { isOwner = false });
+            }
+        }
 
         [HttpPost("survey/add-question")]
         public IActionResult AddQuestion([FromBody] QuestionModel questionCreationModel)

@@ -7,6 +7,7 @@ import { QuestionTypeBox } from "./components/QuestionTypeBox";
 import { EmptyDropZone, EndDropZone } from "./components/DropZones";
 import SurveyHeader from "./components/SurveyCreationHeader";
 import {
+  useCheckOwnerQuery,
   useAddQuestionMutation, 
   useGetSurveyQuestionsQuery,
   useGetSurveyInformationQuery,
@@ -15,6 +16,7 @@ import {
   useDeleteQuestionMutation,
   useEditQuestionMutation
 } from "../../store/api/userApiSlice";
+import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 
 type Question = {
@@ -35,6 +37,16 @@ const SurveyCreation = () => {
 
   const { surveyId } = useParams<{ surveyId: string }>();
   const numericSurveyId = parseInt(surveyId || "0", 10);
+
+  const userId = Cookies.get("userId");
+  const numericUserId = userId ? parseInt(userId, 10) : 0;
+  const { data: ownerData, isLoading: isOwnerLoading } = useCheckOwnerQuery({ surveyId: numericSurveyId, userId: numericUserId });
+
+  useEffect(() => {
+    if (!isOwnerLoading && ownerData && ownerData.isOwner === false) {
+      window.location.href = "/login";
+    }
+  }, [isOwnerLoading, ownerData]);
 
   const [questions, setQuestions] = useState<Question[]>([]);
   const [draggingQuestion, setDraggingQuestion] = useState<Question | null>(null);

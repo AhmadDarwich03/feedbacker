@@ -133,6 +133,22 @@ AS $$
     ORDER BY created_at DESC;
 $$;
 
+CREATE FUNCTION check_owner(userId INT, surveyId INT)
+RETURNS BOOLEAN
+LANGUAGE SQL
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+        FROM surveys
+        WHERE id = surveyId AND creator = userId
+    )
+    OR EXISTS (
+        SELECT 1
+        FROM accounts
+        WHERE id = userId AND role = 'admin'
+    );
+$$;
+
 CREATE FUNCTION get_user_survey(userId INT, survey_id INT)
 RETURNS TABLE (id INT, title VARCHAR(255), description TEXT, created_at TIMESTAMP)
 LANGUAGE SQL
