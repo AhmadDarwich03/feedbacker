@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using backend.Models;
-using backend.UserDataAccess;
+using backend.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -13,7 +13,7 @@ namespace backend.Controllers
     [Route("api/admin")]
     public class AdminController : Controller
     {
-        DBManager dbManager = new DBManager();
+        DataAccessObject dbManager = new DataAccessObject();
         
         private readonly ILogger<AdminController> _logger;
 

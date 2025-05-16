@@ -5,17 +5,21 @@ using System.Linq;
 using System.Threading.Tasks;
 using backend.Models;
 using backend.Services;
-using backend.UserDataAccess;
+using backend.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using shortid;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+
 
 namespace backend.Controllers
 {
     [Route("api/user")]
     public class UserController : Controller
     {
-        DBManager dbManager = new DBManager();
+        DataAccessObject dbManager = new DataAccessObject();
+        private string baseUrl = "http://localhost:5173";
         private readonly EmailService emailService;
 
         private readonly ILogger<UserController> _logger;
@@ -231,7 +235,10 @@ namespace backend.Controllers
             {
                 using (var db = dbManager.connect())
                 {
-                    var query = @$"DELETE FROM questions WHERE survey_id = '{surveyModel.SurveyId}';";
+                    var query = @$"DELETE FROM answers WHERE survey_id = '{surveyModel.SurveyId}';";
+                    dbManager.delete(db, query);
+
+                    query = @$"DELETE FROM questions WHERE survey_id = '{surveyModel.SurveyId}';";
                     dbManager.delete(db, query);
 
                     query = @$"DELETE FROM answer_access WHERE survey_id = '{surveyModel.SurveyId}';";
@@ -256,6 +263,7 @@ namespace backend.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to delete survey." });
             }
         }
+
 
         [HttpPost("survey/add-question")]
         public IActionResult AddQuestion([FromBody] QuestionModel questionCreationModel)
@@ -407,6 +415,44 @@ namespace backend.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve surveys." });
             }
         }
+
+        [HttpGet("survey/get-survey-access")]
+        public IActionResult GetSurveyAccess([FromQuery] int userId)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"SELECT
+                            aa.survey_id,
+                            s.title,
+                            s.description,
+                            s.created_at,
+                            CONCAT(a.firstname, ' ', a.lastname) AS creator_name
+                        FROM
+                            answer_access AS aa
+                        JOIN
+                            surveys AS s ON aa.survey_id = s.id
+                        JOIN
+                            accounts AS a ON s.creator = a.id
+                        WHERE
+                            aa.account_id = {userId}
+                            AND aa.account_id != s.creator;";
+                    var result = dbManager.select(db, query);
+                    if (result.Count == 0)
+                    {
+                        return Ok(new List<object>());
+                    }
+                    return Ok(result);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred when retrieving survey access.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to retrieve survey access." });
+            }
+        }
+
         [HttpPut("survey/update-question-position")]
         public IActionResult UpdateQuestionPosition([FromBody] QuestionModel updateQuestionPositionModel)
         {
@@ -496,7 +542,7 @@ namespace backend.Controllers
                         var emailBody = @$"
                         <p>Hej!<br>Du har fått tillgång till svaren för enkäten '{accessModel.SurveyTitle}'.<br>
                         Klicka på länken nedan för att komma till enkätens svar.<br>
-                        <a href=""http://localhost:5173/result/{accessModel.SurveyId}/{accessModel.SurveyTitle}"">Enkätens svar</a>
+                        <a href=""{baseUrl}/result/{accessModel.SurveyId}/{accessModel.SurveyTitle}"">Enkätens svar</a>
                         </p>";
                         var emailSent = await emailService.SendEmail(accessModel.Emails[i].ToLower(), $"Enkätens svar: {accessModel.SurveyTitle}", emailBody);
                         if (!emailSent)
@@ -523,7 +569,7 @@ namespace backend.Controllers
             {
                 string? anon_id = ShortId.Generate();
                 string encodedTitle = Uri.EscapeDataString(senderModel.SurveyTitle);
-                string? surveyUrl = $"http://localhost:5173/survey/{senderModel.SurveyId}/{encodedTitle}/{anon_id}";
+                string? surveyUrl = $"{baseUrl}/survey/{senderModel.SurveyId}/{encodedTitle}/{anon_id}";
                 string? emailBody = @$"
                 <p>Hej!<br>Du har ett formulär att svara på. Klicka på länken nedan för att komma till formuläret.<br>
                 <a href=""{surveyUrl}"">{senderModel.SurveyTitle}</a>
@@ -537,6 +583,395 @@ namespace backend.Controllers
                 }
             }
             return Ok(new { message = "Survey sent successfully!" });
+        }
+
+        [HttpGet("survey/save-answers")]
+        public IActionResult ExportSurveyToExcel([FromQuery] int surveyId)
+        {
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+            using var db = dbManager.connect();
+
+            var query = @$"
+                SELECT q.question, a.answer_type,
+                    a.traffic_light_answer, a.yes_no_answer,
+                    a.scale_answer, a.text_answer
+                FROM answers a
+                JOIN questions q ON q.id = a.question_id
+                WHERE a.survey_id = {surveyId}
+                ORDER BY q.position;
+            ";
+
+            var result = dbManager.select(db, query);
+
+            using var stream = new MemoryStream();
+            using (var package = new ExcelPackage(stream))
+            {
+                var worksheet = package.Workbook.Worksheets.Add("Survey Answers");
+
+                worksheet.Cells[1, 1].Value = "Fråga";
+                worksheet.Cells[1, 2].Value = "Svarstyp";
+                worksheet.Cells[1, 3].Value = "Svar";
+
+                int row = 2;
+                foreach (var r in result)
+                {
+                    string question = r["question"]?.ToString()     ?? "Unknown question";
+                    string type     = r["answer_type"]?.ToString()  ?? "Unknown type";
+
+                    string answer = type switch
+                    {
+                        "freetext"    => r["text_answer"]?.ToString()       ?? "",
+                        "truefalse"   => ((bool?)r["yes_no_answer"]) == true ? "Yes" : "No",
+                        "scale"       => r["scale_answer"]?.ToString()      ?? "",
+                        "trafficlight"=> r["traffic_light_answer"]?.ToString() ?? "",
+                        _             => "N/A"
+                    };
+
+                    worksheet.Cells[row, 1].Value = question;
+                    worksheet.Cells[row, 2].Value = type;
+                    worksheet.Cells[row, 3].Value = answer;
+                    row+=2;
+                }
+
+                worksheet.Cells[1, 1, row - 1, 3].AutoFitColumns();
+                worksheet.Row(1).Style.Font.Bold = true;
+
+                package.Save();
+            }
+
+            stream.Position = 0;
+
+            return File(
+                stream.ToArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"survey_{surveyId}_answers.xlsx"
+            );
+        }
+
+                [HttpPost("survey/{surveyId}/duplicate")]
+        public IActionResult DuplicateSurvey(int surveyId)
+        {
+            // 1. Open connection & begin transaction
+            using var db = dbManager.connect();
+            using var tx = db.BeginTransaction();
+
+            try
+            {
+                int newSurveyId;
+
+                // 2. Clone the survey row, returning its new PK
+                using (var cmd = db.CreateCommand())
+                {
+                    cmd.Transaction = tx;
+                    cmd.CommandText = @"
+                        INSERT INTO surveys (creator, title, description, created_at)
+                        SELECT
+                            creator,                         -- preserve the same owner
+                            'KOPIA AV ' || title,             -- prefix title
+                            description,
+                            NOW()                            -- new timestamp
+                        FROM surveys
+                        WHERE id = @OldId
+                        RETURNING id;                       -- very PostgreSQL
+                    ";
+
+                    var pOld = cmd.CreateParameter();
+                    pOld.ParameterName = "@OldId";
+                    pOld.Value = surveyId;
+                    cmd.Parameters.Add(pOld);
+
+                    // ExecuteScalar returns the single 'id' value
+                    newSurveyId = Convert.ToInt32(cmd.ExecuteScalar());
+                }
+
+                // 3. Bulk-copy questions, including required answer_type
+                using (var cmd = db.CreateCommand())
+                {
+                    cmd.Transaction = tx;
+                    cmd.CommandText = @"
+                        INSERT INTO questions
+                            (survey_id, question, answer_type, position)
+                        SELECT
+                            @NewSurveyId,
+                            question,
+                            answer_type,
+                            position       -- position has a default, but we preserve it
+                        FROM questions
+                        WHERE survey_id = @OldId;
+                    ";
+
+                    var pNew = cmd.CreateParameter();
+                    pNew.ParameterName = "@NewSurveyId";
+                    pNew.Value = newSurveyId;
+                    cmd.Parameters.Add(pNew);
+
+                    var pOld2 = cmd.CreateParameter();
+                    pOld2.ParameterName = "@OldId";
+                    pOld2.Value = surveyId;
+                    cmd.Parameters.Add(pOld2);
+
+                    var creatorQuery = $@"SELECT creator FROM surveys WHERE id = {newSurveyId};";
+                    var creatorResult = dbManager.select(db, creatorQuery);
+                    var creatorId = creatorResult[0]["creator"];
+
+                    var emailQuery = $@"SELECT email FROM accounts WHERE id = {creatorId};";
+                    var emailResult = dbManager.select(db, emailQuery);
+                    var email = emailResult[0]["email"];
+
+                    var accessQuery = $@"SELECT grant_access_by_email({newSurveyId}, '{email}');";
+                    dbManager.select(db, accessQuery);
+
+                    cmd.ExecuteNonQuery();
+                }
+
+                // 4. Commit all-or-nothing
+                tx.Commit();
+
+                // 5. Return the new survey ID for your frontend
+                return Ok(new { newSurveyId });
+            }
+            catch (Exception ex)
+            {
+                // Roll back on error and return a 500
+                tx.Rollback();
+                return StatusCode(500, $"Could not duplicate survey: {ex.Message}");
+            }
+        }
+
+        [HttpPut("survey/create-from-template")]
+        public IActionResult CreateSurveyFromTemplate([FromBody] SurveyTemplateModel surveyTemplate)
+        {
+            if (surveyTemplate.Questions == null ||
+                surveyTemplate.Questions.Count == 0 ||
+                    surveyTemplate.SurveyCreator < 0 ||
+                        surveyTemplate.SurveyName == null ||
+                            surveyTemplate.SurveyDescription == null)
+            {
+                _logger.LogError("Survey template is missing required fields.");
+                return BadRequest(new { message = "Survey template is missing required fields." });
+            }
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    var query = @$"CALL create_survey('{surveyTemplate.SurveyCreator}', '{surveyTemplate.SurveyName}', '{surveyTemplate.SurveyDescription}');";
+                    dbManager.insert(db, query);
+
+                    var surveyIdQuery = @$"SELECT id FROM surveys WHERE title = '{surveyTemplate.SurveyName}' ORDER BY created_at DESC LIMIT 1;";
+                    var surveyData = dbManager.select(db, surveyIdQuery);
+
+                    int position = 1;
+                    foreach (var question in surveyTemplate.Questions)
+                    {
+                        var questionQuery = @$"CALL add_question('{surveyData[0]["id"]}', '{question.QuestionText}', {position}, '{question.AnswerType}');";
+                        dbManager.insert(db, questionQuery);
+                        position++;
+                    }
+
+                    var accessQuery = @$"INSERT INTO answer_access (survey_id, account_id) VALUES ({surveyData[0]["id"]}, {surveyTemplate.SurveyCreator});";
+                    dbManager.insert(db, accessQuery);
+
+                    _logger.LogInformation($"Survey {surveyTemplate.SurveyName} created successfully from template.");
+
+                    return Ok(new
+                    {
+                        message = "Survey created successfully from template.",
+                        surveyId = surveyData[0]["id"]
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred when creating survey from template.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Failed to create survey from template." });
+            }
+        }
+
+        [HttpGet("survey/get-survey-template/{template}")]
+        public IActionResult GetSurveyTemplate(string template)
+        {
+            try
+            {
+                // Define the path to the Templates folder
+                var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                // Construct the full path to the requested template file
+                var filePath = Path.Combine(folder, $"{template}.json");
+
+                // Check if the file exists
+                if (!System.IO.File.Exists(filePath))
+                {
+                    return NotFound(new { message = "Template not found." });
+                }
+
+                // Return the file as content
+                var content = System.IO.File.ReadAllBytes(filePath);
+                return File(content, "application/json", $"{template}.json");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while retrieving the survey template.");
+                return StatusCode(500, new { message = "Failed to retrieve survey template." });
+            }
+        }
+
+        [HttpPut("survey/delete-survey-template/{template}")]
+        public IActionResult DeleteSurveyTemplate(string template)
+        {
+            try
+            {
+                // Define the path to the Templates folder
+                var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                // Construct the full path to the requested template file
+                var filePath = Path.Combine(folder, $"{template}.json");
+
+                // Check if the file exists
+                if (!System.IO.File.Exists(filePath))
+                {
+                    return NotFound(new { message = "Template not found." });
+                }
+
+                // Delete the file
+                System.IO.File.Delete(filePath);
+
+                return Ok(new { message = "Template deleted successfully." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while deleting the survey template.");
+                return StatusCode(500, new { message = "Failed to delete survey template." });
+            }
+        }
+
+        [HttpGet("survey/get-all-templates")]
+        public IActionResult GetAllTemplates()
+        {
+            try
+            {
+                // Define the path to the Templates folder
+                var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                // Check if the folder exists
+                if (!Directory.Exists(folder))
+                {
+                    return NotFound(new { message = "Templates folder not found." });
+                }
+
+                // Get all files in the Templates folder
+                var files = Directory.GetFiles(folder, "*.json");
+
+                // Create a dictionary to store file names and their SurveyName values
+                var templates = new Dictionary<string, string>();
+
+                foreach (var file in files)
+                {
+                    // Read the content of the file
+                    var content = System.IO.File.ReadAllText(file);
+
+                    // Parse the JSON content
+                    var jsonData = System.Text.Json.JsonDocument.Parse(content);
+
+                    // Extract the SurveyName property
+                    if (jsonData.RootElement.TryGetProperty("SurveyName", out var surveyName))
+                    {
+                        // Add the file name (without extension) and SurveyName to the dictionary
+                        templates[Path.GetFileNameWithoutExtension(file)] = surveyName.GetString();
+                    }
+                }
+
+                return Ok(templates);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while retrieving the list of templates.");
+                return StatusCode(500, new { message = "Failed to retrieve templates." });
+            }
+        }
+
+        [HttpGet("survey/save-survey-as-template")]
+        public IActionResult SaveSurveyAsTemplate([FromQuery] int surveyId)
+        {
+            try
+            {
+                using (var db = dbManager.connect())
+                {
+                    // Query the survey details
+                    var surveyQuery = @$"SELECT id, title, description, creator FROM surveys WHERE id = {surveyId};";
+                    var surveyResult = dbManager.select(db, surveyQuery);
+                    if (surveyResult.Count == 0)
+                    {
+                        return NotFound(new { message = "Survey not found." });
+                    }
+
+                    // Query the questions for the survey
+                    var questionsQuery = @$"SELECT question AS QuestionText, answer_type AS AnswerType FROM questions WHERE survey_id = {surveyId};";
+                    var questionsResult = dbManager.select(db, questionsQuery);
+
+                    // Map the results to the JSON structure
+                    var surveyData = new
+                    {
+                        SurveyName = surveyResult[0]["title"]?.ToString(),
+                        SurveyDescription = surveyResult[0]["description"]?.ToString(),
+                        Questions = questionsResult.Select(row => new
+                        {
+                            QuestionText = row["questiontext"]?.ToString(),
+                            AnswerType = row["answertype"]?.ToString()
+                        }).ToList()
+                    };
+
+                    // Sanitize the survey title for the file name
+                    string surveyTitle = surveyResult[0]["title"]?.ToString() ?? "untitled";
+                    surveyTitle = SanitizeFileName(surveyTitle);
+
+                    // Define the path to the Templates folder
+                    var folder = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+                    // Create the Templates folder if it doesn't exist
+                    if (!Directory.Exists(folder))
+                    {
+                        Directory.CreateDirectory(folder);
+                    }
+
+                    // Create the file name
+                    string fileName = $"{surveyTitle}.json";
+                    string filePath = Path.Combine(folder, fileName);
+
+                    // Serialize the survey data to JSON and write it to the file
+                    var json = System.Text.Json.JsonSerializer.Serialize(
+                        surveyData,
+                        new System.Text.Json.JsonSerializerOptions
+                        {
+                            WriteIndented = true,
+                            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+                        }
+                    );
+                    System.IO.File.WriteAllText(filePath, json);
+
+                    return Ok(new { message = "Survey saved as template successfully.", fileName });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while saving the survey as a template.");
+                return StatusCode(500, new { message = "Failed to save survey as template." });
+            }
+        }
+
+        private string SanitizeFileName(string input)
+        {
+            // Remove special characters
+            var invalidChars = Path.GetInvalidFileNameChars();
+            string sanitized = new string(input.Where(c => !invalidChars.Contains(c)).ToArray());
+
+            // Replace å, ä, ö with empty strings
+            sanitized = sanitized.Replace("å", "a")
+                                .Replace("ä", "a")
+                                .Replace("ö", "o");
+
+            // Replace spaces with underscores and convert to lowercase
+            return sanitized.Replace(" ", "_").ToLower();
         }
 
         public bool CheckAccess(int userId, int surveyId)

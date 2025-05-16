@@ -2,15 +2,10 @@ import { Outlet, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Sidebar from "./navbar";
-import AdminSidebar from "./AdminNavbar";
 
 function App() {
   const location = useLocation();
-  const pathname = location.pathname;
-  const adminPaths = ["/dashboard", "/users"];
 
-  const isAdminRoute = adminPaths.includes(pathname) || pathname.startsWith("/admin");
-  
   const hideSidebar = location.pathname === "/login" ||
                       location.pathname === "/register" ||
                       location.pathname === "/error404" ||
@@ -31,15 +26,12 @@ function App() {
 
   const mainClass = hideSidebar ? "w-full" : "flex-1";
   const mainStyle = isSurveyPage ? {background: `linear-gradient(to bottom, #4c5b6e , #417685 , #417d8c , #e4e9ec , #c4d1d6, #a5b7bf)`}: {};
-                      
 
   return (
     <>
       <ToastContainer />
       <div className="flex min-h-screen w-full">
-        {!hideSidebar && (
-          isAdminRoute ? <AdminSidebar /> : <Sidebar />
-        )}
+        {!hideSidebar && <Sidebar />}
         <main className={`${mainClass}`} style={mainStyle}>
           <Outlet />
         </main>

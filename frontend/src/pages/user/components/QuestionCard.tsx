@@ -43,32 +43,34 @@ export const QuestionCard = ({ question, onUpdate, onDelete }: Props) => {
 
       <div className="flex-1 pr-10">
       <input value={question.text}
+        placeholder="Fråga..."
+        title="Frågetext"
         onChange={(e) => onUpdate(question.id, e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             (e.target as HTMLInputElement).blur();
           }
         }}
-        className="w-full border-b border-gray-300 focus:outline-none focus:border-red-500 mb-2"/>
+        className="w-full border-b border-gray-300 focus:outline-none focus:border-red-600 mb-2"/>
 
         {question.answerType === "truefalse" && (
           <div className="flex gap-4 mt-2">
-            <span className="px-4 py-2 rounded-md bg-green-500 text-white opacity-60">Ja</span>
-            <span className="px-4 py-2 rounded-md bg-red-500 text-white opacity-60">Nej</span>
+            <span className="px-4 py-2 rounded-md bg-green-600 text-white">JA</span>
+            <span className="px-4 py-2 rounded-md bg-red-600 text-white">NEJ</span>
           </div>
         )}
         {question.answerType === "trafficlight" && (
           <div className="flex gap-4 mt-2">
-            <span className="px-4 py-2 rounded-md bg-red-500 text-white opacity-60">Röd</span>
-            <span className="px-4 py-2 rounded-md bg-yellow-400 text-white opacity-60">Gul</span>
-            <span className="px-4 py-2 rounded-md bg-green-500 text-white opacity-60">Grön</span>
+            <span className="px-4 py-2 rounded-md bg-red-600 text-white">RÖD</span>
+            <span className="px-4 py-2 rounded-md bg-yellow-500 text-white">GUL</span>
+            <span className="px-4 py-2 rounded-md bg-green-700 text-white">GRÖN</span>
           </div>
         )}
         {question.answerType === "scale" && (
           <div className="flex gap-2 mt-2">
             {[1, 2, 3, 4, 5].map((n) => (
               <span key={n}
-                className="px-3 py-1 rounded-md bg-red-500 text-white opacity-60">
+                className="px-3 py-1 rounded-md bg-red-600 text-white">
                 {n}
               </span>
             ))}
@@ -76,12 +78,12 @@ export const QuestionCard = ({ question, onUpdate, onDelete }: Props) => {
         )}
         {question.answerType === "freetext" && (
           <textarea disabled placeholder="Fritextsvar..."
-            className="mt-2 w-full p-2 border rounded-md opacity-60 text-sm text-gray-500"/>
+            className="mt-2 w-full p-2 border rounded-md text-sm text-gray-600"/>
         )}
       </div>
       <div className="flex justify-end mt-2">
         <button onClick={() => onDelete(question.id)}
-          className="text-red-500 hover:text-red-700">
+          className="text-red-600 hover:text-red-700" title="Ta bort fråga">
           <IoCloseOutline size={20} />
         </button>
       </div>

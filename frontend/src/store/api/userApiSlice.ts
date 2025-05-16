@@ -178,13 +178,70 @@ export const mainApi = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ["Question"],
         }),
+        CopySurvey: builder.mutation<any, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/${SurveyId}/duplicate`,
+                method: "POST",
+            }),
+        }),
+        saveAnswersAsExcel: builder.mutation<Blob, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+              url: `/api/user/survey/save-answers?SurveyId=${SurveyId}`,
+              method: "GET",
+              responseHandler: (response) => response.blob(),
+              responseType: 'blob',
+            }),
+          }),
+          
+        getSurveyTemplate: builder.query<any, { Template: string; }>({
+            query: ({ Template }) => ({
+                url: `/api/user/survey/get-survey-template/${Template}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
+        saveSurveyAsTemplate: builder.mutation<any, { SurveyId: number }>({
+            query: ({ SurveyId }) => ({
+                url: `/api/user/survey/save-survey-as-template?surveyId=${SurveyId}`,
+                method: "GET",
+            }),
+        }),
+        createSurveyFromTemplate: builder.mutation<any, any>({
+            query: (templateData) => ({
+                url: `/api/user/survey/create-from-template`,
+                method: "PUT",
+                body: templateData,
+            }),
+        }),
+        getAllTemplates: builder.query<any, void>({
+            query: () => ({
+                url: "/api/user/survey/get-all-templates",
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
         sendSurveyResult: builder.mutation<any, { SurveyId: number; SurveyTitle: string; Emails: string[] }>({
             query: (data) => ({
-                url: "/api/user/survey/send-result", // Backend endpoint
-                method: "PUT", // HTTP method
-                body: data, // data sent to the backend
-                headers: { "Content-type": "application/json" }, // Specify that the data is in JSON format
+                url: "/api/user/survey/send-result",
+                method: "PUT",
+                body: data,
+                headers: { "Content-type": "application/json" },
             }),
+        }),
+        getSurveyAccess: builder.query<any, { userId: number; }>({
+            query: ({ userId }) => ({
+                url: `/api/user/survey/get-survey-access?userId=${userId}`,
+                method: "GET",
+            }),
+            providesTags: ["Question"],
+        }),
+        deleteSurveyTemplate: builder.mutation<any, { template: string }>({
+            query: ({ template }) => ({
+                url: `/api/user/survey/delete-survey-template/${template}`,
+                method: "PUT",
+                headers: { "Content-Type": "application/json" }
+            }),
+            invalidatesTags: ["Question"],
         }),
     }),
 });
@@ -211,5 +268,13 @@ export const {
     useGetSurveyAnswersQuery,
     useGetParticipantsQuery,
     useSendSurveyMutation,
+    useGetSurveyTemplateQuery,
+    useSaveSurveyAsTemplateMutation,
+    useCreateSurveyFromTemplateMutation,
+    useGetAllTemplatesQuery,
     useSendSurveyResultMutation,
+    useGetSurveyAccessQuery,
+    useDeleteSurveyTemplateMutation,
+    useCopySurveyMutation,
+    useSaveAnswersAsExcelMutation,
 } = mainApi;
