@@ -1,4 +1,3 @@
-
 import { IoArrowBack, IoPeopleOutline, IoShareSocialOutline,IoCloudDownloadOutline} from "react-icons/io5";
 import { useGetParticipantsQuery, useGetSurveyAnswersQuery, useSendSurveyResultMutation, useGetSurveyInformationQuery } from "../../store/api/userApiSlice";
 import { useGetSurveyQuestionsQuery, useSaveAnswersAsExcelMutation} from "../../store/api/mainApiSlice";
@@ -29,10 +28,16 @@ const ResultPage = () => {
     { SurveyId: numericSurveyId },
     { skip: !shouldFetchAnswers }
   );
-  const { data: surveyAnswers } = useGetSurveyAnswersQuery(
+  const { data: surveyAnswers, error: surveyAnswersError } = useGetSurveyAnswersQuery(
     { SurveyId: numericSurveyId, userId: userIdNumber },  
     { skip: !shouldFetchAnswers }
   );
+
+  if (surveyAnswersError) {
+    toast.error("Du är ej behörig till att se resultaten.");
+    navigate("/login");
+    return null;
+  }
  
   const [sendSurveyResult, { isLoading: isSending }] = useSendSurveyResultMutation();
 
