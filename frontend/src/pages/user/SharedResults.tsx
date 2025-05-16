@@ -42,7 +42,7 @@ const SharedResults = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mx-4">
                         {surveys.map((survey, index) => (
                             <div key={index} className="bg-white rounded-md shadow-lg cursor-pointer flex flex-col justify-between min-h-[170px]">
-                                <div onClick={() => navigate(`/result/${userId}/${survey.title}`)}>
+                                <div onClick={() => navigate(`/result/${survey.surveyId}/${survey.title}`)}>
                                     <div className="h-24 bg-red-600 rounded-t-md"></div>
                                     <div className="flex justify-between items-center py-2 px-4">
                                         <h2 className="text-base text-wrap text-gray-700" title={survey.title}>
