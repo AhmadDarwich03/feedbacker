@@ -124,7 +124,7 @@ const UserDashboard = () => {
     return (
         <>
           < Header />  
-            <div className="w-full">
+            <div className="w-full h-min-screen">
                 <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-red-600 text-white rounded-md mt-4 ml-4 hover:bg-red-600 cursor-pointer">
                     Skapa formulär
                 </button>

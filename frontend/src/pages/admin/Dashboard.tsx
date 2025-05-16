@@ -244,27 +244,28 @@ const AdminDashboard = () => {
                                     </div>
                                 </div>
                                 <div className="relative flex justify-end p-2">
-                                    <button
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setSurveyMenupopup(surveyMenupopup === survey.surveyId ? null : survey.surveyId);
-                                        }}
-                                        className="popup-button text-gray-700 hover:text-gray-800 pr-2 cursor-pointer"
-                                        >
-                                        <IoEllipsisHorizontal size={24} title="Meny val" />
-                                    </button>
-                                    {surveyMenupopup === survey.surveyId && (
-                                    <div className="popup-menu absolute right-0 mt-7 bg-white border border-slate-200 rounded shadow-sm z-50">
-
-                                        <button onClick={() => handleCopySurvey(survey.surveyId)}
-                                        className="block px-8 py-4 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
-                                        Kopiera
-                                        </button>
-                                        <button onClick={() => confirmDeleteSurvey(survey.surveyId)}
-                                        className="block px-8 py-4 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
-                                        Radera
-                                        </button>
-                                    </div>
+                                    {!isModalOpen && (
+                                        <>
+                                            <button onClick={(e) => {
+                                                e.stopPropagation();
+                                                setSurveyMenupopup(surveyMenupopup === survey.surveyId ? null : survey.surveyId);
+                                            }}
+                                                className="popup-button text-gray-700 hover:text-gray-800 pr-2 cursor-pointer">
+                                                <IoEllipsisHorizontal size={24} title="Meny val" />
+                                            </button>
+                                            {surveyMenupopup === survey.surveyId && (
+                                                <div className="popup-menu absolute right-0 mt-7 bg-white border border-slate-200 rounded shadow-sm z-50">
+                                                    <button onClick={() => handleCopySurvey(survey.surveyId)}
+                                                        className="block px-8 py-4 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
+                                                        Kopiera
+                                                    </button>
+                                                    <button onClick={() => confirmDeleteSurvey(survey.surveyId)}
+                                                        className="block px-8 py-4 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
+                                                        Radera
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </>
                                     )}
                                 </div>
                                 </div>
