@@ -43,8 +43,8 @@ const AnswerSurvey = () => {
   const handleSubmitAnswers = async () => {
     if (!questions) return;
 
-    const unanswered = questions.filter((q: any) => !answers[q.id] || answers[q.id].trim() === "");
-    if (unanswered.length > 0) {
+    const unAnswered = questions.filter((q: any) => !answers[q.id] || answers[q.id].trim() === "");
+    if (unAnswered.length > 0) {
       toast.error("Vänligen svara på alla frågor.");
       return;
     }
