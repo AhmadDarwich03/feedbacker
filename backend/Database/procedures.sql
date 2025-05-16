@@ -8,6 +8,7 @@ DROP FUNCTION IF EXISTS check_login_credentials;
 DROP FUNCTION IF EXISTS check_token;
 
 DROP FUNCTION IF EXISTS get_user_surveys;
+DROP FUNCTION IF EXISTS check_owner;
 DROP FUNCTION IF EXISTS get_user_survey;
 DROP FUNCTION IF EXISTS get_all_surveys;
 DROP FUNCTION IF EXISTS check_access;
