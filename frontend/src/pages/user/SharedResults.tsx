@@ -18,7 +18,7 @@ const SharedResults = () => {
     useEffect(() => {
         if (Array.isArray(data)) { 
             setSurveys(data.map(survey => ({
-                surveyId: survey.id,
+                surveyId: survey.survey_id,
                 title: survey.title,
                 description: survey.description,
                 created_at: survey.created_at,
@@ -29,7 +29,6 @@ const SharedResults = () => {
             setSurveys([]);
         }
     }, [data]);
-
 
     return (
         <>
