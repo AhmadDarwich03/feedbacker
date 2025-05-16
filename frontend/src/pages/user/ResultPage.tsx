@@ -16,16 +16,29 @@ const ResultPage = () => {
   const numericSurveyId = parseInt(surveyId || "0", 10);
   const { data: participants, isLoading, isError } = useGetParticipantsQuery({ SurveyId: numericSurveyId });
   const [saveAnswersAsExcel] = useSaveAnswersAsExcelMutation();
+  const navigate = useNavigate();
+
+  if (!userId) {
+    toast.error("Du är ej behörig till att se resultaten.");
+    navigate("/login");
+    return;
+  }
 
   const shouldFetchAnswers = (participants ?? 0) >= 5;
   const { data: surveyQuestions } = useGetSurveyQuestionsQuery(
     { SurveyId: numericSurveyId },
     { skip: !shouldFetchAnswers }
   );
-  const { data: surveyAnswers } = useGetSurveyAnswersQuery(
+  const { data: surveyAnswers, error: surveyAnswersError } = useGetSurveyAnswersQuery(
     { SurveyId: numericSurveyId, userId: userIdNumber },  
     { skip: !shouldFetchAnswers }
   );
+
+  if (surveyAnswersError) {
+    toast.error("Du är ej behörig till att se resultaten.");
+    navigate("/login");
+    return null;
+  }
  
   const [sendSurveyResult, { isLoading: isSending }] = useSendSurveyResultMutation();
 
@@ -33,7 +46,6 @@ const ResultPage = () => {
   const [emailInput, setEmailInput] = useState("");
   const [emailList, setEmailList] = useState<string[]>([]);
   const SurveyInformation = useGetSurveyInformationQuery({ SurveyId: numericSurveyId });
-  const navigate = useNavigate();
 
   const addEmailToList = () => {
     const trimmed = emailInput.trim();
@@ -205,7 +217,7 @@ const ResultPage = () => {
         </button>
       </div>
     </div>
-    )}
+  )}
     </>
   );
 };

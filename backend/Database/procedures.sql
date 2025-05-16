@@ -197,6 +197,11 @@ AS $$
         SELECT 1
         FROM answer_access
         WHERE survey_id = survey_id_param AND account_id = user_id_param
+    )
+    OR EXISTS (
+        SELECT 1
+        FROM accounts
+        WHERE id = user_id_param AND role = 'admin'
     );
 $$;
 
